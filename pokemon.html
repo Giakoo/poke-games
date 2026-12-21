@@ -6,7 +6,7 @@
 <title>Indovina il Pokémon</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600;700&family=Nunito:wght@400;600;800&display=swap">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=8">
 <style>
 #game{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px}
 @media(max-width:900px){#game{grid-template-columns:minmax(0,1fr)}}
@@ -59,6 +59,25 @@
 @keyframes pop{from{transform:scale(.3) rotate(-12deg);opacity:0}}
 @media(prefers-reduced-motion:reduce){.done .art img,.shadow.shown{animation:none}}
 .done .info{flex:1 1 200px}
+@media(max-width:700px){
+  .screen{padding:12px;border-width:4px}
+  .prompt{font-size:20px;margin-bottom:10px}
+  .dexbox{padding:10px 10px 14px;border-radius:14px 14px 14px 30px}
+  .dexbox .big{width:34px;height:34px}
+  .dexbox .lcd{font-size:16px;padding:12px}
+  #guessRow{gap:6px}
+  #guess{flex:1 1 100%}
+  #send,#give{flex:1 1 0}
+  .grid table{min-width:0;border-spacing:3px;table-layout:fixed}
+  .grid th{font-size:9px;padding:0 0 3px;line-height:1.1;overflow-wrap:anywhere}
+  .grid td{height:52px;font-size:10px;padding:2px;border-radius:7px}
+  .grid td.pk{width:auto}
+  .grid td.pk img{width:34px;height:34px}
+  .grid td.pk span{font-size:9px;overflow-wrap:anywhere}
+  .grid td b{font-size:15px}
+  .ty{padding:2px 4px;font-size:9px;border-width:1px}
+  .done .art img{width:96px;height:96px}
+}
 </style>
 </head>
 <body>
@@ -116,7 +135,7 @@
 <footer><span data-t="credits">Dati e immagini da</span> <a href="https://pokeapi.co">PokeAPI</a> · <span data-t="fan">fan project non ufficiale</span></footer>
 <div id="msg" hidden></div>
 
-<script src="common.js?v=6"></script>
+<script src="common.js?v=8"></script>
 <script>
 {
 const {store,$,esc,norm,toast}=PX;

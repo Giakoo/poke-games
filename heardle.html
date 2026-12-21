@@ -6,7 +6,7 @@
 <title>Heardle Pokémon</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600;700&family=Nunito:wght@400;600;800&display=swap">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=8">
 <style>
 #game{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px}
 @media(max-width:860px){#game{grid-template-columns:minmax(0,1fr)}}
@@ -62,6 +62,28 @@
 .eqs i:nth-child(odd){animation-delay:-.4s}.eqs i:nth-child(7n){animation-delay:-.2s}
 @keyframes eqb{from{transform:scaleY(.12)}to{transform:scaleY(1)}}
 @media(prefers-reduced-motion:reduce){.playing .eqs i{animation:none;transform:scaleY(.6)}}
+@media(max-width:700px){
+  #rows{gap:5px;margin-bottom:10px}
+  #rows li{padding:6px 10px;font-size:14px}
+  #rows li.empty{min-height:30px;border-width:2px}
+  .rt{gap:4px 8px}
+  .chips{gap:4px}.chip{font-size:11px;padding:2px 7px}
+  .screen{padding:12px;border-width:4px}
+  .eqs{height:28px;margin-bottom:8px}
+  .ticks{font-size:10px}
+  .top{gap:10px;margin-top:10px}
+  #play{width:62px;height:62px;font-size:26px}
+  #status{flex:1 1 0;font-size:13px}
+  #status b{font-size:18px}
+  .vol{flex:1 1 100%;max-width:none}
+  #guessRow{margin-top:10px;gap:6px}
+  #guess{flex:1 1 100%}
+  #skip,#send{flex:1 1 0}
+  #list{height:calc(100vh - 330px);min-height:300px}
+  .lib-top select{flex:1 1 45%}
+  .trk{padding:6px 8px;gap:8px}
+  .trk small{display:none}
+}
 #gameFrame{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px;top:0}
 </style>
 </head>
@@ -145,11 +167,12 @@
 <iframe id="gameFrame" allow="autoplay" title="audio" tabindex="-1" aria-hidden="true"></iframe>
 <div id="msg" hidden></div>
 
-<script src="common.js?v=6"></script>
+<script src="common.js?v=8"></script>
 <script src="https://w.soundcloud.com/player/api.js"></script>
 <script>
 {
 const {store,$,esc,norm,toast}=PX;
+PX.musicHold(true); // niente musica di sottofondo nell'Heardle: disturberebbe i brani
 const D={
  it:{tabGame:'Gioca',tabLib:'Tutti i brani',daily:'Giornaliero',infinite:'Infinito',skip:'Salta',send:'Indovina',
   filters:'⚙ Filtri: giochi e categorie',modeTrack:'Indovina il brano',modeGame:'Indovina solo il gioco',
