@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pokémon Heardle Infinito</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600;700&family=Nunito:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;
+  --house:light-dark(#e3350d,#6e1607);--house2:light-dark(#b8290a,#4a0f05);
+  --panel:light-dark(#ffffff,#1d1d22);--panel2:light-dark(#f1f2f4,#28282f);
+  --ink:light-dark(#18181c,#eeeef2);--mute:light-dark(#5d5f68,#a3a5b0);
+  --line:light-dark(#dcdde2,#3a3a44);--acc:#ffcb05;--accInk:#18181c;
+  --ok:#2fa84f;--mid:#e3a008;--no:light-dark(#9aa0a6,#55585f);--bad:#d33a2c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--house);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.pix{font-family:"Pixelify Sans",Nunito,sans-serif;font-weight:700;line-height:1.05;font-variant-ligatures:none}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 16px;background:var(--panel2);font-weight:800}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.pri{background:var(--acc);color:var(--accInk)}
+header{color:#fff;padding:18px 16px 0;max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 24px}
+header h1{font-size:clamp(30px,5vw,48px);margin:0;flex:1 1 auto;display:flex;align-items:center;gap:14px}
+.ball{width:.9em;height:.9em;border-radius:50%;flex:none;background:linear-gradient(#fff0 0 44%,#18181c 44% 56%,#fff 56%) ,linear-gradient(var(--house2) 0 50%,#fff 50%);border:4px solid #18181c;position:relative}
+.ball::after{content:"";position:absolute;inset:32%;border-radius:50%;background:#fff;border:3px solid #18181c}
+nav{display:flex;gap:6px}
+nav button{background:var(--house2);color:#fff;border-radius:12px 12px 0 0}
+nav button[aria-selected=true]{background:var(--panel);color:var(--ink)}
+main{max-width:1240px;margin:auto;padding:0 16px 32px}
+.view{background:var(--panel);border-radius:0 0 18px 18px;padding:20px;box-shadow:0 10px 0 var(--house2)}
+[hidden]{display:none!important}
+#game{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px}
+@media(max-width:860px){#game{grid-template-columns:minmax(0,1fr)}}
+.screen{background:#18181c;color:#f3f3f5;border-radius:16px;padding:20px;border:6px solid var(--panel2)}
+.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+#play{width:84px;height:84px;border-radius:50%;background:var(--acc);color:#18181c;font-size:34px;padding:0;flex:none;box-shadow:0 5px 0 #b38e00}
+#play:active{transform:translateY(3px);box-shadow:0 2px 0 #b38e00}
+#status{flex:1 1 180px;font-size:15px;color:#c9cad1}
+#status b{color:#fff;font-size:22px;display:block;font-family:"Pixelify Sans",sans-serif}
+.bar{position:relative;height:18px;background:#2c2c33;border-radius:9px;margin:18px 0 6px;overflow:hidden}
+.bar .seg{position:absolute;top:0;bottom:0;background:#3b3b45;border-right:2px solid #18181c}
+.bar .seg.open{background:#4d5a3b}
+.bar #fill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--acc);transition:width .12s linear}
+.ticks{position:relative;height:16px;font-size:12px;color:#9a9ba5}
+.ticks span{position:absolute;transform:translateX(-100%)}
+#guessRow{display:flex;gap:8px;margin-top:18px;position:relative;flex-wrap:wrap}
+#guess{flex:1 1 220px;min-height:48px;border-radius:10px;border:2px solid #3b3b45;background:#26262d;color:#fff;padding:0 14px;font-size:16px}
+#sugg{position:absolute;left:0;right:0;bottom:100%;margin:0 0 6px;padding:6px;list-style:none;background:var(--panel);color:var(--ink);border-radius:12px;max-height:300px;overflow:auto;box-shadow:0 8px 30px #0007;z-index:5}
+#sugg[hidden]{display:none}
+#sugg li{padding:8px 10px;border-radius:8px;cursor:pointer;font-size:15px}
+#sugg li small{color:var(--mute);display:block;font-size:13px}
+#sugg li[aria-selected=true],#sugg li:hover{background:var(--acc);color:#18181c}
+#sugg li[aria-selected=true] small,#sugg li:hover small{color:#18181c}
+#skip{background:#3b3b45;color:#fff}
+.screen .top{margin-top:16px}.screen .bar{margin-top:0}
+#rows{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px}
+#rows li{background:var(--panel2);border-radius:12px;padding:10px 12px;color:var(--ink)}
+#rows li.empty{background:transparent;border:2px dashed var(--line);min-height:46px}
+#rows li.win{background:var(--ok);color:#fff}
+.rt{font-weight:800;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.rt small{font-weight:600;color:var(--mute)}
+.win .rt small{color:#eafbe9}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{font-size:13px;font-weight:800;padding:3px 9px;border-radius:99px;background:var(--no);color:#fff}
+.chip.ok{background:var(--ok)}.chip.mid{background:var(--mid);color:#18181c}.chip.bad{background:var(--bad)}
+.side{display:grid;gap:18px;align-content:start}
+.side h2{font-size:24px;margin:0 0 10px}
+#hints{display:grid;gap:8px}
+.hint{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--panel2);min-height:52px;text-align:left;width:100%;font-weight:600}
+.hint b{flex:none;width:96px;font-size:13px;color:var(--mute);font-weight:800}
+.hint.locked{border:2px dashed var(--line);background:transparent;color:var(--mute)}
+.hint.locked span::before{content:"🔒 "}
+.hint.new{animation:pop .5s}
+@keyframes pop{0%{transform:scale(.96);background:var(--acc)}}
+@media(prefers-reduced-motion:reduce){.hint.new{animation:none}.bar #fill{transition:none}}
+#reveal{margin-top:16px;padding:16px;border-radius:14px;background:#26262d}
+#reveal[hidden]{display:none}
+#reveal h3{font-size:26px;margin:0 0 4px;color:var(--acc)}
+#reveal p{margin:0 0 12px;color:#c9cad1}
+#reveal a{color:#9cc8ff}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center}
+.stats div{background:var(--panel2);border-radius:12px;padding:8px 4px}
+.stats b{display:block;font-size:26px;font-family:"Pixelify Sans",sans-serif}
+.stats span{font-size:13px;color:var(--mute)}
+.dist{display:grid;gap:4px;margin-top:10px;font-size:13px}
+.dist div{display:flex;align-items:center;gap:6px}
+.dist i{display:block;height:18px;background:var(--no);border-radius:4px;color:#fff;font-style:normal;font-weight:800;padding:0 6px;min-width:22px;text-align:right}
+.dist i.on{background:var(--ok)}
+details{background:var(--panel2);border-radius:12px;padding:0 14px}
+summary{cursor:pointer;font-weight:800;min-height:48px;display:flex;align-items:center}
+.modes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.modes label,.games label{display:flex;gap:6px;align-items:center;font-size:15px;cursor:pointer}
+.modes label{background:var(--panel);padding:8px 12px;border-radius:10px}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 12px;margin:8px 0 12px}
+.games h4{grid-column:1/-1;margin:8px 0 0;font-size:13px;color:var(--mute)}
+input[type=checkbox],input[type=radio]{width:18px;height:18px;accent-color:var(--house)}
+#history{list-style:none;margin:0;padding:0;display:grid;gap:4px;max-height:260px;overflow:auto}
+#history li{display:flex;gap:8px;align-items:center;font-size:14px;padding:4px 6px;border-radius:8px;background:var(--panel2)}
+#history li span{flex:1}
+#history li em{font-style:normal;font-weight:800}
+.mini{min-height:36px;width:36px;padding:0;border-radius:50%;background:var(--acc);color:#18181c;flex:none}
+/* libreria */
+.lib-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.lib-top input,.lib-top select{min-height:48px;border-radius:10px;border:2px solid var(--line);background:var(--panel2);padding:0 12px;font-size:16px}
+.lib-top input{flex:1 1 240px}
+.lib-top select{flex:0 1 230px}
+#count{color:var(--mute);font-size:14px;width:100%}
+#list{height:calc(100vh - 300px);min-height:380px;overflow:auto;border-radius:12px;border:2px solid var(--line)}
+#list h3{position:sticky;top:0;margin:0;background:var(--house);color:#fff;padding:10px 14px;font-size:20px;z-index:1;display:flex;justify-content:space-between;gap:10px}
+#list h3 small{font-family:Nunito,sans-serif;font-size:13px;font-weight:600;opacity:.85}
+.trk{display:flex;align-items:center;gap:10px;padding:6px 12px;border-bottom:1px solid var(--line)}
+.trk.on{background:light-dark(#fff4c2,#3d3518)}
+.trk span{flex:1}
+.trk small{color:var(--mute);font-size:13px}
+#dock{position:sticky;bottom:0;margin-top:12px;background:var(--panel2);border-radius:12px;padding:8px}
+#dock[hidden]{display:none}
+#libFrame{width:100%;height:120px;border:0;display:block;border-radius:8px}
+#gameFrame{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px;top:0}
+#msg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#18181c;color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;z-index:20;max-width:92vw}
+#msg[hidden]{display:none}
+footer{color:#fff;opacity:.85;text-align:center;font-size:13px;padding:0 16px 24px}
+footer a{color:#fff}
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="ball" aria-hidden="true"></span>Pokémon Heardle Infinito</h1>
+  <nav role="tablist">
+    <button role="tab" id="tabGame" aria-selected="true">Gioca</button>
+    <button role="tab" id="tabLib" aria-selected="false">Tutti i brani</button>
+  </nav>
+</header>
+<main>
+  <section class="view" id="game">
+    <div>
+      <ul id="rows"></ul>
+      <div class="screen">
+        <div class="bar" id="bar"><div id="fill"></div></div>
+        <div class="ticks" id="ticks"></div>
+        <div class="top">
+          <button id="play" aria-label="Ascolta">▶</button>
+          <div id="status"><b>Caricamento…</b>Scarico la lista dei brani</div>
+        </div>
+        <div id="guessRow">
+          <ul id="sugg" role="listbox" hidden></ul>
+          <input id="guess" autocomplete="off" placeholder="Scrivi il nome del brano o del gioco…" aria-label="La tua risposta" role="combobox" aria-controls="sugg" aria-expanded="false">
+          <button id="skip">Salta (+<span id="skipSec">1</span>s)</button>
+          <button id="send" class="pri">Indovina</button>
+        </div>
+        <div id="reveal" hidden></div>
+      </div>
+    </div>
+    <div class="side">
+      <details id="setup">
+        <summary>Impostazioni partita</summary>
+        <div class="modes">
+          <label><input type="radio" name="mode" value="track" checked> Indovina il brano</label>
+          <label><input type="radio" name="mode" value="game"> Indovina solo il gioco</label>
+        </div>
+        <div class="btns"><button id="allG">Tutti i giochi</button><button id="noG">Nessuno</button></div>
+        <div class="games" id="games"></div>
+        <p class="btns" style="margin:0 0 14px"><button id="apply" class="pri">Applica e nuovo brano</button></p>
+      </details>
+      <div>
+        <h2>Statistiche</h2>
+        <div class="stats" id="stats"></div>
+        <div class="dist" id="dist"></div>
+      </div>
+      <div>
+        <h2>Brani ascoltati</h2>
+        <ul id="history"><li><span>Ancora nessuno: inizia a giocare.</span></li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="lib" hidden>
+    <div class="lib-top">
+      <input id="q" type="search" placeholder="Cerca un brano…" aria-label="Cerca">
+      <select id="fGame" aria-label="Gioco"><option value="">Tutti i giochi</option></select>
+      <select id="fTag" aria-label="Categoria"><option value="">Tutte le categorie</option></select>
+      <button id="rand">Brano a caso</button>
+      <div id="count"></div>
+    </div>
+    <div id="list"></div>
+    <div id="dock" hidden><iframe id="libFrame" allow="autoplay" title="Lettore SoundCloud"></iframe></div>
+  </section>
+</main>
+<footer>Brani e dati dal progetto <a href="https://github.com/nterrien/pkmn-infinite-heardle">pkmn-infinite-heardle</a> · audio da SoundCloud · fan project non ufficiale.</footer>
+<iframe id="gameFrame" allow="autoplay" title="audio partita" tabindex="-1" aria-hidden="true"></iframe>
+<div id="msg" hidden></div>
+
+<script src="https://w.soundcloud.com/player/api.js"></script>
+<script>
+{
+const DUR=[1,2,4,7,11,16],MAX=6;
+const META={
+ 'Red/Blue':[1,'Kanto',1996],'Yellow':[1,'Kanto',1998],'Gold/Silver':[2,'Johto',1999],'Crystal':[2,'Johto',2000],
+ 'Ruby/Sapphire':[3,'Hoenn',2002],'FireRed/LeafGreen':[3,'Kanto',2004],'Emerald':[3,'Hoenn',2004],
+ 'Diamond/Pearl':[4,'Sinnoh',2006],'Platinum':[4,'Sinnoh',2008],'HeartGold/SoulSilver':[4,'Johto',2009],
+ 'Black/White':[5,'Unima',2010],'Black 2/White 2':[5,'Unima',2012],'X/Y':[6,'Kalos',2013],'Omega Ruby/Alpha Sapphire':[6,'Hoenn',2014],
+ 'Sun/Moon':[7,'Alola',2016],'Ultra Sun/Ultra Moon':[7,'Alola',2017],"Let's Go, Pikachu/Eevee!":[7,'Kanto',2018],
+ 'Sword/Shield':[8,'Galar',2019],'Sword/Shield (The Isle of Armor)':[8,'Galar',2020],'Sword/Shield (The Crown Tundra)':[8,'Galar',2020],
+ 'Brilliant Diamond/Shining Pearl':[8,'Sinnoh',2021],'Legends: Arceus':[8,'Hisui',2022],
+ 'Scarlet/Violet':[9,'Paldea',2022],'Scarlet/Violet (The Teal Mask)':[9,'Kitakami',2023],'Scarlet/Violet (The Indigo Disk)':[9,'Unima',2023],
+ 'Legends: Z-A':[9,'Kalos',2025],'Legends: Z-A (Mega Dimension)':[9,'Kalos',2025]};
+const TAG={'Battles':'Lotte','Buildings':'Edifici','Characters':'Personaggi','Cities':'Città','Encounters':'Incontri','Menu':'Menu','Mini Games':'Minigiochi','Outdoor Location':'Luoghi all’aperto','Repetable Events':'Eventi ricorrenti','Story Events':'Eventi di trama','Victories':'Vittorie'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const store={get(k,d){try{const v=localStorage.getItem('phx-'+k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem('phx-'+k,JSON.stringify(v))}catch{}}};
+const tagsIt=t=>t.length?t.map(x=>TAG[x]||x).join(', '):'Nessuna';
+const scUrl=(u,auto)=>'https://w.soundcloud.com/player/?url='+encodeURIComponent(u)+'&auto_play='+(auto?'true':'false')+'&show_artwork=true&visual=false&show_comments=false&hide_related=true';
+let msgT;function toast(t){const m=$('msg');m.textContent=t;m.hidden=false;clearTimeout(msgT);msgT=setTimeout(()=>m.hidden=true,3500)}
+
+let SONGS=[],BYID={},GAMES=[],LINKS=[];
+let mode=store.get('mode','track'),chosen=new Set(store.get('games',null)||[]);
+let pool=[],pi=0,cur=null,gw=null,gwReady=false,limit=0,playing=false,full=false;
+let stats=store.get('stats',{played:0,won:0,streak:0,best:0,dist:[0,0,0,0,0,0,0]});
+let history=[];
+
+/* ---------- caricamento dati ---------- */
+const load=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
+const BASE='https://cdn.jsdelivr.net/gh/nterrien/pkmn-infinite-heardle@master/';
+Promise.all([load(BASE+'music-list.js'),load(BASE+'music-links.js')]).then(init).catch(()=>{
+  $('status').innerHTML='<b>Errore</b>Impossibile scaricare la lista dei brani. Controlla la connessione e ricarica.';
+});
+
+function init(){
+  for(const m of musicNameList){
+    if(!m||m.id<0||!m.en)continue;
+    const i=m.en.lastIndexOf(' - ');
+    const title=i<0?m.en:m.en.slice(0,i),game=i<0?'?':m.en.slice(i+3);
+    const s={id:m.id,title,game,tags:m.tags||[],urls:[],meta:META[game]||[0,'?',0]};
+    SONGS.push(s);BYID[m.id]=s;
+  }
+  for(const l of musicListWithLinks){const s=BYID[l.answer];if(s&&l.url){s.urls.push(l.url);LINKS.push({s,url:l.url})}}
+  SONGS=SONGS.filter(s=>s.urls.length);
+  GAMES=[...new Set(SONGS.map(s=>s.game))];
+  if(!chosen.size)GAMES.forEach(g=>chosen.add(g));
+  buildSetup();buildLibFilters();renderLib();renderStats();
+  document.querySelector(`input[name=mode][value=${mode}]`).checked=true;
+  newPool();nextSong();
+}
+
+/* ---------- impostazioni ---------- */
+function buildSetup(){
+  const byGen={};GAMES.forEach(g=>{const k=META[g]?.[0]||'?';(byGen[k]=byGen[k]||[]).push(g)});
+  $('games').innerHTML=Object.keys(byGen).map(k=>`<h4>Generazione ${esc(k)}</h4>`+byGen[k].map(g=>
+    `<label><input type="checkbox" value="${esc(g)}" ${chosen.has(g)?'checked':''}> ${esc(g)} <small>(${SONGS.filter(s=>s.game===g).length})</small></label>`).join('')).join('');
+}
+$('allG').onclick=()=>$('games').querySelectorAll('input').forEach(c=>c.checked=true);
+$('noG').onclick=()=>$('games').querySelectorAll('input').forEach(c=>c.checked=false);
+$('apply').onclick=()=>{
+  const sel=[...$('games').querySelectorAll('input:checked')].map(c=>c.value);
+  if(!sel.length){toast('Scegli almeno un gioco');return}
+  chosen=new Set(sel);store.set('games',sel);
+  mode=document.querySelector('input[name=mode]:checked').value;store.set('mode',mode);
+  newPool();nextSong();$('setup').open=false;
+};
+function newPool(){
+  pool=LINKS.filter(l=>chosen.has(l.s.game));
+  for(let i=pool.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[pool[i],pool[j]]=[pool[j],pool[i]]}
+  pi=0;
+}
+
+/* ---------- player partita ---------- */
+function ensureGameWidget(url){
+  return new Promise(res=>{
+    if(!gw){
+      $('gameFrame').src=scUrl(url,false);
+      gw=SC.Widget($('gameFrame'));
+      gw.bind(SC.Widget.Events.READY,()=>{
+        if(gwReady)return;gwReady=true;
+        gw.bind(SC.Widget.Events.PLAY_PROGRESS,onProgress);
+        gw.bind(SC.Widget.Events.PLAY,()=>{playing=true;$('play').textContent='❚❚'});
+        gw.bind(SC.Widget.Events.PAUSE,()=>{playing=false;$('play').textContent='▶'});
+        gw.bind(SC.Widget.Events.FINISH,()=>{playing=false;$('play').textContent='▶'});
+        res();
+      });
+    }else gw.load(url,{auto_play:false,show_artwork:false,visual:false,callback:res});
+  });
+}
+function onProgress(e){
+  const ms=e.currentPosition;
+  if(!full){
+    $('fill').style.width=Math.min(100,ms/160)+'%';
+    if(ms>=limit*1000){gw.pause();gw.seekTo(0)}
+  }else{
+    $('fill').style.width=(e.relativePosition*100)+'%';
+  }
+}
+let token=0;
+async function nextSong(){
+  if(pi>=pool.length)newPool();
+  const L=pool[pi++];if(!L){return}
+  const my=++token;
+  cur={s:L.s,url:L.url,guesses:[],over:false,won:false,ok:false};
+  full=false;playing=false;$('play').textContent='▶';$('fill').style.width='0';
+  $('reveal').hidden=true;$('guess').value='';$('guess').disabled=false;$('send').disabled=false;$('skip').disabled=false;
+  $('guess').placeholder=mode==='game'?'Da quale gioco viene? Scrivi il nome…':'Scrivi il nome del brano o del gioco…';
+  setStatus('Carico il brano…','Un attimo');
+  $('guessRow').hidden=false;
+  renderRows();renderBar();
+  let timedOut=false;const to=setTimeout(()=>{timedOut=true;if(my===token)unavailable()},15000);
+  await ensureGameWidget(L.url);
+  clearTimeout(to);if(timedOut||my!==token)return;
+  gw.getCurrentSound(s=>{
+    if(my!==token)return;
+    if(!s){unavailable();return}
+    cur.ok=true;limit=DUR[0];
+    setStatus('Pronto!','Premi ▶ e ascolta i primi '+DUR[0]+' secondi');
+  });
+}
+function unavailable(){toast('Brano non disponibile su SoundCloud: passo al prossimo');nextSong()}
+function setStatus(b,t){$('status').innerHTML='<b>'+esc(b)+'</b>'+esc(t)}
+$('play').onclick=()=>{
+  if(!cur||!cur.ok)return;
+  stopLib();
+  if(playing){gw.pause();return}
+  if(!full){gw.seekTo(0)}
+  gw.play();
+};
+
+function renderBar(){
+  const n=cur?cur.guesses.length:0;
+  $('bar').querySelectorAll('.seg').forEach(e=>e.remove());
+  let prev=0;
+  DUR.forEach((d,i)=>{const s=document.createElement('div');s.className='seg'+(i<=n||cur?.over?' open':'');s.style.left=prev/16*100+'%';s.style.width=(d-prev)/16*100+'%';$('bar').prepend(s);prev=d});
+  $('ticks').innerHTML=DUR.map(d=>`<span style="left:${d/16*100}%">${d}s</span>`).join('');
+  $('skipSec').textContent=n<MAX-1?DUR[n+1]-DUR[n]:'0';
+}
+
+/* ---------- risposte ---------- */
+let opts=[],sel=-1;
+function options(){
+  if(mode==='game')return GAMES.map(g=>({key:g,label:g,sub:'Gen '+(META[g]?.[0]||'?')+' · '+(META[g]?.[1]||'')}));
+  if(!options.t)options.t=SONGS.map(s=>({key:s.id,label:s.title,sub:s.game,n:norm(s.title+' '+s.game)}));
+  return options.t;
+}
+$('guess').addEventListener('input',()=>{
+  const q=norm($('guess').value.trim());
+  if(!q){closeSugg();return}
+  const w=q.split(/\s+/);
+  opts=options().filter(o=>{const n=o.n||norm(o.label);return w.every(x=>n.includes(x))}).slice(0,60);
+  sel=opts.length?0:-1;drawSugg();
+});
+function drawSugg(){
+  const u=$('sugg');
+  if(!opts.length){u.innerHTML='<li aria-disabled="true">Nessun risultato</li>'}
+  else u.innerHTML=opts.map((o,i)=>`<li role="option" data-i="${i}" aria-selected="${i===sel}">${esc(o.label)}<small>${esc(o.sub)}</small></li>`).join('');
+  u.hidden=false;$('guess').setAttribute('aria-expanded','true');
+  u.querySelector('[aria-selected=true]')?.scrollIntoView({block:'nearest'});
+}
+function closeSugg(){$('sugg').hidden=true;opts=[];sel=-1;$('guess').setAttribute('aria-expanded','false')}
+$('sugg').addEventListener('mousedown',e=>{const li=e.target.closest('li[data-i]');if(!li)return;e.preventDefault();pick(opts[+li.dataset.i])});
+$('guess').addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'&&opts.length){sel=(sel+1)%opts.length;drawSugg();e.preventDefault()}
+  else if(e.key==='ArrowUp'&&opts.length){sel=(sel-1+opts.length)%opts.length;drawSugg();e.preventDefault()}
+  else if(e.key==='Enter'){e.preventDefault();if(sel>=0&&opts[sel])pick(opts[sel]);else submit()}
+  else if(e.key==='Escape')closeSugg();
+});
+$('guess').addEventListener('blur',()=>setTimeout(closeSugg,120));
+let picked=null;
+function pick(o){picked=o;$('guess').value=mode==='game'?o.label:o.label+' - '+o.sub;closeSugg();submit()}
+$('send').onclick=()=>{
+  if(!picked&&opts[sel])picked=opts[sel];
+  submit();
+};
+function submit(){
+  if(!cur||cur.over)return;
+  if(!picked){
+    const v=norm($('guess').value.trim());
+    const hit=options().find(o=>norm(mode==='game'?o.label:o.label+' - '+o.sub)===v);
+    if(!hit){toast('Scegli una voce dall’elenco dei suggerimenti');return}
+    picked=hit;
+  }
+  const o=picked;picked=null;$('guess').value='';
+  const a=cur.s;
+  let g;
+  if(mode==='game'){g={kind:'game',game:o.key,meta:META[o.key]||[0,'?',0],correct:o.key===a.game}}
+  else{const s=BYID[o.key];g={kind:'track',s,game:s.game,meta:s.meta,correct:s.title===a.title&&s.game===a.game}}
+  cur.guesses.push(g);after();
+}
+$('skip').onclick=()=>{if(!cur||cur.over||!cur.ok)return;cur.guesses.push({kind:'skip'});after()};
+
+function after(){
+  const n=cur.guesses.length,last=cur.guesses[n-1];
+  if(last.correct)end(true);
+  else if(n>=MAX)end(false);
+  else{
+    limit=DUR[n];
+    const extra=feedbackLine(last);
+    setStatus(last.kind==='skip'?'Saltato':'Sbagliato!','Ora puoi ascoltare '+limit+' secondi. '+extra);
+    if(cur.ok){stopLib();gw.seekTo(0);gw.play()}
+  }
+  renderRows();renderBar();
+}
+function feedbackLine(g){
+  if(g.kind==='skip')return '';
+  const a=cur.s,out=[];
+  if(g.game===a.game)out.push('✔ Il gioco è quello giusto!');
+  else if(g.meta[0]===a.meta[0])out.push('Generazione giusta, gioco sbagliato.');
+  if(g.kind==='track'){
+    const ov=g.s.tags.filter(x=>a.tags.includes(x)).length;
+    if(ov&&ov===g.s.tags.length&&ov===a.tags.length)out.push('✔ Categoria giusta!');
+    else if(ov)out.push('Categoria giusta in parte.');
+  }
+  return out.join(' ');
+}
+function compare(g){
+  const a=cur.s,c=[];
+  if(g.kind==='skip')return '';
+  if(g.game===a.game)c.push(['ok','Gioco ✓']);
+  else c.push(['bad','Gioco ✗']);
+  const ga=a.meta[0],gg=g.meta[0];
+  if(ga===gg)c.push(['ok','Gen '+gg+' ✓']);
+  else c.push(['mid','Gen '+gg+(ga>gg?' → più recente ↑':' → più vecchia ↓')]);
+  c.push([g.meta[1]===a.meta[1]?'ok':'bad','Regione: '+g.meta[1]]);
+  if(g.kind==='track'){
+    const t=g.s.tags,ov=t.filter(x=>a.tags.includes(x)).length;
+    const cls=ov&&ov===t.length&&ov===a.tags.length?'ok':ov?'mid':'bad';
+    c.push([cls,'Categoria: '+tagsIt(t)]);
+  }
+  return '<div class="chips">'+c.map(([k,t])=>`<span class="chip ${k}">${esc(t)}</span>`).join('')+'</div>';
+}
+function renderRows(){
+  const G=cur?cur.guesses:[];let h='';
+  for(let i=0;i<MAX;i++){
+    const g=G[i];
+    if(!g){h+='<li class="empty"></li>';continue}
+    if(g.kind==='skip'){h+=`<li><div class="rt">⏭ Saltato <small>${DUR[i]}s</small></div></li>`;continue}
+    const name=g.kind==='game'?g.game:g.s.title;
+    h+=`<li class="${g.correct?'win':''}"><div class="rt">${g.correct?'✔':'✘'} ${esc(name)} <small>${g.kind==='track'?esc(g.game)+' · ':''}${DUR[i]}s</small></div>${g.correct?'':compare(g)}</li>`;
+  }
+  $('rows').innerHTML=h;
+}
+
+/* ---------- fine round ---------- */
+function end(won){
+  cur.over=true;cur.won=won;
+  $('guess').disabled=true;$('send').disabled=true;$('skip').disabled=true;
+  const n=cur.guesses.length;
+  stats.played++;
+  if(won){stats.won++;stats.streak++;stats.best=Math.max(stats.best,stats.streak);stats.dist[n-1]++}
+  else{stats.streak=0;stats.dist[6]++}
+  store.set('stats',stats);renderStats();
+  const a=cur.s;
+  $('guessRow').hidden=true;
+  setStatus(won?'Indovinato!':'Peccato!',won?'In '+DUR[n-1]+' secondi':'Ecco la risposta');
+  $('reveal').hidden=false;
+  $('reveal').innerHTML=`<h3>${esc(a.title)}</h3><p>${esc(a.game)} · Gen ${esc(a.meta[0])} · ${esc(a.meta[1])} · ${esc(tagsIt(a.tags))}<br><a href="${esc(cur.url)}" target="_blank" rel="noopener">Apri su SoundCloud</a></p>
+  <div class="btns"><button id="listen">▶ Ascolta tutto</button><button id="next" class="pri">Prossimo brano →</button></div>`;
+  if(gw&&playing)gw.pause();
+  $('listen').onclick=()=>{if(!cur.ok)return;stopLib();full=true;if(playing){gw.pause();return}if(!cur.fs){cur.fs=true;gw.seekTo(0)}gw.play()};
+  $('next').onclick=()=>{if(gw)gw.pause();nextSong()};
+  $('next').focus();
+  full=true;
+  history.unshift({s:a,url:cur.url,won,n});
+  renderHistory();
+}
+function renderStats(){
+  const p=stats.played;
+  $('stats').innerHTML=[[p,'Partite'],[p?Math.round(stats.won/p*100)+'%':'–','Vittorie'],[stats.streak,'Serie'],[stats.best,'Record']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+  const mx=Math.max(1,...stats.dist);
+  $('dist').innerHTML=stats.dist.map((v,i)=>`<div><span style="width:34px">${i<6?DUR[i]+'s':'✗'}</span><i class="${cur&&cur.over&&cur.won&&cur.guesses.length-1===i?'on':''}" style="width:${Math.max(4,v/mx*100)}%">${v}</i></div>`).join('');
+}
+function renderHistory(){
+  $('history').innerHTML=history.slice(0,50).map((h,i)=>`<li><button class="mini" data-hist="${i}" aria-label="Ascolta">▶</button><span><em>${h.won?'✔':'✘'}</em> ${esc(h.s.title)} <small>· ${esc(h.s.game)}</small></span></li>`).join('');
+}
+$('history').addEventListener('click',e=>{const b=e.target.closest('[data-hist]');if(!b)return;const h=history[+b.dataset.hist];showTab('lib');playLib(h.s,h.url)});
+
+/* ---------- libreria ---------- */
+function buildLibFilters(){
+  $('fGame').innerHTML+=GAMES.map(g=>`<option value="${esc(g)}">${esc(g)}</option>`).join('');
+  $('fTag').innerHTML+=Object.keys(TAG).map(t=>`<option value="${esc(t)}">${esc(TAG[t])}</option>`).join('');
+}
+let libRows=[],libCur=null,lw=null,lwReady=false;
+function renderLib(){
+  const q=norm($('q').value.trim()).split(/\s+/).filter(Boolean),fg=$('fGame').value,ft=$('fTag').value;
+  libRows=SONGS.filter(s=>(!fg||s.game===fg)&&(!ft||s.tags.includes(ft))&&(!q.length||q.every(w=>norm(s.title+' '+s.game).includes(w))));
+  const groups={};libRows.forEach(s=>(groups[s.game]=groups[s.game]||[]).push(s));
+  $('count').textContent=libRows.length+' brani su '+SONGS.length;
+  $('list').innerHTML=Object.keys(groups).map(g=>`<h3>${esc(g)}<small>Gen ${esc(META[g]?.[0]||'?')} · ${esc(META[g]?.[1]||'')} · ${groups[g].length} brani</small></h3>`+
+    groups[g].map(s=>`<div class="trk${libCur===s?' on':''}" data-id="${s.id}"><button class="mini" aria-label="Ascolta ${esc(s.title)}">▶</button><span>${esc(s.title)}</span><small>${esc(tagsIt(s.tags))}</small></div>`).join('')).join('')
+    ||'<p style="padding:16px">Nessun brano trovato.</p>';
+}
+let qt;$('q').addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(renderLib,120)});
+$('fGame').onchange=renderLib;$('fTag').onchange=renderLib;
+$('list').addEventListener('click',e=>{const r=e.target.closest('.trk');if(!r)return;playLib(BYID[r.dataset.id])});
+$('rand').onclick=()=>{const r=libRows.length?libRows:SONGS;playLib(r[Math.random()*r.length|0],null,true)};
+function playLib(s,url,scroll){
+  if(!s)return;
+  if(gw&&playing)gw.pause();
+  libCur=s;url=url||s.urls[0];
+  $('dock').hidden=false;
+  if(!lw){$('libFrame').src=scUrl(url,true);lw=SC.Widget($('libFrame'))}
+  else lw.load(url,{auto_play:true,show_artwork:true,visual:false,hide_related:true,show_comments:false});
+  document.querySelectorAll('.trk.on').forEach(x=>x.classList.remove('on'));
+  const row=document.querySelector(`.trk[data-id="${s.id}"]`);
+  if(row){row.classList.add('on');if(scroll!==false)row.scrollIntoView({block:'nearest'})}
+}
+function stopLib(){if(lw)lw.pause()}
+
+/* ---------- tab ---------- */
+function showTab(t){
+  $('game').hidden=t!=='game';$('lib').hidden=t!=='lib';
+  $('tabGame').setAttribute('aria-selected',t==='game');$('tabLib').setAttribute('aria-selected',t==='lib');
+}
+$('tabGame').onclick=()=>showTab('game');
+$('tabLib').onclick=()=>showTab('lib');
+renderBar();
+}
+</script>
+</body>
+</html>
