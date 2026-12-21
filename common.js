@@ -46,30 +46,38 @@ const PX = (() => {
   /* ---------- effetti sonori 8-bit (Web Audio, nessun file) ---------- */
   let ctx = null, sOn = store.get('sfx-on', true), sVol = store.get('sfx-vol', 50);
   const SOUNDS = {
-    click: [[880, 0, .05, 'square', .45]],
+    click: [[740, 0, .09, 'triangle', .9, 1100]],
     ok: [[659, 0, .08], [988, .08, .16]],
     bad: [[311, 0, .11], [233, .11, .2]],
     skip: [[523, 0, .07, 'triangle'], [392, .07, .12, 'triangle']],
     win: [[523, 0, .1], [659, .1, .1], [784, .2, .1], [1047, .3, .35]],
     lose: [[392, 0, .16, 'triangle'], [330, .16, .16, 'triangle'], [262, .32, .4, 'triangle']]
   };
-  function tone(f, t0, d, type, g) {
+  function tone(f, t0, d, type, g, f2) {
     const o = ctx.createOscillator(), a = ctx.createGain();
     o.type = type; o.frequency.setValueAtTime(f, t0);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + d * 0.6);
     a.gain.setValueAtTime(0.0001, t0);
-    a.gain.linearRampToValueAtTime(0.16 * g * sVol / 100, t0 + 0.01);
+    a.gain.linearRampToValueAtTime(0.16 * g * sVol / 100, t0 + 0.008);
+    a.gain.setValueAtTime(0.16 * g * sVol / 100, t0 + d * 0.35);
     a.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
-    o.connect(a).connect(ctx.destination); o.start(t0); o.stop(t0 + d + 0.03);
+    o.connect(a).connect(ctx.destination); o.start(t0); o.stop(t0 + d + 0.05);
+  }
+  function getCtx() {
+    try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)() } catch { return null }
+    return ctx;
   }
   function sfx(name) {
-    if (!sOn || !sVol || !SOUNDS[name]) return;
-    try {
-      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
-      if (ctx.state === 'suspended') ctx.resume();
-      const t = ctx.currentTime + 0.01;
-      for (const [f, s, d, ty, g] of SOUNDS[name]) tone(f, t + s, d, ty || 'square', g ?? 1);
-    } catch {}
+    if (!sOn || !sVol || !SOUNDS[name] || !getCtx()) return;
+    const go = () => {
+      const t = ctx.currentTime + 0.03;
+      for (const [f, s, d, ty, g, f2] of SOUNDS[name]) tone(f, t + s, d, ty || 'square', g ?? 1, f2);
+    };
+    // se l'audio è "addormentato" aspetta che sia sveglio, così il suono non parte tagliato
+    if (ctx.state !== 'running') ctx.resume().then(go).catch(() => {}); else go();
   }
+  // tiene l'audio sveglio: lo riattiva al primo tocco, prima ancora del clic
+  addEventListener('pointerdown', () => { if (sOn && sVol && getCtx() && ctx.state !== 'running') ctx.resume().catch(() => {}) }, true);
   const SL = { it: ['Effetti sonori', 'Volume effetti'], en: ['Sound effects', 'Effects volume'] };
   function mountSfx() {
     const h = document.querySelector('header'); if (!h) return;
@@ -92,7 +100,13 @@ const PX = (() => {
   // clic sui controlli: un piccolo "bip" (tranne quelli che hanno già un suono proprio)
   document.addEventListener('click', e => {
     const el = e.target.closest('button,a,summary,input[type=checkbox],input[type=radio]');
-    if (el && !el.closest('[data-nosfx]') && !el.disabled) sfx('click');
+    if (!el || el.closest('[data-nosfx]') || el.disabled) return;
+    sfx('click');
+    // link verso un'altra pagina: aspetta che il bip finisca prima di cambiare pagina
+    if (el.tagName === 'A' && sOn && sVol && !e.defaultPrevented && !e.ctrlKey && !e.metaKey && !e.shiftKey && el.target !== '_blank') {
+      const u = new URL(el.href, location.href);
+      if (u.origin === location.origin && u.pathname !== location.pathname) { e.preventDefault(); setTimeout(() => location.href = u.href, 140) }
+    }
   }, true);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountSfx); else mountSfx();
   const sfxActive = () => sOn && sVol > 0;
