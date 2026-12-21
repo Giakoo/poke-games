@@ -25,7 +25,7 @@ const PX = (() => {
   }
   function setupLang(D, onChange) {
     document.querySelectorAll('.lang button').forEach(b => b.onclick = () => {
-      lang = b.dataset.l; store.set('lang', lang); applyStatic(D); onChange && onChange();
+      lang = b.dataset.l; store.set('lang', lang); applyStatic(D); listeners.forEach(f => f()); onChange && onChange();
     });
     applyStatic(D);
   }
@@ -43,5 +43,59 @@ const PX = (() => {
     if (daily) st.last = dayKey();
     store.set(key, st); return st;
   }
-  return { store, $, esc, norm, dayKey, hash, rng, untilMidnight, toast, setupLang, copy, addResult, get lang() { return lang } };
+  /* ---------- effetti sonori 8-bit (Web Audio, nessun file) ---------- */
+  let ctx = null, sOn = store.get('sfx-on', true), sVol = store.get('sfx-vol', 50);
+  const SOUNDS = {
+    click: [[880, 0, .05, 'square', .45]],
+    ok: [[659, 0, .08], [988, .08, .16]],
+    bad: [[311, 0, .11], [233, .11, .2]],
+    skip: [[523, 0, .07, 'triangle'], [392, .07, .12, 'triangle']],
+    win: [[523, 0, .1], [659, .1, .1], [784, .2, .1], [1047, .3, .35]],
+    lose: [[392, 0, .16, 'triangle'], [330, .16, .16, 'triangle'], [262, .32, .4, 'triangle']]
+  };
+  function tone(f, t0, d, type, g) {
+    const o = ctx.createOscillator(), a = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t0);
+    a.gain.setValueAtTime(0.0001, t0);
+    a.gain.linearRampToValueAtTime(0.16 * g * sVol / 100, t0 + 0.01);
+    a.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+    o.connect(a).connect(ctx.destination); o.start(t0); o.stop(t0 + d + 0.03);
+  }
+  function sfx(name) {
+    if (!sOn || !sVol || !SOUNDS[name]) return;
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === 'suspended') ctx.resume();
+      const t = ctx.currentTime + 0.01;
+      for (const [f, s, d, ty, g] of SOUNDS[name]) tone(f, t + s, d, ty || 'square', g ?? 1);
+    } catch {}
+  }
+  const SL = { it: ['Effetti sonori', 'Volume effetti'], en: ['Sound effects', 'Effects volume'] };
+  function mountSfx() {
+    const h = document.querySelector('header'); if (!h) return;
+    const w = document.createElement('div'); w.className = 'sfx';
+    w.innerHTML = '<button id="sfxBtn" aria-expanded="false" data-nosfx></button><div class="sfxpop" id="sfxPop" hidden><label><input type="checkbox" id="sfxOn"> <span id="sfxL"></span></label><label class="sv"><span aria-hidden="true">🔉</span><input type="range" id="sfxVol" min="0" max="100" step="5"><span id="sfxN"></span></label></div>';
+    const lg = h.querySelector('.lang'); lg ? lg.after(w) : h.appendChild(w);
+    const draw = () => {
+      $('sfxBtn').textContent = sOn && sVol ? '🔊' : '🔇';
+      $('sfxBtn').setAttribute('aria-label', SL[lang][0]);
+      $('sfxL').textContent = SL[lang][0]; $('sfxVol').setAttribute('aria-label', SL[lang][1]);
+      $('sfxOn').checked = sOn; $('sfxVol').value = sVol; $('sfxN').textContent = sVol; $('sfxVol').disabled = !sOn;
+    };
+    draw(); listeners.push(draw);
+    $('sfxBtn').onclick = e => { e.stopPropagation(); const p = $('sfxPop'); p.hidden = !p.hidden; $('sfxBtn').setAttribute('aria-expanded', !p.hidden) };
+    $('sfxOn').onchange = () => { sOn = $('sfxOn').checked; store.set('sfx-on', sOn); draw(); sfx('click') };
+    $('sfxVol').oninput = () => { sVol = +$('sfxVol').value; store.set('sfx-vol', sVol); draw() };
+    $('sfxVol').onchange = () => sfx('ok');
+    document.addEventListener('click', e => { if (!w.contains(e.target)) { $('sfxPop').hidden = true; $('sfxBtn').setAttribute('aria-expanded', 'false') } });
+  }
+  // clic sui controlli: un piccolo "bip" (tranne quelli che hanno già un suono proprio)
+  document.addEventListener('click', e => {
+    const el = e.target.closest('button,a,summary,input[type=checkbox],input[type=radio]');
+    if (el && !el.closest('[data-nosfx]') && !el.disabled) sfx('click');
+  }, true);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountSfx); else mountSfx();
+  const sfxActive = () => sOn && sVol > 0;
+
+  return { store, $, esc, norm, dayKey, hash, rng, untilMidnight, toast, setupLang, copy, addResult, sfx, sfxActive, get lang() { return lang } };
 })();

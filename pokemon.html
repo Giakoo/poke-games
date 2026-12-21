@@ -6,7 +6,7 @@
 <title>Indovina il Pokémon</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600;700&family=Nunito:wght@400;600;800&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=5">
 <style>
 #game{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px}
 @media(max-width:900px){#game{grid-template-columns:minmax(0,1fr)}}
@@ -85,8 +85,8 @@
         <div id="guessRow">
           <ul id="sugg" class="sugg" role="listbox" hidden></ul>
           <input id="guess" autocomplete="off" role="combobox" aria-controls="sugg" aria-expanded="false" aria-label="Pokémon" data-tp="ph">
-          <button id="send" class="pri" data-t="send">Indovina</button>
-          <button id="give" data-t="give">Mi arrendo</button>
+          <button id="send" class="pri" data-t="send" data-nosfx>Indovina</button>
+          <button id="give" data-t="give" data-nosfx>Mi arrendo</button>
         </div>
         <div id="done" class="done" hidden></div>
       </div>
@@ -116,7 +116,7 @@
 <footer><span data-t="credits">Dati e immagini da</span> <a href="https://pokeapi.co">PokeAPI</a> · <span data-t="fan">fan project non ufficiale</span></footer>
 <div id="msg" hidden></div>
 
-<script src="common.js"></script>
+<script src="common.js?v=5"></script>
 <script>
 {
 const {store,$,esc,norm,toast}=PX;
@@ -253,13 +253,13 @@ function submit(){
   const p=picked;picked=null;$('guess').value='';
   if(cur.guesses.some(x=>x.id===p.id)){toast(L().already);return}
   cur.guesses.push(p);cur.fresh=cur.guesses.length-1;
-  if(p.id===cur.ans.id)finish(true);
+  if(p.id===cur.ans.id)finish(true);else PX.sfx('bad');
   saveDaily();render();
   $('guess').focus();
 }
 $('give').onclick=()=>{if(!cur||cur.over)return;cur.gaveUp=true;finish(false);render()};
 function finish(won){
-  cur.over=true;cur.won=won;
+  cur.over=true;cur.won=won;PX.sfx(won?'win':'lose');
   const st=store.get(statKey(),{played:0,tries:0,streak:0,best:0,last:''});
   const yest=(()=>{const d=new Date();d.setDate(d.getDate()-1);return PX.dayKey(d)})();
   if(daily&&st.last&&st.last!==yest)st.streak=0;

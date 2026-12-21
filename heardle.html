@@ -6,7 +6,7 @@
 <title>Heardle Pokémon</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600;700&family=Nunito:wght@400;600;800&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=5">
 <style>
 #game{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px}
 @media(max-width:860px){#game{grid-template-columns:minmax(0,1fr)}}
@@ -87,15 +87,15 @@
         <div class="bar" id="bar"><div id="fill"></div></div>
         <div class="ticks" id="ticks"></div>
         <div class="top">
-          <button id="play" aria-label="Play">▶</button>
+          <button id="play" aria-label="Play" data-nosfx>▶</button>
           <div id="status"><b>…</b></div>
           <label class="vol"><span id="volIco" aria-hidden="true">🔊</span><input type="range" id="vol" min="0" max="100" step="1" aria-label="Volume"><span id="volN"></span></label>
         </div>
         <div id="guessRow">
           <ul id="sugg" class="sugg" role="listbox" hidden></ul>
           <input id="guess" autocomplete="off" role="combobox" aria-controls="sugg" aria-expanded="false" aria-label="Risposta">
-          <button id="skip"><span data-t="skip">Salta</span> (+<span id="skipSec">1</span>s)</button>
-          <button id="send" class="pri" data-t="send">Indovina</button>
+          <button id="skip" data-nosfx><span data-t="skip">Salta</span> (+<span id="skipSec">1</span>s)</button>
+          <button id="send" class="pri" data-t="send" data-nosfx>Indovina</button>
         </div>
         <div id="reveal" class="done" hidden></div>
       </div>
@@ -124,7 +124,7 @@
       </div>
       <div>
         <h2 data-t="history">Brani ascoltati</h2>
-        <ul id="history"></ul>
+        <ul id="history" data-nosfx></ul>
       </div>
     </div>
   </section>
@@ -134,10 +134,10 @@
       <input id="q" type="search" data-tp="searchPh" aria-label="Cerca">
       <select id="fGame" aria-label="Gioco"></select>
       <select id="fTag" aria-label="Categoria"></select>
-      <button id="rand" data-t="random">Brano a caso</button>
+      <button id="rand" data-t="random" data-nosfx>Brano a caso</button>
       <div id="count"></div>
     </div>
-    <div id="list"></div>
+    <div id="list" data-nosfx></div>
     <div id="dock" hidden><iframe id="libFrame" allow="autoplay" title="SoundCloud"></iframe></div>
   </section>
 </main>
@@ -145,7 +145,7 @@
 <iframe id="gameFrame" allow="autoplay" title="audio" tabindex="-1" aria-hidden="true"></iframe>
 <div id="msg" hidden></div>
 
-<script src="common.js"></script>
+<script src="common.js?v=5"></script>
 <script src="https://w.soundcloud.com/player/api.js"></script>
 <script>
 {
@@ -481,7 +481,8 @@ function after(){
   else{
     limit=DUR[n];
     setStatus(last.kind==='skip'?L().skipped:L().wrong,L().nowListen(limit)+' '+feedbackLine(last));
-    if(!playing){if(lw)lw.pause();gw.seekTo(0);gw.play()}
+    PX.sfx(last.kind==='skip'?'skip':last.game===cur.s.game?'ok':'bad');
+    if(!playing){if(lw)lw.pause();gw.seekTo(0);const c0=cur;setTimeout(()=>{if(cur===c0&&!cur.over&&!playing)gw.play()},PX.sfxActive()?450:0)}
   }
   saveDaily();renderRows();renderBar();
 }
@@ -519,7 +520,7 @@ function renderRows(){
 function end(won){
   cur.over=true;cur.won=won;
   const n=cur.guesses.length;
-  PX.addResult(statKey(),won,won?n-1:6,daily);
+  PX.addResult(statKey(),won,won?n-1:6,daily);PX.sfx(won?'win':'lose');
   saveDaily();renderStats();
   if(gw&&playing)gw.pause();
   full=true;
@@ -533,8 +534,8 @@ function showReveal(){
   setStatus(cur.won?L().won:L().lost,cur.won?L().inSecs(DUR[n-1]):L().answer);
   const alias=PX.lang==='it'&&a.it?esc(a.it)+'<br>':'';
   const tail=daily
-    ?`<div class="btns"><button id="listen">${esc(L().listenAll)}</button><button id="share" class="pri">${esc(L().share)}</button><a href="#infinite" class="pri" style="display:flex;align-items:center;padding:0 16px;border-radius:10px;text-decoration:none;font-weight:800;min-height:44px">${esc(L().goInf)}</a></div><p style="margin:14px 0 0">${esc(L().nextIn)} <span class="clock" id="clock"></span></p>`
-    :`<div class="btns"><button id="listen">${esc(L().listenAll)}</button><button id="next" class="pri">${esc(L().next)}</button></div>`;
+    ?`<div class="btns"><button id="listen" data-nosfx>${esc(L().listenAll)}</button><button id="share" class="pri">${esc(L().share)}</button><a href="#infinite" class="pri" style="display:flex;align-items:center;padding:0 16px;border-radius:10px;text-decoration:none;font-weight:800;min-height:44px">${esc(L().goInf)}</a></div><p style="margin:14px 0 0">${esc(L().nextIn)} <span class="clock" id="clock"></span></p>`
+    :`<div class="btns"><button id="listen" data-nosfx>${esc(L().listenAll)}</button><button id="next" class="pri">${esc(L().next)}</button></div>`;
   $('reveal').hidden=false;
   $('reveal').innerHTML=`<h3>${esc(a.title)}</h3><p>${alias}${esc(gName(a.game))} · Gen ${esc(a.meta[0])} · ${esc(regName(a.meta[1]))} · ${esc(tagsTxt(a.tags))}<br><a href="${esc(cur.url)}" target="_blank" rel="noopener">${esc(L().openSC)}</a></p>${tail}`;
   $('listen').onclick=()=>{if(!cur.ok)return;if(lw)lw.pause();full=true;if(playing){gw.pause();return}if(!cur.fs){cur.fs=true;gw.seekTo(0)}gw.play()};
