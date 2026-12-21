@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Indovina il Pokémon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600;700&family=Nunito:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+#game{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px}
+@media(max-width:900px){#game{grid-template-columns:minmax(0,1fr)}}
+.screen{background:#18181c;color:#f3f3f5;border-radius:16px;padding:20px;border:6px solid var(--panel2)}
+.gens{font-size:14px;color:#9a9ba5;margin:0 0 6px}
+.prompt{font-family:"Pixelify Sans",sans-serif;font-size:24px;margin:0 0 14px;color:#fff}
+.quote{font-size:19px;line-height:1.5;margin:0 0 6px;padding:16px 18px;background:#26262d;border-radius:12px;border-left:6px solid var(--acc)}
+.quote::before{content:"“";font-size:30px;line-height:0;vertical-align:-10px;margin-right:4px;color:var(--acc)}
+.shadow{width:min(100%,360px);aspect-ratio:1;margin:0 auto 6px;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 40%,#e9f3fb,#9fc9e8);position:relative}
+.shadow img{width:100%;height:100%;object-fit:contain;filter:brightness(0);transition:transform .5s,filter .6s}
+.shadow.shown img{filter:none}
+@media(prefers-reduced-motion:reduce){.shadow img{transition:none}}
+.sub{font-size:14px;color:#c9cad1;text-align:center;margin:6px 0 0}
+#guessRow{display:flex;gap:8px;margin-top:16px;position:relative;flex-wrap:wrap}
+#guess{flex:1 1 220px;min-height:48px;border-radius:10px;border:2px solid #3b3b45;background:#26262d;color:#fff;padding:0 14px;font-size:16px}
+#give{background:#3b3b45;color:#fff}
+.tries{font-size:14px;color:var(--mute);margin:16px 0 8px}
+/* classico */
+.grid{overflow-x:auto;margin-top:4px}
+.grid table{border-collapse:separate;border-spacing:5px;min-width:640px;width:100%}
+.grid th{font-size:12px;font-weight:800;color:var(--mute);text-align:center;padding:0 2px 4px;border-bottom:3px solid var(--line)}
+.grid td{height:66px;text-align:center;font-size:13px;font-weight:800;border-radius:10px;color:#fff;padding:4px;position:relative;line-height:1.2}
+.grid td.pk{background:var(--panel2);color:var(--ink);width:80px}
+.grid td.pk img{width:52px;height:52px;object-fit:contain;display:block;margin:0 auto}
+.grid td.pk span{font-size:11px;display:block}
+.grid td.ok{background:var(--ok)}.grid td.mid{background:var(--mid);color:#18181c}.grid td.bad{background:var(--bad)}
+.grid td b{display:block;font-size:20px;line-height:1}
+.grid tr.new td{animation:flip .45s both}
+.grid tr.new td:nth-child(2){animation-delay:.08s}.grid tr.new td:nth-child(3){animation-delay:.16s}.grid tr.new td:nth-child(4){animation-delay:.24s}
+.grid tr.new td:nth-child(5){animation-delay:.32s}.grid tr.new td:nth-child(6){animation-delay:.4s}.grid tr.new td:nth-child(7){animation-delay:.48s}.grid tr.new td:nth-child(8){animation-delay:.56s}
+@keyframes flip{from{transform:rotateX(90deg);opacity:.2}}
+@media(prefers-reduced-motion:reduce){.grid tr.new td{animation:none}}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px}
+/* lista tentativi */
+.wrongs{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
+.wrongs li{display:flex;align-items:center;gap:6px;background:var(--bad);color:#fff;border-radius:99px;padding:3px 12px 3px 4px;font-weight:800;font-size:14px}
+.wrongs li.win{background:var(--ok)}
+.wrongs img{width:32px;height:32px;object-fit:contain}
+.done .art{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.done .art img{width:120px;height:120px;object-fit:contain;background:#ffffff14;border-radius:14px}
+.done .info{flex:1 1 200px}
+</style>
+</head>
+<body>
+<header>
+  <h1><a href="index.html"><span class="ball" aria-hidden="true"></span><span data-t="title">Indovina il Pokémon</span></a></h1>
+  <div class="lang" role="group" aria-label="Lingua / Language"><button data-l="it">IT</button><button data-l="en">EN</button></div>
+  <nav role="tablist">
+    <a href="#classic-daily" id="tClassic" role="tab" data-t="classic">Classico</a>
+    <a href="#dex-daily" id="tDex" role="tab" data-t="dex">Pokédex</a>
+    <a href="#shadow-daily" id="tShadow" role="tab" data-t="shadow">Sagoma</a>
+  </nav>
+</header>
+<main>
+  <section class="view" id="game">
+    <div>
+      <div class="modebar">
+        <a id="mDaily" data-t="daily">Giornaliero</a>
+        <a id="mInf" data-t="infinite">Infinito</a>
+      </div>
+      <div class="screen">
+        <p class="gens" id="gens"></p>
+        <p class="prompt" id="prompt">…</p>
+        <div id="clue"></div>
+        <div id="guessRow">
+          <ul id="sugg" class="sugg" role="listbox" hidden></ul>
+          <input id="guess" autocomplete="off" role="combobox" aria-controls="sugg" aria-expanded="false" aria-label="Pokémon" data-tp="ph">
+          <button id="send" class="pri" data-t="send">Indovina</button>
+          <button id="give" data-t="give">Mi arrendo</button>
+        </div>
+        <div id="done" class="done" hidden></div>
+      </div>
+      <p class="tries" id="tries"></p>
+      <div id="out"></div>
+    </div>
+    <div class="side">
+      <details id="setup">
+        <summary data-t="filters">⚙ Filtri: generazioni</summary>
+        <p class="note" data-t="filtersNote">Il Pokémon da indovinare uscirà solo dalle generazioni selezionate.</p>
+        <div class="btns"><button id="allG" data-t="selAll">Seleziona tutte</button><button id="noG" data-t="selNone">Deseleziona tutte</button></div>
+        <div class="checks" id="genBox"></div>
+        <p class="btns" style="margin:0 0 14px;align-items:center"><button id="apply" class="pri" data-t="save">Salva e nuovo Pokémon</button><span class="note" id="poolN"></span></p>
+      </details>
+      <p class="note" id="dailyNote" data-t="dailyNote">Sfida del giorno: lo stesso Pokémon per tutti, da tutte le generazioni. Torna domani!</p>
+      <div>
+        <h2 id="statsT">Statistiche</h2>
+        <div class="stats" id="stats"></div>
+      </div>
+      <div>
+        <h2 data-t="howT">Come si gioca</h2>
+        <p class="note" id="how"></p>
+      </div>
+    </div>
+  </section>
+</main>
+<footer><span data-t="credits">Dati e immagini da</span> <a href="https://pokeapi.co">PokeAPI</a> · <span data-t="fan">fan project non ufficiale</span></footer>
+<div id="msg" hidden></div>
+
+<script src="common.js"></script>
+<script>
+{
+const {store,$,esc,norm,toast}=PX;
+const D={
+ it:{title:'Indovina il Pokémon',classic:'Classico',dex:'Pokédex',shadow:'Sagoma',daily:'Giornaliero',infinite:'Infinito',send:'Indovina',give:'Mi arrendo',
+  ph:'Scrivi il nome di un Pokémon…',filters:'⚙ Filtri: generazioni',filtersNote:'Il Pokémon da indovinare uscirà solo dalle generazioni selezionate.',
+  selAll:'Seleziona tutte',selNone:'Deseleziona tutte',save:'Salva e nuovo Pokémon',dailyNote:'Sfida del giorno: lo stesso Pokémon per tutti, da tutte le generazioni. Torna domani!',
+  howT:'Come si gioca',credits:'Dati e immagini da',fan:'fan project non ufficiale',
+  pClassic:'Indovina il Pokémon!',pDex:'Quale Pokémon ha questa descrizione?',pShadow:'Di quale Pokémon è la sagoma?',
+  shadowSub:'A ogni tentativo l’immagine si allarga un po’.',
+  howClassic:'Scrivi un Pokémon qualsiasi: per ogni caratteristica vedi se coincide con quello misterioso. Verde = giusto, giallo = in parte (il tipo c’è ma nell’altra posizione), rosso = sbagliato. Le frecce dicono se il valore giusto è più alto ↑ o più basso ↓.',
+  howDex:'Leggi la descrizione del Pokédex (il nome è nascosto con ???) e indovina di quale Pokémon si tratta. Tentativi illimitati.',
+  howShadow:'Guarda la sagoma ingrandita: a ogni tentativo sbagliato si vede un po’ di più. Tentativi illimitati.',
+  cols:['Pokémon','Tipo 1','Tipo 2','Colore','Fase evolutiva','Generazione','Altezza','Peso'],
+  legOk:'Corretto',legMid:'Parziale',legBad:'Sbagliato',none:'Nessuno',
+  tries:n=>n?'Tentativi: '+n:'Nessun tentativo ancora.',gens:g=>'Generazioni: '+g,
+  won:'Trovato!',lost:'Era lui!',wonIn:n=>'Indovinato in '+n+' tentativ'+(n===1?'o':'i'),gaveUp:'Ti sei arreso.',
+  share:'Copia risultato',copied:'Risultato copiato! Incollalo dove vuoi.',copyFail:'Non riesco a copiare: fai uno screenshot!',
+  nextIn:'Prossima sfida tra',goInf:'Gioca in modalità Infinita →',next:'Prossimo Pokémon →',
+  statsDaily:'Statistiche · Giornaliero',statsInf:'Statistiche · Infinito',played:'Partite',avg:'Media tentativi',streak:'Serie',best:'Record',
+  noRes:'Nessun risultato',already:'Lo hai già provato',pickList:'Scegli un Pokémon dall’elenco',noPool:'Scegli almeno una generazione',
+  selected:n=>n+' Pokémon selezionati',loading:'Caricamento…',loadErr:'Impossibile caricare i dati dei Pokémon. Ricarica la pagina.',gen:'Generazione'},
+ en:{title:'Guess the Pokémon',classic:'Classic',dex:'Pokédex',shadow:'Silhouette',daily:'Daily',infinite:'Infinite',send:'Guess',give:'Give up',
+  ph:'Type a Pokémon name…',filters:'⚙ Filters: generations',filtersNote:'The mystery Pokémon will only come from the selected generations.',
+  selAll:'Select all',selNone:'Unselect all',save:'Save and new Pokémon',dailyNote:'Daily challenge: the same Pokémon for everyone, from every generation. Come back tomorrow!',
+  howT:'How to play',credits:'Data and images from',fan:'unofficial fan project',
+  pClassic:'Guess the Pokémon!',pDex:'Which Pokémon has this description?',pShadow:'Whose silhouette is this?',
+  shadowSub:'Every guess zooms the picture out a little.',
+  howClassic:'Type any Pokémon: each trait shows whether it matches the mystery one. Green = right, yellow = partial (the type is there but in the other slot), red = wrong. Arrows tell you if the right value is higher ↑ or lower ↓.',
+  howDex:'Read the Pokédex entry (the name is hidden as ???) and guess which Pokémon it is. Unlimited guesses.',
+  howShadow:'Look at the zoomed-in silhouette: every wrong guess shows a bit more. Unlimited guesses.',
+  cols:['Pokémon','Type 1','Type 2','Color','Evolution stage','Generation','Height','Weight'],
+  legOk:'Correct',legMid:'Partial',legBad:'Wrong',none:'None',
+  tries:n=>n?'Guesses: '+n:'No guesses yet.',gens:g=>'Generations: '+g,
+  won:'Got it!',lost:'It was this one!',wonIn:n=>'Guessed in '+n+' tr'+(n===1?'y':'ies'),gaveUp:'You gave up.',
+  share:'Copy result',copied:'Result copied! Paste it anywhere.',copyFail:'Could not copy: take a screenshot!',
+  nextIn:'Next challenge in',goInf:'Play Infinite mode →',next:'Next Pokémon →',
+  statsDaily:'Statistics · Daily',statsInf:'Statistics · Infinite',played:'Played',avg:'Avg. guesses',streak:'Streak',best:'Best',
+  noRes:'No results',already:'You already tried it',pickList:'Pick a Pokémon from the list',noPool:'Pick at least one generation',
+  selected:n=>n+' Pokémon selected',loading:'Loading…',loadErr:'Could not load Pokémon data. Reload the page.',gen:'Generation'}
+};
+const L=()=>D[PX.lang];
+const TYPES={normal:['Normale','Normal'],fighting:['Lotta','Fighting'],flying:['Volante','Flying'],poison:['Veleno','Poison'],ground:['Terra','Ground'],rock:['Roccia','Rock'],
+ bug:['Coleottero','Bug'],ghost:['Spettro','Ghost'],steel:['Acciaio','Steel'],fire:['Fuoco','Fire'],water:['Acqua','Water'],grass:['Erba','Grass'],electric:['Elettro','Electric'],
+ psychic:['Psico','Psychic'],ice:['Ghiaccio','Ice'],dragon:['Drago','Dragon'],dark:['Buio','Dark'],fairy:['Folletto','Fairy']};
+const COLORS={black:['Nero','Black'],blue:['Blu','Blue'],brown:['Marrone','Brown'],gray:['Grigio','Gray'],green:['Verde','Green'],pink:['Rosa','Pink'],
+ purple:['Viola','Purple'],red:['Rosso','Red'],white:['Bianco','White'],yellow:['Giallo','Yellow']};
+const li=()=>PX.lang==='it'?0:1;
+const tName=t=>t?(TYPES[t]?.[li()]||t):L().none;
+const cName=c=>COLORS[c]?.[li()]||c;
+const pName=p=>PX.lang==='it'?p.it:p.en;
+const ART=id=>'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/'+id+'.png';
+const SPR=id=>'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/'+id+'.png';
+const fmtH=h=>(PX.lang==='it'?h.toFixed(1).replace('.',','):h.toFixed(1))+' m';
+const fmtW=w=>(PX.lang==='it'?String(w).replace('.',','):w)+' kg';
+
+let P=[],BY={},kind='classic',daily=true,cur=null,gensSel=new Set(store.get('p-gens',[1,2,3,4,5,6,7,8,9])),recent=[];
+const statKey=()=>'p-'+kind+(daily?'-d':'-i');
+
+PX.setupLang(D,()=>{if(P.length){render();renderGens()}});
+$('prompt').textContent=L().loading;
+fetch('data/pokemon.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+  P=d;P.forEach(p=>{BY[p.id]=p;p.n=norm(p.en+' '+p.it)});
+  renderGens();route();
+}).catch(()=>{$('prompt').textContent=L().loadErr});
+
+/* ---------- navigazione ---------- */
+addEventListener('hashchange',route);
+function route(){
+  const m=/^#(classic|dex|shadow)(-daily)?$/.exec(location.hash)||[null,'classic','-daily'];
+  kind=m[1];daily=!!m[2];
+  $('tClassic').setAttribute('aria-selected',kind==='classic');$('tDex').setAttribute('aria-selected',kind==='dex');$('tShadow').setAttribute('aria-selected',kind==='shadow');
+  $('tClassic').href='#classic'+(daily?'-daily':'');$('tDex').href='#dex'+(daily?'-daily':'');$('tShadow').href='#shadow'+(daily?'-daily':'');
+  $('mDaily').href='#'+kind+'-daily';$('mInf').href='#'+kind;
+  $('mDaily').setAttribute('aria-current',daily);$('mInf').setAttribute('aria-current',!daily);
+  $('setup').hidden=daily;$('dailyNote').hidden=!daily;$('give').hidden=daily;
+  if(daily)startDaily();else newRound();
+}
+
+/* ---------- partite ---------- */
+function startDaily(){
+  const date=PX.dayKey(),k='p-day-'+kind;
+  let s=store.get(k,null);
+  if(!s||s.date!==date)s={date,guesses:[],over:false,won:false};
+  const ans=P[PX.hash(kind+'-'+date)%P.length];
+  cur={ans,guesses:s.guesses.map(id=>BY[id]).filter(Boolean),over:s.over,won:s.won,date,seed:PX.hash('z'+kind+date),fresh:-1};
+  render();
+}
+function saveDaily(){if(daily)store.set('p-day-'+kind,{date:cur.date,guesses:cur.guesses.map(p=>p.id),over:cur.over,won:cur.won})}
+function newRound(){
+  let pool=P.filter(p=>gensSel.has(p.g)&&!recent.includes(p.id));
+  if(!pool.length)pool=P.filter(p=>gensSel.has(p.g));
+  const ans=pool[Math.random()*pool.length|0];
+  recent.push(ans.id);if(recent.length>30)recent.shift();
+  cur={ans,guesses:[],over:false,won:false,seed:Math.random()*1e9|0,fresh:-1};
+  render();
+}
+
+/* ---------- input ---------- */
+let opts=[],sel=-1,picked=null;
+$('guess').addEventListener('input',()=>{
+  picked=null;
+  const q=norm($('guess').value.trim());
+  if(!q){closeSugg();return}
+  const tried=new Set(cur.guesses.map(p=>p.id));
+  const starts=[],has=[];
+  for(const p of P){if(tried.has(p.id))continue;const a=norm(p.en),b=norm(p.it);if(a.startsWith(q)||b.startsWith(q))starts.push(p);else if(p.n.includes(q))has.push(p)}
+  opts=starts.concat(has).slice(0,30);
+  sel=opts.length?0:-1;drawSugg();
+});
+function drawSugg(){
+  const u=$('sugg');
+  u.innerHTML=opts.length?opts.map((p,i)=>{const other=PX.lang==='it'?p.en:p.it;return `<li role="option" data-i="${i}" aria-selected="${i===sel}"><img src="${SPR(p.id)}" alt="" loading="lazy"><div>${esc(pName(p))}${other!==pName(p)?`<small>${esc(other)}</small>`:''}</div></li>`}).join('')
+    :`<li aria-disabled="true">${esc(L().noRes)}</li>`;
+  u.hidden=false;$('guess').setAttribute('aria-expanded','true');
+  u.querySelector('[aria-selected=true]')?.scrollIntoView({block:'nearest'});
+}
+function closeSugg(){$('sugg').hidden=true;opts=[];sel=-1;$('guess').setAttribute('aria-expanded','false')}
+$('sugg').addEventListener('mousedown',e=>{const x=e.target.closest('li[data-i]');if(!x)return;e.preventDefault();pick(opts[+x.dataset.i])});
+$('guess').addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'&&opts.length){sel=(sel+1)%opts.length;drawSugg();e.preventDefault()}
+  else if(e.key==='ArrowUp'&&opts.length){sel=(sel-1+opts.length)%opts.length;drawSugg();e.preventDefault()}
+  else if(e.key==='Enter'){e.preventDefault();if(sel>=0&&opts[sel])pick(opts[sel]);else submit()}
+  else if(e.key==='Escape')closeSugg();
+});
+$('guess').addEventListener('blur',()=>setTimeout(closeSugg,120));
+function pick(p){picked=p;closeSugg();submit()}
+$('send').onclick=()=>{if(!picked&&opts[sel])picked=opts[sel];submit()};
+function submit(){
+  if(!cur||cur.over)return;
+  if(!picked){toast(L().pickList);return}
+  const p=picked;picked=null;$('guess').value='';
+  if(cur.guesses.some(x=>x.id===p.id)){toast(L().already);return}
+  cur.guesses.push(p);cur.fresh=cur.guesses.length-1;
+  if(p.id===cur.ans.id)finish(true);
+  saveDaily();render();
+  $('guess').focus();
+}
+$('give').onclick=()=>{if(!cur||cur.over)return;cur.gaveUp=true;finish(false);render()};
+function finish(won){
+  cur.over=true;cur.won=won;
+  const st=store.get(statKey(),{played:0,tries:0,streak:0,best:0,last:''});
+  const yest=(()=>{const d=new Date();d.setDate(d.getDate()-1);return PX.dayKey(d)})();
+  if(daily&&st.last&&st.last!==yest)st.streak=0;
+  st.played++;st.tries+=cur.guesses.length;
+  if(won){st.streak++;st.best=Math.max(st.best,st.streak)}else st.streak=0;
+  if(daily)st.last=cur.date;
+  store.set(statKey(),st);
+}
+
+/* ---------- disegno ---------- */
+function cmpNum(a,b){return a===b?['ok','']:['bad',b>a?'↑':'↓']}
+function cells(g){
+  const a=cur.ans,[t1,t2]=[g.t[0],g.t[1]||null],[a1,a2]=[a.t[0],a.t[1]||null];
+  const c1=t1===a1?'ok':t1===a2?'mid':'bad';
+  const c2=t2===a2?'ok':(t2&&t2===a1)?'mid':'bad';
+  const gen=cmpNum(g.g,a.g),h=cmpNum(g.h,a.h),w=cmpNum(g.w,a.w);
+  return [[c1,tName(t1)],[c2,tName(t2)],[g.c===a.c?'ok':'bad',cName(g.c)],[g.s===a.s?'ok':'bad',String(g.s)],
+    [gen[0],String(g.g),gen[1]],[h[0],fmtH(g.h),h[1]],[w[0],fmtW(g.w),w[1]]];
+}
+function redact(text,p){
+  let t=text;
+  for(const n of new Set([p.en,p.it])){const re=new RegExp(n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');t=t.replace(re,'???')}
+  return t;
+}
+function render(){
+  if(!cur)return;
+  const a=cur.ans,n=cur.guesses.length;
+  $('gens').textContent=L().gens(daily?'1–9':[...gensSel].sort((x,y)=>x-y).join(', '));
+  $('prompt').textContent=kind==='classic'?L().pClassic:kind==='dex'?L().pDex:L().pShadow;
+  $('how').textContent=kind==='classic'?L().howClassic:kind==='dex'?L().howDex:L().howShadow;
+  // indizio
+  if(kind==='dex'){
+    $('clue').innerHTML=`<p class="quote">${esc(redact(PX.lang==='it'?a.di:a.de,a))}</p>`;
+  }else if(kind==='shadow'){
+    const r=PX.rng(cur.seed),ox=25+r()*50,oy=25+r()*50;
+    const wrong=cur.guesses.filter(p=>p.id!==a.id).length;
+    const sc=cur.over?1:Math.max(1,5-wrong*0.5);
+    $('clue').innerHTML=`<div class="shadow${cur.over?' shown':''}"><img src="${ART(a.id)}" alt="" style="transform-origin:${ox}% ${oy}%;transform:scale(${sc})" draggable="false"></div><p class="sub">${esc(L().shadowSub)}</p>`;
+  }else $('clue').innerHTML='';
+  $('guess').disabled=cur.over;$('guessRow').hidden=cur.over;
+  $('tries').textContent=L().tries(n);
+  // tentativi
+  if(kind==='classic'){
+    const rows=cur.guesses.map((g,i)=>({g,i})).reverse().map(({g,i})=>`<tr class="${i===cur.fresh?'new':''}"><td class="pk"><img src="${SPR(g.id)}" alt=""><span>${esc(pName(g))}</span></td>${cells(g).map(([c,v,ar])=>`<td class="${c}">${ar?`<b>${ar}</b>`:''}${esc(v)}</td>`).join('')}</tr>`).join('');
+    $('out').innerHTML=n?`<div class="grid"><table><thead><tr>${L().cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
+      <div class="legend"><span><i style="background:var(--ok)"></i>${esc(L().legOk)}</span><span><i style="background:var(--mid)"></i>${esc(L().legMid)}</span><span><i style="background:var(--bad)"></i>${esc(L().legBad)}</span></div>`:'';
+  }else{
+    $('out').innerHTML=`<ul class="wrongs">${cur.guesses.slice().reverse().map(g=>`<li class="${g.id===a.id?'win':''}"><img src="${SPR(g.id)}" alt="">${esc(pName(g))}</li>`).join('')}</ul>`;
+  }
+  cur.fresh=-1;
+  renderDone();renderStats();
+}
+let clockT;
+function renderDone(){
+  clearInterval(clockT);
+  if(!cur.over){$('done').hidden=true;return}
+  const a=cur.ans,n=cur.guesses.length;
+  const other=PX.lang==='it'?a.en:a.it;
+  const tail=daily
+    ?`<div class="btns"><button id="share" class="pri">${esc(L().share)}</button><a href="#${kind}" class="pri" style="display:flex;align-items:center;padding:0 16px;border-radius:10px;text-decoration:none;font-weight:800;min-height:44px">${esc(L().goInf)}</a></div><p style="margin:14px 0 0">${esc(L().nextIn)} <span class="clock" id="clock"></span></p>`
+    :`<div class="btns"><button id="next" class="pri">${esc(L().next)}</button></div>`;
+  $('done').hidden=false;
+  $('done').innerHTML=`<div class="art"><img src="${ART(a.id)}" alt="${esc(pName(a))}"><div class="info"><h3>${cur.won?esc(L().won):esc(L().lost)} ${esc(pName(a))}</h3><p>${other!==pName(a)?esc(other)+' · ':''}#${a.id} · ${esc(L().gen)} ${a.g} · ${esc(tName(a.t[0]))}${a.t[1]?' / '+esc(tName(a.t[1])):''}<br>${cur.won?esc(L().wonIn(n)):esc(L().gaveUp)}</p></div></div>${tail}`;
+  if($('next'))$('next').onclick=newRound;
+  if($('share'))$('share').onclick=()=>PX.copy(shareText(),L().copied,L().copyFail);
+  if(daily){const tick=()=>{const c=$('clock');if(c)c.textContent=PX.untilMidnight();if(PX.dayKey()!==cur.date)route()};tick();clockT=setInterval(tick,1000)}
+}
+function shareText(){
+  const name=L().title+' · '+L()[kind]+' '+cur.date;
+  let body=L().wonIn(cur.guesses.length);
+  if(kind==='classic')body+='\n'+cur.guesses.map(g=>cells(g).map(([c])=>c==='ok'?'🟩':c==='mid'?'🟨':'🟥').join('')).join('\n');
+  return name+'\n'+body+'\n'+location.href.split('#')[0]+'#'+kind+'-daily';
+}
+function renderStats(){
+  const st=store.get(statKey(),{played:0,tries:0,streak:0,best:0});
+  $('statsT').textContent=(daily?L().statsDaily:L().statsInf)+' · '+L()[kind];
+  const avg=st.played?(st.tries/st.played).toFixed(1):'–';
+  $('stats').innerHTML=[[st.played,L().played],[PX.lang==='it'?String(avg).replace('.',','):avg,L().avg],[st.streak,L().streak],[st.best,L().best]].map(([b,s])=>`<div><b>${b}</b><span>${esc(s)}</span></div>`).join('');
+}
+
+/* ---------- filtri generazioni ---------- */
+function renderGens(){
+  $('genBox').innerHTML=[1,2,3,4,5,6,7,8,9].map(g=>`<label><input type="checkbox" value="${g}" ${gensSel.has(g)?'checked':''}> ${esc(L().gen)} ${g} <small>(${P.filter(p=>p.g===g).length})</small></label>`).join('');
+  countGens();
+}
+const selGens=()=>[...$('genBox').querySelectorAll('input:checked')].map(c=>+c.value);
+function countGens(){const s=new Set(selGens());const n=P.filter(p=>s.has(p.g)).length;$('poolN').textContent=L().selected(n);return n}
+$('genBox').addEventListener('change',countGens);
+$('allG').onclick=()=>{$('genBox').querySelectorAll('input').forEach(c=>c.checked=true);countGens()};
+$('noG').onclick=()=>{$('genBox').querySelectorAll('input').forEach(c=>c.checked=false);countGens()};
+$('apply').onclick=()=>{const g=selGens();if(!g.length){toast(L().noPool);return}gensSel=new Set(g);store.set('p-gens',g);recent=[];$('setup').open=false;newRound()};
+}
+</script>
+</body>
+</html>

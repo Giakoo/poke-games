@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Heardle Pokémon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600;700&family=Nunito:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+#game{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px}
+@media(max-width:860px){#game{grid-template-columns:minmax(0,1fr)}}
+.screen{background:#18181c;color:#f3f3f5;border-radius:16px;padding:20px;border:6px solid var(--panel2)}
+.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:16px}
+#play{width:84px;height:84px;border-radius:50%;background:var(--acc);color:#18181c;font-size:34px;padding:0;flex:none;box-shadow:0 5px 0 #b38e00}
+#play:active{transform:translateY(3px);box-shadow:0 2px 0 #b38e00}
+#status{flex:1 1 180px;font-size:15px;color:#c9cad1}
+#status b{color:#fff;font-size:22px;display:block;font-family:"Pixelify Sans",sans-serif}
+.bar{position:relative;height:18px;background:#2c2c33;border-radius:9px;margin:0 0 6px;overflow:hidden}
+.bar .seg{position:absolute;top:0;bottom:0;background:#3b3b45;border-right:2px solid #18181c}
+.bar .seg.open{background:#4d5a3b}
+.bar #fill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--acc);transition:width .12s linear}
+@media(prefers-reduced-motion:reduce){.bar #fill{transition:none}}
+.ticks{position:relative;height:16px;font-size:12px;color:#9a9ba5}
+.ticks span{position:absolute;transform:translateX(-100%)}
+.vol{display:flex;align-items:center;gap:8px;flex:1 1 200px;max-width:260px;color:#c9cad1;font-size:14px}
+.vol input{flex:1;accent-color:var(--acc);height:28px}
+#volN{width:34px;text-align:right}
+#guessRow{display:flex;gap:8px;margin-top:18px;position:relative;flex-wrap:wrap}
+#guess{flex:1 1 220px;min-height:48px;border-radius:10px;border:2px solid #3b3b45;background:#26262d;color:#fff;padding:0 14px;font-size:16px}
+#skip{background:#3b3b45;color:#fff}
+#rows{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px}
+#rows li{background:var(--panel2);border-radius:12px;padding:10px 12px;color:var(--ink)}
+#rows li.empty{background:transparent;border:2px dashed var(--line);min-height:46px}
+#rows li.win{background:var(--ok);color:#fff}
+.rt{font-weight:800;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.rt small{font-weight:600;color:var(--mute)}
+.win .rt small{color:#eafbe9}
+.alias{display:block;font-size:13px;color:var(--mute)}
+#history{list-style:none;margin:0;padding:0;display:grid;gap:4px;max-height:260px;overflow:auto}
+#history li{display:flex;gap:8px;align-items:center;font-size:14px;padding:4px 6px;border-radius:8px;background:var(--panel2)}
+#history li span{flex:1}
+#history li em{font-style:normal;font-weight:800}
+.lib-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.lib-top input,.lib-top select{min-height:48px;border-radius:10px;border:2px solid var(--line);background:var(--panel2);padding:0 12px;font-size:16px}
+.lib-top input{flex:1 1 240px}
+.lib-top select{flex:0 1 230px}
+#count{color:var(--mute);font-size:14px;width:100%}
+#list{height:calc(100vh - 300px);min-height:380px;overflow:auto;border-radius:12px;border:2px solid var(--line)}
+#list h3{position:sticky;top:0;margin:0;background:var(--house);color:#fff;padding:10px 14px;font-size:20px;z-index:1;display:flex;justify-content:space-between;gap:10px}
+#list h3 small{font-family:Nunito,sans-serif;font-size:13px;font-weight:600;opacity:.85}
+.trk{display:flex;align-items:center;gap:10px;padding:6px 12px;border-bottom:1px solid var(--line)}
+.trk.on{background:light-dark(#fff4c2,#3d3518)}
+.trk>span{flex:1}
+.trk small{color:var(--mute);font-size:13px}
+#dock{position:sticky;bottom:0;margin-top:12px;background:var(--panel2);border-radius:12px;padding:8px}
+#libFrame{width:100%;height:120px;border:0;display:block;border-radius:8px}
+#gameFrame{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px;top:0}
+</style>
+</head>
+<body>
+<header>
+  <h1><a href="index.html"><span class="ball" aria-hidden="true"></span>Heardle Pokémon</a></h1>
+  <div class="lang" role="group" aria-label="Lingua / Language"><button data-l="it">IT</button><button data-l="en">EN</button></div>
+  <nav role="tablist">
+    <button role="tab" id="tabGame" aria-selected="true" data-t="tabGame">Gioca</button>
+    <button role="tab" id="tabLib" aria-selected="false" data-t="tabLib">Tutti i brani</button>
+  </nav>
+</header>
+<main>
+  <section class="view" id="game">
+    <div>
+      <div class="modebar">
+        <a href="#daily" id="mDaily" data-t="daily">Giornaliero</a>
+        <a href="#infinite" id="mInf" data-t="infinite">Infinito</a>
+      </div>
+      <ul id="rows"></ul>
+      <div class="screen">
+        <div class="bar" id="bar"><div id="fill"></div></div>
+        <div class="ticks" id="ticks"></div>
+        <div class="top">
+          <button id="play" aria-label="Play">▶</button>
+          <div id="status"><b>…</b></div>
+          <label class="vol"><span id="volIco" aria-hidden="true">🔊</span><input type="range" id="vol" min="0" max="100" step="1" aria-label="Volume"><span id="volN"></span></label>
+        </div>
+        <div id="guessRow">
+          <ul id="sugg" class="sugg" role="listbox" hidden></ul>
+          <input id="guess" autocomplete="off" role="combobox" aria-controls="sugg" aria-expanded="false" aria-label="Risposta">
+          <button id="skip"><span data-t="skip">Salta</span> (+<span id="skipSec">1</span>s)</button>
+          <button id="send" class="pri" data-t="send">Indovina</button>
+        </div>
+        <div id="reveal" class="done" hidden></div>
+      </div>
+    </div>
+    <div class="side">
+      <details id="setup">
+        <summary data-t="filters">⚙ Filtri: giochi e categorie</summary>
+        <div class="modes">
+          <label><input type="radio" name="mode" value="track" checked> <span data-t="modeTrack">Indovina il brano</span></label>
+          <label><input type="radio" name="mode" value="game"> <span data-t="modeGame">Indovina solo il gioco</span></label>
+        </div>
+        <p class="note" data-t="filtersNote">I brani usciranno solo dai giochi e dalle categorie selezionati. Ricordati di premere Salva.</p>
+        <h4 class="fh" data-t="games">Giochi</h4>
+        <div class="btns"><button id="allG" data-t="selAll">Seleziona tutti</button><button id="noG" data-t="selNone">Deseleziona tutti</button></div>
+        <div class="checks" id="games"></div>
+        <h4 class="fh" data-t="cats">Categorie</h4>
+        <div class="btns"><button id="allT" data-t="selAll">Seleziona tutti</button><button id="noT" data-t="selNone">Deseleziona tutti</button></div>
+        <div class="checks" id="tags"></div>
+        <p class="btns" style="margin:0 0 14px;align-items:center"><button id="apply" class="pri" data-t="save">Salva e nuovo brano</button><span class="note" id="poolN"></span></p>
+      </details>
+      <p class="note" id="dailyNote" data-t="dailyNote">Sfida del giorno: lo stesso brano per tutti, da tutti i giochi. Torna domani per un nuovo brano!</p>
+      <div>
+        <h2 id="statsT">Statistiche</h2>
+        <div class="stats" id="stats"></div>
+        <div class="dist" id="dist"></div>
+      </div>
+      <div>
+        <h2 data-t="history">Brani ascoltati</h2>
+        <ul id="history"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="lib" hidden>
+    <div class="lib-top">
+      <input id="q" type="search" data-tp="searchPh" aria-label="Cerca">
+      <select id="fGame" aria-label="Gioco"></select>
+      <select id="fTag" aria-label="Categoria"></select>
+      <button id="rand" data-t="random">Brano a caso</button>
+      <div id="count"></div>
+    </div>
+    <div id="list"></div>
+    <div id="dock" hidden><iframe id="libFrame" allow="autoplay" title="SoundCloud"></iframe></div>
+  </section>
+</main>
+<footer><span data-t="credits">Brani e dati dal progetto</span> <a href="https://github.com/nterrien/pkmn-infinite-heardle">pkmn-infinite-heardle</a> · SoundCloud · <span data-t="fan">fan project non ufficiale</span></footer>
+<iframe id="gameFrame" allow="autoplay" title="audio" tabindex="-1" aria-hidden="true"></iframe>
+<div id="msg" hidden></div>
+
+<script src="common.js"></script>
+<script src="https://w.soundcloud.com/player/api.js"></script>
+<script>
+{
+const {store,$,esc,norm,toast}=PX;
+const D={
+ it:{tabGame:'Gioca',tabLib:'Tutti i brani',daily:'Giornaliero',infinite:'Infinito',skip:'Salta',send:'Indovina',
+  filters:'⚙ Filtri: giochi e categorie',modeTrack:'Indovina il brano',modeGame:'Indovina solo il gioco',
+  filtersNote:'I brani usciranno solo dai giochi e dalle categorie selezionati. Ricordati di premere Salva.',games:'Giochi',cats:'Categorie',
+  selAll:'Seleziona tutti',selNone:'Deseleziona tutti',save:'Salva e nuovo brano',dailyNote:'Sfida del giorno: lo stesso brano per tutti, da tutti i giochi. Torna domani per un nuovo brano!',
+  history:'Brani ascoltati',historyEmpty:'Ancora nessuno: inizia a giocare.',searchPh:'Cerca un brano (anche in italiano)…',random:'Brano a caso',
+  credits:'Brani e dati dal progetto',fan:'fan project non ufficiale',allGames:'Tutti i giochi',allCats:'Tutte le categorie',
+  count:(a,b)=>a+' brani su '+b,songs:'brani',noSongs:'Nessun brano trovato.',selected:n=>n+' brani selezionati',
+  statsDaily:'Statistiche · Giornaliero',statsInf:'Statistiche · Infinito',played:'Partite',wins:'Vittorie',streak:'Serie',best:'Record',
+  loadingData:'Caricamento…',loadingDataT:'Scarico la lista dei brani',loadErr:'Errore',loadErrT:'Impossibile scaricare la lista dei brani. Controlla la connessione e ricarica.',
+  loadingSong:'Carico il brano…',wait:'Un attimo',ready:'Pronto!',pressPlay:n=>'Premi ▶ e ascolta i primi '+n+' secondi',
+  phTrack:'Scrivi il nome del brano o del gioco…',phGame:'Da quale gioco viene? Scrivi il nome…',
+  wrong:'Sbagliato!',skipped:'Saltato',nowListen:n=>'Ora puoi ascoltare '+n+' secondi.',
+  gameRight:'✔ Il gioco è quello giusto!',genRight:'Generazione giusta, gioco sbagliato.',catRight:'✔ Categoria giusta!',catPart:'Categoria giusta in parte.',
+  chipGameOk:'Gioco ✓',chipGameNo:'Gioco ✗',newer:'più recente ↑',older:'più vecchia ↓',region:'Regione',cat:'Categoria',none:'Nessuna',
+  skipRow:'⏭ Saltato',won:'Indovinato!',lost:'Peccato!',inSecs:n=>'In '+n+' secondi',answer:'Ecco la risposta',
+  listenAll:'▶ Ascolta tutto',next:'Prossimo brano →',openSC:'Apri su SoundCloud',unavailable:'Brano non disponibile su SoundCloud: passo al prossimo',
+  pickList:'Scegli una voce dall’elenco dei suggerimenti',noPool:'Nessun brano con questi filtri: seleziona più giochi o categorie',chooseGame:'Scegli almeno un gioco',
+  noRes:'Nessun risultato',share:'Copia risultato',copied:'Risultato copiato! Incollalo dove vuoi.',copyFail:'Non riesco a copiare: fai uno screenshot!',
+  nextIn:'Prossima sfida tra',goInf:'Gioca in modalità Infinita →',dailyDone:'Hai già fatto la sfida di oggi.',gen:'Gen'},
+ en:{tabGame:'Play',tabLib:'All songs',daily:'Daily',infinite:'Infinite',skip:'Skip',send:'Guess',
+  filters:'⚙ Filters: games and categories',modeTrack:'Guess the song',modeGame:'Guess the game only',
+  filtersNote:'Songs will only come from the selected games and categories. Remember to press Save.',games:'Games',cats:'Categories',
+  selAll:'Select all',selNone:'Unselect all',save:'Save and new song',dailyNote:'Daily challenge: the same song for everyone, from every game. Come back tomorrow for a new one!',
+  history:'Songs played',historyEmpty:'None yet: start playing.',searchPh:'Search a song…',random:'Random song',
+  credits:'Songs and data from',fan:'unofficial fan project',allGames:'All games',allCats:'All categories',
+  count:(a,b)=>a+' of '+b+' songs',songs:'songs',noSongs:'No songs found.',selected:n=>n+' songs selected',
+  statsDaily:'Statistics · Daily',statsInf:'Statistics · Infinite',played:'Played',wins:'Wins',streak:'Streak',best:'Best',
+  loadingData:'Loading…',loadingDataT:'Downloading the song list',loadErr:'Error',loadErrT:'Could not download the song list. Check your connection and reload.',
+  loadingSong:'Loading song…',wait:'One moment',ready:'Ready!',pressPlay:n=>'Press ▶ to hear the first '+n+' second'+(n>1?'s':''),
+  phTrack:'Type the song or game name…',phGame:'Which game is it from? Type the name…',
+  wrong:'Wrong!',skipped:'Skipped',nowListen:n=>'You can now hear '+n+' seconds.',
+  gameRight:'✔ Right game!',genRight:'Right generation, wrong game.',catRight:'✔ Right category!',catPart:'Category partly right.',
+  chipGameOk:'Game ✓',chipGameNo:'Game ✗',newer:'newer ↑',older:'older ↓',region:'Region',cat:'Category',none:'None',
+  skipRow:'⏭ Skipped',won:'You got it!',lost:'Too bad!',inSecs:n=>'In '+n+' second'+(n>1?'s':''),answer:'Here is the answer',
+  listenAll:'▶ Listen to all',next:'Next song →',openSC:'Open on SoundCloud',unavailable:'Song unavailable on SoundCloud: skipping to the next one',
+  pickList:'Pick an entry from the suggestions',noPool:'No songs with these filters: select more games or categories',chooseGame:'Pick at least one game',
+  noRes:'No results',share:'Copy result',copied:'Result copied! Paste it anywhere.',copyFail:'Could not copy: take a screenshot!',
+  nextIn:'Next challenge in',goInf:'Play Infinite mode →',dailyDone:'You already did today’s challenge.',gen:'Gen'}
+};
+const L=()=>D[PX.lang];
+const DUR=[1,2,4,7,11,16],MAX=6;
+const META={
+ 'Red/Blue':[1,'Kanto',1996],'Yellow':[1,'Kanto',1998],'Gold/Silver':[2,'Johto',1999],'Crystal':[2,'Johto',2000],
+ 'Ruby/Sapphire':[3,'Hoenn',2002],'FireRed/LeafGreen':[3,'Kanto',2004],'Emerald':[3,'Hoenn',2004],
+ 'Diamond/Pearl':[4,'Sinnoh',2006],'Platinum':[4,'Sinnoh',2008],'HeartGold/SoulSilver':[4,'Johto',2009],
+ 'Black/White':[5,'Unova',2010],'Black 2/White 2':[5,'Unova',2012],'X/Y':[6,'Kalos',2013],'Omega Ruby/Alpha Sapphire':[6,'Hoenn',2014],
+ 'Sun/Moon':[7,'Alola',2016],'Ultra Sun/Ultra Moon':[7,'Alola',2017],"Let's Go, Pikachu/Eevee!":[7,'Kanto',2018],
+ 'Sword/Shield':[8,'Galar',2019],'Sword/Shield (The Isle of Armor)':[8,'Galar',2020],'Sword/Shield (The Crown Tundra)':[8,'Galar',2020],
+ 'Brilliant Diamond/Shining Pearl':[8,'Sinnoh',2021],'Legends: Arceus':[8,'Hisui',2022],
+ 'Scarlet/Violet':[9,'Paldea',2022],'Scarlet/Violet (The Teal Mask)':[9,'Kitakami',2023],'Scarlet/Violet (The Indigo Disk)':[9,'Unova',2023],
+ 'Legends: Z-A':[9,'Kalos',2025],'Legends: Z-A (Mega Dimension)':[9,'Kalos',2025]};
+const regName=r=>PX.lang==='it'&&r==='Unova'?'Unima':r;
+const TAG={'Battles':'Lotte','Buildings':'Edifici','Characters':'Personaggi','Cities':'Città','Encounters':'Incontri','Menu':'Menu','Mini Games':'Minigiochi','Outdoor Location':'Luoghi all’aperto','Repetable Events':'Eventi ricorrenti','Story Events':'Eventi di trama','Victories':'Vittorie'};
+const TAG_EN={'Repetable Events':'Repeatable Events'};
+const tagName=t=>PX.lang==='it'?(TAG[t]||t):(TAG_EN[t]||t);
+const tagsTxt=t=>t.length?t.map(tagName).join(', '):L().none;
+const GAME_IT={'Red/Blue':'Rosso/Blu','Yellow':'Giallo','Gold/Silver':'Oro/Argento','Crystal':'Cristallo','Ruby/Sapphire':'Rubino/Zaffiro',
+ 'FireRed/LeafGreen':'Rosso Fuoco/Verde Foglia','Emerald':'Smeraldo','Diamond/Pearl':'Diamante/Perla','Platinum':'Platino',
+ 'HeartGold/SoulSilver':'Oro HeartGold/Argento SoulSilver','Black/White':'Nero/Bianco','Black 2/White 2':'Nero 2/Bianco 2','X/Y':'X/Y',
+ 'Omega Ruby/Alpha Sapphire':'Rubino Omega/Zaffiro Alpha','Sun/Moon':'Sole/Luna','Ultra Sun/Ultra Moon':'Ultrasole/Ultraluna',
+ "Let's Go, Pikachu/Eevee!":"Let's Go, Pikachu/Eevee!",'Sword/Shield':'Spada/Scudo','Sword/Shield (The Isle of Armor)':"Spada/Scudo (L'isola solitaria dell'armatura)",
+ 'Sword/Shield (The Crown Tundra)':'Spada/Scudo (Le terre innevate della corona)','Brilliant Diamond/Shining Pearl':'Diamante Lucente/Perla Splendente',
+ 'Legends: Arceus':'Leggende Pokémon: Arceus','Scarlet/Violet':'Scarlatto/Violetto','Scarlet/Violet (The Teal Mask)':'Scarlatto/Violetto (La maschera turchese)',
+ 'Scarlet/Violet (The Indigo Disk)':'Scarlatto/Violetto (Il disco indaco)','Legends: Z-A':'Leggende Pokémon: Z-A','Legends: Z-A (Mega Dimension)':'Leggende Pokémon: Z-A (Mega Dimensione)'};
+const gIt=g=>GAME_IT[g]||g;
+const gName=g=>PX.lang==='it'?gIt(g):g;
+/* traduzione automatica dei titoli: nomi ufficiali italiani dei luoghi + parole frequenti */
+const IT=[
+ ['Pallet Town','Biancavilla'],['Viridian Forest','Bosco Smeraldo'],['Viridian City','Smeraldopoli'],['Pewter City','Plumbeopoli'],['Cerulean Cave','Grotta Celeste'],['Cerulean City','Celestopoli'],
+ ['Vermilion City','Aranciopoli'],['Lavender Town','Lavandonia'],['Celadon City','Azzurropoli'],['Fuchsia City','Fucsiapoli'],['Saffron City','Zafferanopoli'],
+ ['Cinnabar Island','Isola Cannella'],['Indigo Plateau','Altopiano Blu'],['Mt. Moon','Monte Luna'],['Rock Tunnel','Tunnel Roccioso'],['Pokémon Tower','Torre Pokémon'],
+ ['Silph Co.','Silph S.p.A.'],['Seafoam Islands','Isole Spumarine'],['Pokémon Mansion','Villa Pokémon'],['Rocket Hideout','Covo Rocket'],['Safari Zone','Zona Safari'],
+ ['New Bark Town','Borgo Foglianova'],['Cherrygrove City','Fiorpescopoli'],['Violet City','Violapoli'],['Azalea Town','Azalina'],['Goldenrod City','Fiordoropoli'],
+ ['Ecruteak City','Amarantopoli'],['Olivine City','Olivinopoli'],['Cianwood City','Fiorlisopoli'],['Mahogany Town','Mogania'],['Blackthorn City','Ebanopoli'],
+ ['Burned Tower','Torre Bruciata'],['Bell Tower','Torre Campana'],['National Park','Parco Nazionale'],['Lake of Rage','Lago d’Ira'],['Ruins of Alph','Rovine d’Alfa'],
+ ['Ilex Forest','Bosco di Lecci'],['Dark Cave','Grotta Scura'],['Mt. Silver','Monte Argento'],['Union Cave','Grotta di Mezzo'],['Slowpoke Well','Pozzo Slowpoke'],
+ ['Littleroot Town','Albanova'],['Oldale Town','Solarosa'],['Petalburg Woods','Bosco Petalo'],['Petalburg City','Petalipoli'],['Rustboro City','Ferrugipoli'],['Dewford Town','Bluruvia'],
+ ['Slateport City','Porto Selcepoli'],['Mauville City','Ciclamipoli'],['Verdanturf Town','Mentania'],['Fallarbor Town','Brunifoglia'],['Lavaridge Town','Cuordilava'],
+ ['Fortree City','Forestopoli'],['Lilycove City','Porto Alghepoli'],['Mossdeep City','Verdeazzupoli'],['Sootopolis City','Ceneride'],['Pacifidlog Town','Orocea'],
+ ['Ever Grande City','Iridopoli'],['Mt. Pyre','Monte Pira'],['Mt. Chimney','Monte Camino'],['Meteor Falls','Cascate Meteora'],['Granite Cave','Grotta Pietrosa'],
+ ['Sky Pillar','Torre dei Cieli'],['Seafloor Cavern','Grotta Fondale'],['Team Aqua','Team Idro'],
+ ['Twinleaf Town','Duefoglie'],['Sandgem Town','Sabbiafine'],['Jubilife City','Giubilopoli'],['Oreburgh City','Mineropoli'],['Floaroma Town','Floaroma'],
+ ['Eterna Forest','Bosco Evopoli'],['Eterna City','Evopoli'],['Hearthome City','Cuoripoli'],['Solaceon Town','Pratopoli'],['Veilstone City','Rupepoli'],['Pastoria City','Paludopoli'],
+ ['Celestic Town','Memoride'],['Canalave City','Canalipoli'],['Snowpoint City','Nevepoli'],['Sunyshore City','Arenipoli'],['Team Galactic','Team Galassia'],
+ ['Spear Pillar','Vetta Lancia'],['Mt. Coronet','Monte Corona'],['Great Marsh','Gran Palude'],
+ ['Nuvema Town','Soffiolieve'],['Accumula Town','Quattroventi'],['Striaton City','Levantopoli'],['Nacrene City','Zefiropoli'],['Castelia City','Austropoli'],
+ ['Nimbasa City','Sciroccopoli'],['Driftveil City','Libecciopoli'],['Mistralton City','Ponentopoli'],['Icirrus City','Mistralopoli'],['Opelucid City','Boreduopoli'],
+ ['Vaniville Town','Borgo Bozzetto'],['Aquacorde Town','Acquarellia'],['Santalune City','Novartopoli'],['Lumiose City','Luminopoli'],['Lumiose','Luminopoli'],['Camphrier Town','Cromleburgo'],
+ ['Cyllage City','Petroglifari'],['Shalour City','Yantaropoli'],['Coumarine City','Temperopoli'],['Laverre City','Romantopoli'],['Dendemille Town','Batikopoli'],
+ ['Anistar City','Fluxopoli'],['Snowbelle City','Frescovilla'],
+ ['Trainers\' Eyes Meet','Sguardi incrociati'],['Wild Pokémon','Pokémon selvatico'],['Gym Leader','Capopalestra'],['Elite Four','Superquattro'],['Pokémon Center','Centro Pokémon'],
+ ['Hall of Fame','Sala d’Onore'],['Battle Tower','Torre Lotta'],['Battle Frontier','Parco Lotta'],['Mystery Gift','Dono Segreto'],['Victory Road','Via Vittoria'],
+ ['Title Screen','Schermata del titolo'],['Opening Movie','Filmato introduttivo'],['Ending','Finale'],['Credits','Titoli di coda'],['Evolution','Evoluzione'],
+ ['Battle','Lotta'],['Victory','Vittoria'],['Trainer','Allenatore'],['Champion','Campione'],['Rival','Rivale'],['Laboratory','Laboratorio'],
+ ['Gym','Palestra'],['Route','Percorso'],['Theme','Tema'],['Bicycle','Bicicletta'],['Cave','Grotta'],['Forest','Bosco'],['Woods','Bosco'],['Tower','Torre'],['Version','Versione'],
+ ['Island','Isola'],['Lake','Lago'],['Mt.','Monte'],['Mount','Monte'],['Sea','Mare'],['Ocean','Oceano'],['Night','Notte'],['Day','Giorno'],['Legendary','Leggendario'],
+ ['Encounter','Incontro'],['Appears','appare'],['Healing','Cura'],['Caught','Catturato'],['Ruins','Rovine'],['Desert','Deserto'],['Beach','Spiaggia'],['Ship','Nave'],
+ ['Underground','Sotterraneo'],['Hideout','Covo'],['Trade','Scambio'],['Contest','Gara'],['Music Box','Carillon'],['Town','città'],['City','città'],['Surfing','Surf'],
+ ['Main Theme','Tema principale'],['Introduction','Introduzione'],['Village','Villaggio'],['Snow','Neve'],['Fishing','Pesca'],
+ ['Final','Finale'],['Mansion','Villa'],['Lab','Laboratorio'],['Store','Negozio'],['Department Store','Centro commerciale']
+].sort((a,b)=>b[0].length-a[0].length).map(([e,i])=>[new RegExp('(^|[^\\p{L}])'+e.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}])','giu'),i]);
+function tr(t){let r=t;for(const [re,i] of IT)r=r.replace(re,(m,p)=>p+i);return r.replace(/\s+città\b/g,'').trim()}
+const scUrl=(u,auto)=>'https://w.soundcloud.com/player/?url='+encodeURIComponent(u)+'&auto_play='+(auto?'true':'false')+'&show_artwork=true&visual=false&show_comments=false&hide_related=true';
+
+let SONGS=[],BYID={},GAMES=[],LINKS=[];
+let mode=store.get('mode','track'),chosen=new Set(store.get('games',null)||[]),chosenTags=new Set(store.get('tags',null)||Object.keys(TAG));
+let daily=location.hash!=='#infinite';
+let vol=store.get('vol',70),lw=null;
+function setVol(v){vol=v;$('vol').value=v;$('volN').textContent=v;$('volIco').textContent=v==0?'🔇':v<40?'🔉':'🔊';if(gw)gw.setVolume(v);if(lw)lw.setVolume(v)}
+$('vol').addEventListener('input',()=>{setVol(+$('vol').value);store.set('vol',vol)});
+let pool=[],pi=0,cur=null,gw=null,gwReady=false,limit=0,playing=false,full=false;
+let history=[];
+const gmode=()=>daily?'track':mode;
+const statKey=()=>daily?'h-daily':'h-inf';
+
+/* ---------- dati ---------- */
+const load=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
+const BASE='https://cdn.jsdelivr.net/gh/nterrien/pkmn-infinite-heardle@master/';
+PX.setupLang(D,()=>{if(SONGS.length)relang();else setStatus(L().loadingData,L().loadingDataT)});
+setStatus(L().loadingData,L().loadingDataT);
+Promise.all([load(BASE+'music-list.js'),load(BASE+'music-links.js')]).then(init).catch(()=>setStatus(L().loadErr,L().loadErrT));
+
+function init(){
+  for(const m of musicNameList){
+    if(!m||m.id<0||!m.en)continue;
+    const i=m.en.lastIndexOf(' - ');
+    const title=i<0?m.en:m.en.slice(0,i),game=i<0?'?':m.en.slice(i+3);
+    const it=tr(title);
+    const s={id:m.id,title,game,it:it!==title?it:'',tags:m.tags||[],urls:[],meta:META[game]||[0,'?',0]};
+    s.n=norm(title+' '+it+' '+game+' '+gIt(game));
+    SONGS.push(s);BYID[m.id]=s;
+  }
+  for(const l of musicListWithLinks){const s=BYID[l.answer];if(s&&l.url){s.urls.push(l.url);LINKS.push({s,url:l.url})}}
+  SONGS=SONGS.filter(s=>s.urls.length);
+  GAMES=[...new Set(SONGS.map(s=>s.game))];
+  if(!chosen.size)GAMES.forEach(g=>chosen.add(g));
+  if(!store.get('h-inf',null)&&store.get('stats',null)){const o=store.get('stats');store.set('h-inf',{...o,last:''})}
+  setVol(vol);
+  document.querySelector(`input[name=mode][value=${mode}]`).checked=true;
+  relang();
+  startMode();
+}
+function relang(){
+  buildSetup();buildLibFilters();renderLib();renderStats();renderHistory();
+  if(cur){renderRows();if(cur.over)showReveal();else if(cur.ok)setStatus(L().ready,L().pressPlay(limit))}
+  $('guess').placeholder=gmode()==='game'?L().phGame:L().phTrack;
+  options.t=null;
+}
+addEventListener('hashchange',()=>{daily=location.hash!=='#infinite';startMode()});
+function startMode(){
+  $('mDaily').setAttribute('aria-current',daily);$('mInf').setAttribute('aria-current',!daily);
+  $('setup').hidden=daily;$('dailyNote').hidden=!daily;
+  if(gw&&playing)gw.pause();
+  renderStats();
+  if(daily)startDaily();else{newPool();nextSong()}
+}
+
+/* ---------- impostazioni (solo infinito) ---------- */
+function buildSetup(){
+  const byGen={};GAMES.forEach(g=>{const k=META[g]?.[0]||'?';(byGen[k]=byGen[k]||[]).push(g)});
+  const keepG=$('games').children.length?new Set(selected('games')):chosen,keepT=$('tags').children.length?new Set(selected('tags')):chosenTags;
+  $('games').innerHTML=Object.keys(byGen).map(k=>`<h4>${PX.lang==='it'?'Generazione':'Generation'} ${esc(k)}</h4>`+byGen[k].map(g=>
+    `<label><input type="checkbox" value="${esc(g)}" ${keepG.has(g)?'checked':''}> ${esc(gName(g))} <small>(${SONGS.filter(s=>s.game===g).length})</small></label>`).join('')).join('');
+  $('tags').innerHTML=Object.keys(TAG).map(t=>
+    `<label><input type="checkbox" value="${esc(t)}" ${keepT.has(t)?'checked':''}> ${esc(tagName(t))} <small>(${SONGS.filter(s=>s.tags.includes(t)).length})</small></label>`).join('');
+  countPool();
+}
+const checkAll=(box,v)=>{$(box).querySelectorAll('input').forEach(c=>c.checked=v);countPool()};
+$('allG').onclick=()=>checkAll('games',true);$('noG').onclick=()=>checkAll('games',false);
+$('allT').onclick=()=>checkAll('tags',true);$('noT').onclick=()=>checkAll('tags',false);
+const selected=box=>[...$(box).querySelectorAll('input:checked')].map(c=>c.value);
+const inPool=(s,G,T)=>G.has(s.game)&&(T.size===Object.keys(TAG).length||s.tags.some(t=>T.has(t)));
+function countPool(){
+  const G=new Set(selected('games')),T=new Set(selected('tags'));
+  const n=SONGS.filter(s=>inPool(s,G,T)).length;
+  $('poolN').textContent=L().selected(n);return n;
+}
+$('setup').addEventListener('change',e=>{if(e.target.type==='checkbox')countPool()});
+$('apply').onclick=()=>{
+  const G=selected('games'),T=selected('tags');
+  if(!countPool()){toast(L().noPool);return}
+  chosen=new Set(G);chosenTags=new Set(T);store.set('games',G);store.set('tags',T);
+  mode=document.querySelector('input[name=mode]:checked').value;store.set('mode',mode);options.t=null;
+  newPool();nextSong();$('setup').open=false;
+};
+function newPool(){
+  pool=LINKS.filter(l=>inPool(l.s,chosen,chosenTags));
+  for(let i=pool.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[pool[i],pool[j]]=[pool[j],pool[i]]}
+  pi=0;
+}
+
+/* ---------- giornaliero ---------- */
+let dState=null;
+function startDaily(){
+  const today=PX.dayKey();
+  dState=store.get('h-day',null);
+  if(!dState||dState.date!==today)dState={date:today,off:0,guesses:[],over:false,won:false};
+  loadSong(dailyLink(),true);
+}
+function dailyLink(){return LINKS[(PX.hash('heardle-'+dState.date)+dState.off)%LINKS.length]}
+function saveDaily(){
+  if(!daily||!cur)return;
+  dState.guesses=cur.guesses.map(g=>g.kind==='skip'?{k:'s'}:{k:'t',id:g.s.id});
+  dState.over=cur.over;dState.won=cur.won;store.set('h-day',dState);
+}
+
+/* ---------- player ---------- */
+function ensureGameWidget(url){
+  return new Promise(res=>{
+    if(!gw){
+      $('gameFrame').src=scUrl(url,false);
+      gw=SC.Widget($('gameFrame'));
+      gw.bind(SC.Widget.Events.READY,()=>{
+        if(gwReady)return;gwReady=true;
+        gw.bind(SC.Widget.Events.PLAY_PROGRESS,onProgress);
+        gw.bind(SC.Widget.Events.PLAY,()=>{playing=true;$('play').textContent='❚❚';gw.setVolume(vol)});
+        gw.bind(SC.Widget.Events.PAUSE,()=>{playing=false;$('play').textContent='▶'});
+        gw.bind(SC.Widget.Events.FINISH,()=>{playing=false;$('play').textContent='▶'});
+        gw.setVolume(vol);res();
+      });
+    }else gw.load(url,{auto_play:false,show_artwork:false,visual:false,callback:()=>{gw.setVolume(vol);res()}});
+  });
+}
+function onProgress(e){
+  const ms=e.currentPosition;
+  if(!full){
+    $('fill').style.width=Math.min(100,ms/160)+'%';
+    if(ms>=limit*1000){gw.pause();gw.seekTo(0)}
+  }else $('fill').style.width=(e.relativePosition*100)+'%';
+}
+let token=0;
+function nextSong(){
+  if(pi>=pool.length)newPool();
+  const Lk=pool[pi++];if(Lk)loadSong(Lk,false);
+}
+async function loadSong(Lk,isDaily){
+  const my=++token;
+  cur={s:Lk.s,url:Lk.url,guesses:[],over:false,won:false,ok:false};
+  if(isDaily){
+    cur.guesses=dState.guesses.map(g=>g.k==='s'?{kind:'skip'}:mkGuess(BYID[g.id])).filter(Boolean);
+    cur.over=dState.over;cur.won=dState.won;
+  }
+  full=cur.over;playing=false;$('play').textContent='▶';$('fill').style.width='0';
+  $('reveal').hidden=true;$('guess').value='';
+  $('guess').placeholder=gmode()==='game'?L().phGame:L().phTrack;
+  $('guessRow').hidden=cur.over;
+  setStatus(L().loadingSong,L().wait);
+  renderRows();renderBar();
+  if(cur.over)showReveal();
+  let timedOut=false;const to=setTimeout(()=>{timedOut=true;if(my===token)unavailable()},15000);
+  await ensureGameWidget(Lk.url);
+  clearTimeout(to);if(timedOut||my!==token)return;
+  gw.getCurrentSound(s=>{
+    if(my!==token)return;
+    if(!s){unavailable();return}
+    cur.ok=true;limit=DUR[Math.min(cur.guesses.length,MAX-1)];
+    if(cur.over)showReveal();else setStatus(L().ready,L().pressPlay(limit));
+  });
+}
+function unavailable(){
+  if(daily){if(cur.guesses.length||cur.over){setStatus(L().loadErr,L().unavailable);return}dState.off++;store.set('h-day',dState);loadSong(dailyLink(),true);return}
+  toast(L().unavailable);nextSong();
+}
+function setStatus(b,t){$('status').innerHTML='<b>'+esc(b)+'</b>'+esc(t)}
+$('play').onclick=()=>{
+  if(!cur||!cur.ok)return;
+  if(lw)lw.pause();
+  if(playing){gw.pause();return}
+  if(!full)gw.seekTo(0);
+  gw.play();
+};
+function renderBar(){
+  const n=cur?cur.guesses.length:0;
+  $('bar').querySelectorAll('.seg').forEach(e=>e.remove());
+  let prev=0;
+  DUR.forEach((d,i)=>{const s=document.createElement('div');s.className='seg'+(i<=n||cur?.over?' open':'');s.style.left=prev/16*100+'%';s.style.width=(d-prev)/16*100+'%';$('bar').prepend(s);prev=d});
+  $('ticks').innerHTML=DUR.map(d=>`<span style="left:${d/16*100}%">${d}s</span>`).join('');
+  $('skipSec').textContent=n<MAX-1?DUR[n+1]-DUR[n]:'0';
+}
+
+/* ---------- risposte ---------- */
+let opts=[],sel=-1,picked=null;
+function options(){
+  if(gmode()==='game')return GAMES.map(g=>({key:g,label:gName(g),sub:(gIt(g)!==g?(PX.lang==='it'?g:gIt(g))+' · ':'')+'Gen '+(META[g]?.[0]||'?')+' · '+regName(META[g]?.[1]||''),n:norm(g+' '+gIt(g))}));
+  if(!options.t)options.t=SONGS.map(s=>({key:s.id,label:s.title,sub:(PX.lang==='it'&&s.it?s.it+' · ':'')+gName(s.game),n:s.n}));
+  return options.t;
+}
+$('guess').addEventListener('input',()=>{
+  picked=null;
+  const q=norm($('guess').value.trim());
+  if(!q){closeSugg();return}
+  const w=q.split(/\s+/);
+  opts=options().filter(o=>w.every(x=>o.n.includes(x))).slice(0,60);
+  sel=opts.length?0:-1;drawSugg();
+});
+function drawSugg(){
+  const u=$('sugg');
+  u.innerHTML=opts.length?opts.map((o,i)=>`<li role="option" data-i="${i}" aria-selected="${i===sel}"><div>${esc(o.label)}<small>${esc(o.sub)}</small></div></li>`).join(''):`<li aria-disabled="true">${esc(L().noRes)}</li>`;
+  u.hidden=false;$('guess').setAttribute('aria-expanded','true');
+  u.querySelector('[aria-selected=true]')?.scrollIntoView({block:'nearest'});
+}
+function closeSugg(){$('sugg').hidden=true;opts=[];sel=-1;$('guess').setAttribute('aria-expanded','false')}
+$('sugg').addEventListener('mousedown',e=>{const li=e.target.closest('li[data-i]');if(!li)return;e.preventDefault();pick(opts[+li.dataset.i])});
+$('guess').addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'&&opts.length){sel=(sel+1)%opts.length;drawSugg();e.preventDefault()}
+  else if(e.key==='ArrowUp'&&opts.length){sel=(sel-1+opts.length)%opts.length;drawSugg();e.preventDefault()}
+  else if(e.key==='Enter'){e.preventDefault();if(sel>=0&&opts[sel])pick(opts[sel]);else submit()}
+  else if(e.key==='Escape')closeSugg();
+});
+$('guess').addEventListener('blur',()=>setTimeout(closeSugg,120));
+function pick(o){picked=o;closeSugg();submit()}
+$('send').onclick=()=>{if(!picked&&opts[sel])picked=opts[sel];submit()};
+function mkGuess(s){if(!s)return null;return{kind:'track',s,game:s.game,meta:s.meta,correct:s.title===cur.s.title&&s.game===cur.s.game}}
+function submit(){
+  if(!cur||cur.over||!cur.ok)return;
+  if(!picked){toast(L().pickList);return}
+  const o=picked;picked=null;$('guess').value='';
+  let g;
+  if(gmode()==='game')g={kind:'game',game:o.key,meta:META[o.key]||[0,'?',0],correct:o.key===cur.s.game};
+  else g=mkGuess(BYID[o.key]);
+  cur.guesses.push(g);after();
+}
+$('skip').onclick=()=>{if(!cur||cur.over||!cur.ok)return;cur.guesses.push({kind:'skip'});after()};
+function after(){
+  const n=cur.guesses.length,last=cur.guesses[n-1];
+  if(last.correct)end(true);
+  else if(n>=MAX)end(false);
+  else{
+    limit=DUR[n];
+    setStatus(last.kind==='skip'?L().skipped:L().wrong,L().nowListen(limit)+' '+feedbackLine(last));
+    if(!playing){if(lw)lw.pause();gw.seekTo(0);gw.play()}
+  }
+  saveDaily();renderRows();renderBar();
+}
+function catMatch(g){const a=cur.s.tags,t=g.s.tags,ov=t.filter(x=>a.includes(x)).length;return ov&&ov===t.length&&ov===a.length?'ok':ov?'mid':'bad'}
+function feedbackLine(g){
+  if(g.kind==='skip')return '';
+  const a=cur.s,out=[];
+  if(g.game===a.game)out.push(L().gameRight);
+  else if(g.meta[0]===a.meta[0])out.push(L().genRight);
+  if(g.kind==='track'){const c=catMatch(g);if(c==='ok')out.push(L().catRight);else if(c==='mid')out.push(L().catPart)}
+  return out.join(' ');
+}
+function compare(g){
+  const a=cur.s,c=[];
+  c.push(g.game===a.game?['ok',L().chipGameOk]:['bad',L().chipGameNo]);
+  const ga=a.meta[0],gg=g.meta[0];
+  c.push(ga===gg?['ok','Gen '+gg+' ✓']:['mid','Gen '+gg+' → '+(ga>gg?L().newer:L().older)]);
+  c.push([g.meta[1]===a.meta[1]?'ok':'bad',L().region+': '+regName(g.meta[1])]);
+  if(g.kind==='track')c.push([catMatch(g),L().cat+': '+tagsTxt(g.s.tags)]);
+  return '<div class="chips">'+c.map(([k,t])=>`<span class="chip ${k}">${esc(t)}</span>`).join('')+'</div>';
+}
+function renderRows(){
+  const G=cur?cur.guesses:[];let h='';
+  for(let i=0;i<MAX;i++){
+    const g=G[i];
+    if(!g){h+='<li class="empty"></li>';continue}
+    if(g.kind==='skip'){h+=`<li><div class="rt">${esc(L().skipRow)} <small>${DUR[i]}s</small></div></li>`;continue}
+    const name=g.kind==='game'?gName(g.game):g.s.title;
+    h+=`<li class="${g.correct?'win':''}"><div class="rt">${g.correct?'✔':'✘'} ${esc(name)} <small>${g.kind==='track'?esc(gName(g.game))+' · ':''}${DUR[i]}s</small></div>${g.correct?'':compare(g)}</li>`;
+  }
+  $('rows').innerHTML=h;
+}
+
+/* ---------- fine ---------- */
+function end(won){
+  cur.over=true;cur.won=won;
+  const n=cur.guesses.length;
+  PX.addResult(statKey(),won,won?n-1:6,daily);
+  saveDaily();renderStats();
+  if(gw&&playing)gw.pause();
+  full=true;
+  history.unshift({s:cur.s,url:cur.url,won});renderHistory();
+  showReveal();
+}
+let clockT;
+function showReveal(){
+  const a=cur.s,n=cur.guesses.length;
+  $('guessRow').hidden=true;
+  setStatus(cur.won?L().won:L().lost,cur.won?L().inSecs(DUR[n-1]):L().answer);
+  const alias=PX.lang==='it'&&a.it?esc(a.it)+'<br>':'';
+  const tail=daily
+    ?`<div class="btns"><button id="listen">${esc(L().listenAll)}</button><button id="share" class="pri">${esc(L().share)}</button><a href="#infinite" class="pri" style="display:flex;align-items:center;padding:0 16px;border-radius:10px;text-decoration:none;font-weight:800;min-height:44px">${esc(L().goInf)}</a></div><p style="margin:14px 0 0">${esc(L().nextIn)} <span class="clock" id="clock"></span></p>`
+    :`<div class="btns"><button id="listen">${esc(L().listenAll)}</button><button id="next" class="pri">${esc(L().next)}</button></div>`;
+  $('reveal').hidden=false;
+  $('reveal').innerHTML=`<h3>${esc(a.title)}</h3><p>${alias}${esc(gName(a.game))} · Gen ${esc(a.meta[0])} · ${esc(regName(a.meta[1]))} · ${esc(tagsTxt(a.tags))}<br><a href="${esc(cur.url)}" target="_blank" rel="noopener">${esc(L().openSC)}</a></p>${tail}`;
+  $('listen').onclick=()=>{if(!cur.ok)return;if(lw)lw.pause();full=true;if(playing){gw.pause();return}if(!cur.fs){cur.fs=true;gw.seekTo(0)}gw.play()};
+  if($('next'))$('next').onclick=()=>{if(gw)gw.pause();nextSong()};
+  if($('share'))$('share').onclick=()=>PX.copy(shareText(),L().copied,L().copyFail);
+  clearInterval(clockT);
+  if(daily){const tick=()=>{const c=$('clock');if(c)c.textContent=PX.untilMidnight();if(PX.untilMidnight()==='00:00:00'&&daily)location.reload()};tick();clockT=setInterval(tick,1000)}
+}
+function shareText(){
+  const sq=cur.guesses.map(g=>g.kind==='skip'?'⬛':g.correct?'🟩':g.game===cur.s.game?'🟨':'🟥');
+  while(sq.length<MAX)sq.push('⬜');
+  return 'Heardle Pokémon '+dState.date+'\n🔊'+sq.join('')+'\n'+location.href.split('#')[0]+'#daily';
+}
+function renderStats(){
+  const st=store.get(statKey(),{played:0,won:0,streak:0,best:0,dist:[]});
+  $('statsT').textContent=daily?L().statsDaily:L().statsInf;
+  const p=st.played;
+  $('stats').innerHTML=[[p,L().played],[p?Math.round(st.won/p*100)+'%':'–',L().wins],[st.streak,L().streak],[st.best,L().best]].map(([b,s])=>`<div><b>${b}</b><span>${esc(s)}</span></div>`).join('');
+  const d=[0,1,2,3,4,5,6].map(i=>st.dist[i]||0),mx=Math.max(1,...d);
+  $('dist').innerHTML=d.map((v,i)=>`<div><span>${i<6?DUR[i]+'s':'✗'}</span><i class="${cur&&cur.over&&cur.won&&cur.guesses.length-1===i?'on':''}" style="width:${Math.max(4,v/mx*100)}%">${v}</i></div>`).join('');
+}
+function renderHistory(){
+  $('history').innerHTML=history.length?history.slice(0,50).map((h,i)=>`<li><button class="mini" data-hist="${i}" aria-label="Play">▶</button><span><em>${h.won?'✔':'✘'}</em> ${esc(h.s.title)} <small>· ${esc(gName(h.s.game))}</small></span></li>`).join('')
+    :`<li><span>${esc(L().historyEmpty)}</span></li>`;
+}
+$('history').addEventListener('click',e=>{const b=e.target.closest('[data-hist]');if(!b)return;const h=history[+b.dataset.hist];showTab('lib');playLib(h.s,h.url)});
+
+/* ---------- tutti i brani ---------- */
+function buildLibFilters(){
+  const g=$('fGame').value,t=$('fTag').value;
+  $('fGame').innerHTML=`<option value="">${esc(L().allGames)}</option>`+GAMES.map(x=>`<option value="${esc(x)}">${esc(gName(x))}</option>`).join('');
+  $('fTag').innerHTML=`<option value="">${esc(L().allCats)}</option>`+Object.keys(TAG).map(x=>`<option value="${esc(x)}">${esc(tagName(x))}</option>`).join('');
+  $('fGame').value=g;$('fTag').value=t;
+}
+let libRows=[],libCur=null;
+function renderLib(){
+  const q=norm($('q').value.trim()).split(/\s+/).filter(Boolean),fg=$('fGame').value,ft=$('fTag').value;
+  libRows=SONGS.filter(s=>(!fg||s.game===fg)&&(!ft||s.tags.includes(ft))&&(!q.length||q.every(w=>s.n.includes(w))));
+  const groups={};libRows.forEach(s=>(groups[s.game]=groups[s.game]||[]).push(s));
+  $('count').textContent=L().count(libRows.length,SONGS.length);
+  $('list').innerHTML=Object.keys(groups).map(g=>`<h3>${esc(gName(g))}<small>Gen ${esc(META[g]?.[0]||'?')} · ${esc(regName(META[g]?.[1]||''))} · ${groups[g].length} ${esc(L().songs)}</small></h3>`+
+    groups[g].map(s=>`<div class="trk${libCur===s?' on':''}" data-id="${s.id}"><button class="mini" aria-label="Play ${esc(s.title)}">▶</button><span>${esc(s.title)}${PX.lang==='it'&&s.it?`<span class="alias">${esc(s.it)}</span>`:''}</span><small>${esc(tagsTxt(s.tags))}</small></div>`).join('')).join('')
+    ||`<p style="padding:16px">${esc(L().noSongs)}</p>`;
+}
+let qt;$('q').addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(renderLib,120)});
+$('fGame').onchange=renderLib;$('fTag').onchange=renderLib;
+$('list').addEventListener('click',e=>{const r=e.target.closest('.trk');if(!r)return;playLib(BYID[r.dataset.id])});
+$('rand').onclick=()=>{const r=libRows.length?libRows:SONGS;playLib(r[Math.random()*r.length|0])};
+function playLib(s,url){
+  if(!s)return;
+  if(gw&&playing)gw.pause();
+  libCur=s;url=url||s.urls[0];
+  $('dock').hidden=false;
+  if(!lw){$('libFrame').src=scUrl(url,true);lw=SC.Widget($('libFrame'));lw.bind(SC.Widget.Events.READY,()=>lw.setVolume(vol));lw.bind(SC.Widget.Events.PLAY,()=>lw.setVolume(vol))}
+  else lw.load(url,{auto_play:true,show_artwork:true,visual:false,hide_related:true,show_comments:false});
+  document.querySelectorAll('.trk.on').forEach(x=>x.classList.remove('on'));
+  const row=document.querySelector(`.trk[data-id="${s.id}"]`);
+  if(row){row.classList.add('on');row.scrollIntoView({block:'nearest'})}
+}
+function showTab(t){
+  $('game').hidden=t!=='game';$('lib').hidden=t!=='lib';
+  $('tabGame').setAttribute('aria-selected',t==='game');$('tabLib').setAttribute('aria-selected',t==='lib');
+}
+$('tabGame').onclick=()=>showTab('game');
+$('tabLib').onclick=()=>showTab('lib');
+renderBar();
+}
+</script>
+</body>
+</html>
