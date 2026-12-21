@@ -43,6 +43,81 @@ const PX = (() => {
     if (daily) st.last = dayKey();
     store.set(key, st); return st;
   }
+  /* ---------- sfide giornaliere: stato di oggi + archivio ---------- */
+  const KINDS = ['heardle', 'classic', 'dex', 'shadow', 'cry', 'ident'];
+  const ARCH0 = '2026-12-01'; // primo giorno disponibile nell'archivio
+  const dKey = k => k === 'heardle' ? 'h-day' : 'p-day-' + k;
+  const validDay = d => /^\d{4}-\d{2}-\d{2}$/.test(d) && !isNaN(new Date(d + 'T12:00')) && d >= ARCH0 && d <= dayKey();
+  function dayGet(kind, date) {
+    const s = store.get(dKey(kind), null);
+    if (s && s.date === date) return s;
+    return store.get('arch-' + kind, {})[date] || null;
+  }
+  function daySet(kind, s) {
+    const cur = store.get(dKey(kind), null);
+    const put = x => { const a = store.get('arch-' + kind, {}); a[x.date] = x; store.set('arch-' + kind, a) };
+    if (cur && cur.date === s.date) store.set(dKey(kind), s);
+    else if (s.date === dayKey()) { if (cur) put(cur); store.set(dKey(kind), s) }
+    else put(s);
+  }
+  const fmtDay = (d, o) => new Date(d + 'T12:00').toLocaleDateString(lang === 'it' ? 'it-IT' : 'en-GB', o || { day: 'numeric', month: 'long', year: 'numeric' });
+  const CT = {
+    it: { title: 'Archivio', note: 'Scegli un giorno e recupera la sfida che hai perso. Le partite dell’archivio non cambiano la tua serie.', ok: 'Vinta', no: 'Persa', mid: 'Iniziata', todo: 'Da fare', prev: 'Mese precedente', next: 'Mese successivo' },
+    en: { title: 'Archive', note: 'Pick a day and catch up on a challenge you missed. Archive games don’t change your streak.', ok: 'Won', no: 'Lost', mid: 'Started', todo: 'To do', prev: 'Previous month', next: 'Next month' }
+  };
+  let calM = null;
+  function calendar(el, kind, hrefOf) {
+    const T = CT[lang], today = dayKey(); calM = calM || today.slice(0, 7);
+    const [y, m] = calM.split('-').map(Number), n = new Date(y, m, 0).getDate(), lead = (new Date(y, m - 1, 1).getDay() + 6) % 7;
+    const wd = [...Array(7)].map((_, i) => new Date(2024, 0, 1 + i).toLocaleDateString(lang === 'it' ? 'it-IT' : 'en-GB', { weekday: 'short' }));
+    let h = '';
+    for (let i = 0; i < lead; i++) h += '<span></span>';
+    for (let d = 1; d <= n; d++) {
+      const k = calM + '-' + pad(d);
+      if (!validDay(k)) { h += `<span class="off">${d}</span>`; continue }
+      const s = dayGet(kind, k), c = s ? s.over ? s.won ? 'ok' : 'no' : s.guesses.length ? 'mid' : 'todo' : 'todo';
+      h += `<a href="${hrefOf(k, k === today)}" class="${c}${k === today ? ' now' : ''}" aria-label="${esc(fmtDay(k) + ': ' + T[c])}">${d}<i>${c === 'ok' ? '✔' : c === 'no' ? '✘' : c === 'mid' ? '…' : ''}</i></a>`;
+    }
+    const name = new Date(y, m - 1, 1).toLocaleDateString(lang === 'it' ? 'it-IT' : 'en-GB', { month: 'long', year: 'numeric' });
+    el.innerHTML = `<div class="calh"><button class="cp" aria-label="${T.prev}" ${calM <= ARCH0.slice(0, 7) ? 'disabled' : ''}>◀</button><h3>${esc(name)}</h3><button class="cn" aria-label="${T.next}" ${calM >= today.slice(0, 7) ? 'disabled' : ''}>▶</button></div>
+      <div class="calg">${wd.map(w => `<b>${esc(w)}</b>`).join('')}${h}</div>
+      <div class="legend"><span><i style="background:var(--ok)"></i>${T.ok}</span><span><i style="background:var(--bad)"></i>${T.no}</span><span><i style="background:var(--mid)"></i>${T.mid}</span></div><p class="note" style="margin-top:12px">${esc(T.note)}</p>`;
+    const go = s => { const d = new Date(y, m - 1 + s, 1); calM = d.getFullYear() + '-' + pad(d.getMonth() + 1); calendar(el, kind, hrefOf) };
+    el.querySelector('.cp').onclick = () => go(-1); el.querySelector('.cn').onclick = () => go(1);
+  }
+
+  /* ---------- medaglie ---------- */
+  const PK = KINDS.slice(1);
+  const wonOf = k => { const s = store.get(k, null); return s ? s.won ?? s.best ?? 0 : 0 };
+  const archN = () => KINDS.reduce((t, k) => t + Object.values(store.get('arch-' + k, {})).filter(s => s.over && s.late).length, 0);
+  const todayN = () => KINDS.filter(k => dayGet(k, dayKey())?.over).length;
+  const bestDaily = () => Math.max(0, ...['h-daily', ...PK.map(k => 'p-' + k + '-d')].map(k => store.get(k, {}).best || 0));
+  const pkmnWon = () => PK.reduce((t, k) => t + wonOf('p-' + k + '-d') + wonOf('p-' + k + '-i'), 0);
+  const BADGES = [
+    { id: 'first', ic: '🌱', c: '#3fa129', max: 1, v: () => wonOf('h-daily') + wonOf('h-inf') + pkmnWon(), it: ['Primo passo', 'Vinci la tua prima partita'], en: ['First step', 'Win your first game'] },
+    { id: 'one', ic: '🎯', c: '#e62829', max: 1, v: () => store.get('one-shot', 0), it: ['Al primo colpo', 'Indovina al primo tentativo'], en: ['One shot', 'Guess right on the first try'] },
+    { id: 'all', ic: '🌈', c: '#ef4179', max: 6, v: todayN, it: ['Giornata piena', 'Completa tutte e 6 le sfide dello stesso giorno'], en: ['Full day', 'Finish all 6 challenges on the same day'] },
+    { id: 'week', ic: '🔥', c: '#ff8000', max: 7, v: bestDaily, it: ['Settimana di fuoco', 'Vinci 7 giorni di fila in una sfida giornaliera'], en: ['Week on fire', 'Win a daily challenge 7 days in a row'] },
+    { id: 'month', ic: '👑', c: '#c99a00', max: 30, v: bestDaily, it: ['Costanza', 'Vinci 30 giorni di fila in una sfida giornaliera'], en: ['Dedication', 'Win a daily challenge 30 days in a row'] },
+    { id: 'ear', ic: '🎧', c: '#2980ef', max: 10, v: () => wonOf('h-daily') + wonOf('h-inf'), it: ['Orecchio d’oro', 'Indovina 10 brani nell’Heardle'], en: ['Golden ear', 'Guess 10 songs in the Heardle'] },
+    { id: 'prof', ic: '📘', c: '#9141cb', max: 50, v: pkmnWon, it: ['Professore', 'Indovina 50 Pokémon'], en: ['Professor', 'Guess 50 Pokémon'] },
+    { id: 'time', ic: '⏳', c: '#1f8f86', max: 5, v: archN, it: ['Viaggio nel tempo', 'Completa 5 sfide dell’archivio'], en: ['Time travel', 'Finish 5 archive challenges'] }
+  ];
+  function badges(quiet) {
+    const got = store.get('badges', {}), fresh = [];
+    const list = BADGES.map(b => {
+      const v = Math.min(b.max, b.v());
+      if (v >= b.max && !got[b.id]) { got[b.id] = dayKey(); fresh.push(b) }
+      return { id: b.id, ic: b.ic, c: b.c, max: b.max, v: got[b.id] ? b.max : v, on: got[b.id] || '', name: b[lang][0], desc: b[lang][1] };
+    });
+    if (fresh.length) {
+      store.set('badges', got);
+      if (!quiet) setTimeout(() => toast((lang === 'it' ? '🏅 Nuova medaglia: ' : '🏅 New badge: ') + fresh.map(b => b.ic + ' ' + b[lang][0]).join(', ')), 900);
+    }
+    return list;
+  }
+  // da chiamare a fine partita, dopo aver salvato
+  function finished(won, tries) { if (won && tries === 1) store.set('one-shot', 1); badges() }
   /* ---------- effetti sonori 8-bit (Web Audio, nessun file) ---------- */
   let ctx = null, sOn = store.get('sfx-on', true), sVol = store.get('sfx-vol', 50);
   const SOUNDS = {
@@ -128,8 +203,8 @@ const PX = (() => {
   function musicHold(b) { hold = b; b ? musicStop() : musicPlay(); if ($('musHold')) $('musHold').hidden = !hold }
 
   const SL = {
-    it: ['Effetti sonori', 'Volume effetti', 'Musica', 'Volume musica', 'Audio', 'In questa pagina la musica è in pausa per non disturbare i brani.'],
-    en: ['Sound effects', 'Effects volume', 'Music', 'Music volume', 'Audio', 'Music is paused on this page so it doesn’t clash with the songs.']
+    it: ['Effetti sonori', 'Volume effetti', 'Musica', 'Volume musica', 'Audio', 'In questa pagina la musica è in pausa per non disturbare l’ascolto.'],
+    en: ['Sound effects', 'Effects volume', 'Music', 'Music volume', 'Audio', 'Music is paused on this page so it doesn’t get in the way of listening.']
   };
   function mountSfx() {
     const h = document.querySelector('header'); if (!h) return;
@@ -174,5 +249,5 @@ const PX = (() => {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountSfx); else mountSfx();
   const sfxActive = () => sOn && sVol > 0;
 
-  return { store, $, esc, norm, dayKey, hash, rng, untilMidnight, toast, setupLang, copy, addResult, sfx, sfxActive, musicHold, get lang() { return lang } };
+  return { store, $, esc, norm, dayKey, hash, rng, untilMidnight, toast, setupLang, copy, addResult, sfx, sfxActive, musicHold, KINDS, validDay, dayGet, daySet, fmtDay, calendar, badges, finished, get lang() { return lang } };
 })();

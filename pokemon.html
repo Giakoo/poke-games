@@ -4,12 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Indovina il Pokémon</title>
+<meta name="description" content="5 sfide al giorno: attributi, Pokédex, sagoma, verso e identikit. Riesci a scoprire chi è?">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Poké Giochi">
+<meta property="og:title" content="Indovina il Pokémon">
+<meta property="og:description" content="5 sfide al giorno: attributi, Pokédex, sagoma, verso e identikit. Riesci a scoprire chi è?">
+<meta property="og:url" content="https://giakoo.github.io/poke-games/pokemon.html">
+<meta property="og:image" content="https://giakoo.github.io/poke-games/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="it_IT">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" sizes="96x96" href="favicon.png">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600;700&family=Nunito:wght@400;600;800&display=swap">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 <style>
 #game{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px}
 @media(max-width:900px){#game{grid-template-columns:minmax(0,1fr)}}
@@ -62,7 +73,39 @@
 @keyframes pop{from{transform:scale(.3) rotate(-12deg);opacity:0}}
 @media(prefers-reduced-motion:reduce){.done .art img,.shadow.shown{animation:none}}
 .done .info{flex:1 1 200px}
+/* verso */
+.cryb{background:#0d4f45;border:4px solid #2bb39c;border-radius:16px;padding:16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+#cryPlay{width:76px;height:76px;border-radius:50%;padding:0;font-size:30px;background:var(--acc);color:#18181c;box-shadow:0 5px 0 #b38e00;flex:none}
+#cryPlay:active{transform:translateY(3px);box-shadow:0 2px 0 #b38e00}
+.wave{flex:1 1 140px;height:60px;display:flex;align-items:center;gap:4px}
+.wave i{flex:1;height:100%;border-radius:4px;background:#5fe0ca;transform:scaleY(.12)}
+.on .wave i{animation:wv .5s ease-in-out infinite alternate}
+.wave i:nth-child(3n){animation-delay:-.2s!important}.wave i:nth-child(4n+1){animation-delay:-.37s!important}.wave i:nth-child(5n+2){animation-delay:-.11s!important}
+@keyframes wv{from{transform:scaleY(.15)}to{transform:scaleY(1)}}
+.cvol{flex:1 1 100%;display:flex;align-items:center;gap:8px;font-size:14px;color:#d5f5ef}
+.cvol input{flex:1;max-width:260px;accent-color:var(--acc);height:28px}
+/* identikit */
+.bst{background:#26262d;border-radius:14px;padding:14px;display:grid;gap:7px}
+.bst div{display:grid;grid-template-columns:78px 36px minmax(0,1fr);gap:8px;align-items:center;font-size:14px;font-weight:700}
+.bst div b{text-align:right}
+.bst div span{height:14px;border-radius:7px;background:#3b3b45;overflow:hidden}
+.bst div i{display:block;height:100%;border-radius:7px}
+.bst p{margin:4px 0 0;font-weight:800;color:var(--acc)}
+/* indizi */
+.hints{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:7px}
+.hints li{background:#26262d;border-radius:10px;padding:9px 12px;font-size:15px;display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap}
+.hints li>b{color:var(--acc)}
+.hints li.lock{background:none;border:2px dashed #3b3b45;color:#a3a5b0;padding:7px 12px;font-size:14px}
+.hints li.lock span{margin-left:auto}
+.hints .pill{background:#3b3b45;border-radius:99px;padding:3px 11px;font-weight:700;font-size:14px}
+.hints .sil{width:130px;height:130px;background:radial-gradient(circle,#fff,#8fc7ee);border-radius:12px;padding:8px;object-fit:contain}
+.hints .sil img{width:100%;height:100%;object-fit:contain;filter:brightness(0)}
+@media(prefers-reduced-motion:reduce){.on .wave i{animation:none;transform:scaleY(.6)}}
 @media(max-width:700px){
+  .cryb{padding:12px;gap:12px}#cryPlay{width:62px;height:62px;font-size:25px}
+  .wave{height:46px}
+  .bst{padding:10px;gap:5px}.bst div{font-size:13px;grid-template-columns:66px 32px minmax(0,1fr)}
+  .hints li{font-size:14px;padding:7px 10px}
   .screen{padding:12px;border-width:4px}
   .prompt{font-size:20px;margin-bottom:10px}
   .dexbox{padding:10px 10px 14px;border-radius:14px 14px 14px 30px}
@@ -91,6 +134,8 @@
     <a href="#classic-daily" id="tClassic" role="tab" data-t="classic">Classico</a>
     <a href="#dex-daily" id="tDex" role="tab" data-t="dex">Pokédex</a>
     <a href="#shadow-daily" id="tShadow" role="tab" data-t="shadow">Sagoma</a>
+    <a href="#cry-daily" id="tCry" role="tab" data-t="cry">Verso</a>
+    <a href="#ident-daily" id="tIdent" role="tab" data-t="ident">Identikit</a>
   </nav>
 </header>
 <main>
@@ -99,8 +144,10 @@
       <div class="modebar">
         <a id="mDaily" data-t="daily">Giornaliero</a>
         <a id="mInf" data-t="infinite">Infinito</a>
+        <a id="mArch" data-t="archive">Archivio</a>
       </div>
-      <div class="screen">
+      <div class="cal" id="cal" hidden></div>
+      <div class="screen" id="screen">
         <p class="gens" id="gens"></p>
         <p class="prompt" id="prompt">…</p>
         <div id="clue"></div>
@@ -138,12 +185,17 @@
 <footer><span data-t="credits">Dati e immagini da</span> <a href="https://pokeapi.co">PokeAPI</a> · <span data-t="fan">fan project non ufficiale</span></footer>
 <div id="msg" hidden></div>
 
-<script src="common.js?v=8"></script>
+<script src="common.js?v=9"></script>
 <script>
 {
 const {store,$,esc,norm,toast}=PX;
 const D={
- it:{title:'Indovina il Pokémon',classic:'Classico',dex:'Pokédex',shadow:'Sagoma',daily:'Giornaliero',infinite:'Infinito',send:'Indovina',give:'Mi arrendo',
+ it:{title:'Indovina il Pokémon',classic:'Classico',dex:'Pokédex',shadow:'Sagoma',cry:'Verso',ident:'Identikit',daily:'Giornaliero',infinite:'Infinito',archive:'Archivio',
+  pCry:'Di quale Pokémon è questo verso?',pIdent:'Chi è? Parti dalle statistiche base',archDay:d=>'📅 Archivio · '+d,archNote:'Sfida dell’archivio: non cambia le statistiche né la serie.',backArch:'← Torna all’archivio',
+  howCry:'Premi ▶ e ascolta il verso, tutte le volte che vuoi. Con gli errori arrivano gli aiuti: generazione, tipo e infine la sagoma. Tentativi illimitati.',
+  howIdent:'Si parte dalle statistiche base. A ogni errore si svela un indizio in più: mosse, abilità, tipo, generazione, misure e infine la sagoma. Tentativi illimitati.',
+  st:['PS','Attacco','Difesa','Att. Sp.','Dif. Sp.','Velocità'],total:'Totale',hMoves:'Mosse',hAbil:'Abilità',hType:'Tipo',hGen:'Generazione',hSize:'Altezza e peso',hSil:'Sagoma',hidden:'nascosta',stage:'fase evolutiva',
+  inErr:n=>n===1?'al prossimo errore':'tra '+n+' errori',playCry:'Ascolta il verso',cryVol:'Volume del verso',cryErr:'Non riesco a caricare il verso. Controlla la connessione e riprova.',send:'Indovina',give:'Mi arrendo',
   ph:'Scrivi il nome di un Pokémon…',filters:'⚙ Filtri: generazioni',filtersNote:'Il Pokémon da indovinare uscirà solo dalle generazioni selezionate.',
   selAll:'Seleziona tutte',selNone:'Deseleziona tutte',save:'Salva e nuovo Pokémon',dailyNote:'Sfida del giorno: lo stesso Pokémon per tutti, da tutte le generazioni. Torna domani!',
   howT:'Come si gioca',credits:'Dati e immagini da',fan:'fan project non ufficiale',
@@ -161,7 +213,12 @@ const D={
   statsDaily:'Statistiche · Giornaliero',statsInf:'Statistiche · Infinito',played:'Partite',avg:'Media tentativi',streak:'Serie',best:'Record',
   noRes:'Nessun risultato',already:'Lo hai già provato',pickList:'Scegli un Pokémon dall’elenco',noPool:'Scegli almeno una generazione',
   selected:n=>n+' Pokémon selezionati',loading:'Caricamento…',loadErr:'Impossibile caricare i dati dei Pokémon. Ricarica la pagina.',gen:'Generazione'},
- en:{title:'Guess the Pokémon',classic:'Classic',dex:'Pokédex',shadow:'Silhouette',daily:'Daily',infinite:'Infinite',send:'Guess',give:'Give up',
+ en:{title:'Guess the Pokémon',classic:'Classic',dex:'Pokédex',shadow:'Silhouette',cry:'Cry',ident:'Profile',daily:'Daily',infinite:'Infinite',archive:'Archive',
+  pCry:'Which Pokémon makes this cry?',pIdent:'Who is it? Start from the base stats',archDay:d=>'📅 Archive · '+d,archNote:'Archive challenge: it doesn’t change your statistics or streak.',backArch:'← Back to the archive',
+  howCry:'Press ▶ and listen to the cry as often as you like. Mistakes unlock help: generation, type and finally the silhouette. Unlimited guesses.',
+  howIdent:'You start from the base stats. Every mistake unlocks one more clue: moves, abilities, type, generation, size and finally the silhouette. Unlimited guesses.',
+  st:['HP','Attack','Defense','Sp. Atk','Sp. Def','Speed'],total:'Total',hMoves:'Moves',hAbil:'Abilities',hType:'Type',hGen:'Generation',hSize:'Height and weight',hSil:'Silhouette',hidden:'hidden',stage:'evolution stage',
+  inErr:n=>n===1?'at the next mistake':'in '+n+' mistakes',playCry:'Play the cry',cryVol:'Cry volume',cryErr:'Could not load the cry. Check your connection and try again.',send:'Guess',give:'Give up',
   ph:'Type a Pokémon name…',filters:'⚙ Filters: generations',filtersNote:'The mystery Pokémon will only come from the selected generations.',
   selAll:'Select all',selNone:'Unselect all',save:'Save and new Pokémon',dailyNote:'Daily challenge: the same Pokémon for everyone, from every generation. Come back tomorrow!',
   howT:'How to play',credits:'Data and images from',fan:'unofficial fan project',
@@ -197,39 +254,45 @@ const SPR=id=>'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/
 const fmtH=h=>(PX.lang==='it'?h.toFixed(1).replace('.',','):h.toFixed(1))+' m';
 const fmtW=w=>(PX.lang==='it'?String(w).replace('.',','):w)+' kg';
 
-let P=[],BY={},kind='classic',daily=true,cur=null,gensSel=new Set(store.get('p-gens',[1,2,3,4,5,6,7,8,9])),recent=[];
+const KS=['classic','dex','shadow','cry','ident'],cap=s=>s[0].toUpperCase()+s.slice(1);
+let P=[],BY={},X=null,kind='classic',daily=true,arch=null,showCal=false,cur=null,gensSel=new Set(store.get('p-gens',[1,2,3,4,5,6,7,8,9])),recent=[];
 const statKey=()=>'p-'+kind+(daily?'-d':'-i');
 
-PX.setupLang(D,()=>{if(P.length){render();renderGens()}});
+PX.setupLang(D,()=>{if(P.length){render();renderGens();drawCal()}});
 $('prompt').textContent=L().loading;
-fetch('data/pokemon.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
-  P=d;P.forEach(p=>{BY[p.id]=p;p.n=norm(p.en+' '+p.it)});
+Promise.all(['data/pokemon.json','data/extra.json'].map(u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()}))).then(([d,x])=>{
+  P=d;X=x;P.forEach(p=>{BY[p.id]=p;p.n=norm(p.en+' '+p.it)});
   renderGens();route();
 }).catch(()=>{$('prompt').textContent=L().loadErr});
 
 /* ---------- navigazione ---------- */
 addEventListener('hashchange',route);
 function route(){
-  const m=/^#(classic|dex|shadow)(-daily)?$/.exec(location.hash)||[null,'classic','-daily'];
-  kind=m[1];daily=!!m[2];document.body.dataset.g=kind;
-  $('tClassic').setAttribute('aria-selected',kind==='classic');$('tDex').setAttribute('aria-selected',kind==='dex');$('tShadow').setAttribute('aria-selected',kind==='shadow');
-  $('tClassic').href='#classic'+(daily?'-daily':'');$('tDex').href='#dex'+(daily?'-daily':'');$('tShadow').href='#shadow'+(daily?'-daily':'');
-  $('mDaily').href='#'+kind+'-daily';$('mInf').href='#'+kind;
-  $('mDaily').setAttribute('aria-current',daily);$('mInf').setAttribute('aria-current',!daily);
-  $('setup').hidden=daily;$('dailyNote').hidden=!daily;$('give').hidden=daily;
-  if(daily)startDaily();else newRound();
+  const m=/^#(classic|dex|shadow|cry|ident)(?:-(daily|archive|\d{4}-\d\d-\d\d))?$/.exec(location.hash)||[null,'classic','daily'];
+  kind=m[1];daily=!!m[2];showCal=m[2]==='archive';document.body.dataset.g=kind;
+  arch=daily&&PX.validDay(m[2])&&m[2]!==PX.dayKey()?m[2]:null;
+  const suf=!daily?'':showCal?'-archive':'-'+(arch||'daily');
+  for(const k of KS){const t=$('t'+cap(k));t.setAttribute('aria-selected',kind===k);t.href='#'+k+suf}
+  $('mDaily').href='#'+kind+'-daily';$('mInf').href='#'+kind;$('mArch').href='#'+kind+'-archive';
+  $('mDaily').setAttribute('aria-current',daily&&!arch&&!showCal);$('mInf').setAttribute('aria-current',!daily);$('mArch').setAttribute('aria-current',!!arch||showCal);
+  $('setup').hidden=daily;$('dailyNote').hidden=!daily||showCal;$('give').hidden=daily;
+  $('cal').hidden=!showCal;$('screen').hidden=$('tries').hidden=$('out').hidden=showCal;
+  if(au)au.pause();
+  PX.musicHold(kind==='cry');
+  if(showCal){clearInterval(clockT);cur=null;drawCal();renderStats();$('how').textContent=L()['how'+cap(kind)]}
+  else if(daily)startDaily();else newRound();
 }
+function drawCal(){if(showCal)PX.calendar($('cal'),kind,(d,now)=>'#'+kind+'-'+(now?'daily':d))}
 
 /* ---------- partite ---------- */
 function startDaily(){
-  const date=PX.dayKey(),k='p-day-'+kind;
-  let s=store.get(k,null);
-  if(!s||s.date!==date)s={date,guesses:[],over:false,won:false};
+  const date=arch||PX.dayKey();
+  const s=PX.dayGet(kind,date)||{date,guesses:[],over:false,won:false};
   const ans=P[PX.hash(kind+'-'+date)%P.length];
-  cur={ans,guesses:s.guesses.map(id=>BY[id]).filter(Boolean),over:s.over,won:s.won,date,seed:PX.hash('z'+kind+date),fresh:-1};
+  cur={ans,guesses:s.guesses.map(id=>BY[id]).filter(Boolean),over:s.over,won:s.won,date,late:!!arch,seed:PX.hash('z'+kind+date),fresh:-1};
   render();
 }
-function saveDaily(){if(daily)store.set('p-day-'+kind,{date:cur.date,guesses:cur.guesses.map(p=>p.id),over:cur.over,won:cur.won})}
+function saveDaily(){if(daily)PX.daySet(kind,{date:cur.date,guesses:cur.guesses.map(p=>p.id),over:cur.over,won:cur.won,...(cur.late?{late:true}:{})})}
 function newRound(){
   let pool=P.filter(p=>gensSel.has(p.g)&&!recent.includes(p.id));
   if(!pool.length)pool=P.filter(p=>gensSel.has(p.g));
@@ -276,16 +339,17 @@ function submit(){
   if(cur.guesses.some(x=>x.id===p.id)){toast(L().already);return}
   cur.guesses.push(p);cur.fresh=cur.guesses.length-1;
   if(p.id===cur.ans.id)finish(true);else PX.sfx('bad');
-  saveDaily();render();
+  saveDaily();render();if(cur.over)PX.finished(cur.won,cur.guesses.length);
   $('guess').focus();
 }
 $('give').onclick=()=>{if(!cur||cur.over)return;cur.gaveUp=true;finish(false);render()};
 function finish(won){
   cur.over=true;cur.won=won;PX.sfx(won?'win':'lose');
+  if(cur.late)return; // l'archivio non tocca statistiche e serie
   const st=store.get(statKey(),{played:0,tries:0,streak:0,best:0,last:''});
   const yest=(()=>{const d=new Date();d.setDate(d.getDate()-1);return PX.dayKey(d)})();
   if(daily&&st.last&&st.last!==yest)st.streak=0;
-  st.played++;st.tries+=cur.guesses.length;
+  st.played++;st.tries+=cur.guesses.length;st.won=(st.won??st.best)+(won?1:0);
   if(won){st.streak++;st.best=Math.max(st.best,st.streak)}else st.streak=0;
   if(daily)st.last=cur.date;
   store.set(statKey(),st);
@@ -306,12 +370,37 @@ function redact(text,p){
   for(const n of new Set([p.en,p.it])){const re=new RegExp(n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');t=t.replace(re,'???')}
   return t;
 }
+/* indizi che si sbloccano con gli errori: [errori necessari, etichetta, contenuto] */
+function hints(list){
+  const w=cur.guesses.filter(p=>p.id!==cur.ans.id).length;
+  return '<ul class="hints">'+list.map(([at,lab,html])=>cur.over||w>=at?`<li><b>${esc(lab)}</b>${html}</li>`:`<li class="lock">🔒 ${esc(lab)}<span>${esc(L().inErr(at-w))}</span></li>`).join('')+'</ul>';
+}
+const pill=t=>`<span class="pill">${esc(t)}</span>`;
+const typePills=p=>p.t.map(t=>`<span class="ty" style="background:${TC[t]}">${esc(tName(t))}</span>`).join('');
+const silH=id=>`<span class="sil"><img src="${ART(id)}" alt="" draggable="false"></span>`;
+const statCol=v=>v<50?'#f34444':v<70?'#ff9f43':v<90?'#ffdd57':v<120?'#a0e515':v<150?'#23cd5e':'#00c2b8';
+/* ---------- verso ---------- */
+let au=null,auId=0,cryVol=store.get('p-cry-vol',60);
+const cryBox=v=>document.querySelector('.cryb')?.classList.toggle('on',v);
+function cryAudio(id){
+  if(auId===id&&au)return au;
+  if(au)au.pause();
+  const a=au=new Audio();auId=id;
+  const ogg='https://raw.githubusercontent.com/PokeAPI/cries/main/cries/pokemon/latest/'+id+'.ogg',mp3='https://play.pokemonshowdown.com/audio/cries/'+X.p[id].n+'.mp3';
+  const src=a.canPlayType('audio/ogg; codecs="vorbis"')?[ogg,mp3]:[mp3,ogg]; // iPhone vecchi non leggono gli ogg
+  let i=0;a.src=src[0];
+  a.onerror=()=>{if(++i<src.length){a.src=src[i];a.play().catch(()=>{})}else{if(au===a){au=null;auId=0}toast(L().cryErr)}};
+  a.onplaying=()=>{if(au===a)cryBox(true)};a.onended=a.onpause=()=>{if(au===a)cryBox(false)};
+  return a;
+}
+function playCry(){const a=cryAudio(cur.ans.id);a.volume=cryVol/100;a.currentTime=0;a.play().catch(()=>{})}
 function render(){
   if(!cur)return;
   const a=cur.ans,n=cur.guesses.length;
-  $('gens').textContent=L().gens(daily?'1–9':[...gensSel].sort((x,y)=>x-y).join(', '));
-  $('prompt').textContent=kind==='classic'?L().pClassic:kind==='dex'?L().pDex:L().pShadow;
-  $('how').textContent=kind==='classic'?L().howClassic:kind==='dex'?L().howDex:L().howShadow;
+  $('gens').textContent=cur.late?L().archDay(PX.fmtDay(cur.date)):L().gens(daily?'1–9':[...gensSel].sort((x,y)=>x-y).join(', '));
+  $('prompt').textContent=L()['p'+cap(kind)];
+  $('how').textContent=L()['how'+cap(kind)];
+  $('dailyNote').textContent=cur.late?L().archNote:L().dailyNote;
   // indizio
   if(kind==='dex'){
     $('clue').innerHTML=`<div class="dexbox"><div class="lights" aria-hidden="true"><span class="big"></span><span class="sm" style="background:#f04"></span><span class="sm" style="background:#fd0"></span><span class="sm" style="background:#2c5"></span></div><div class="lcd"><b>No. ??? · ???</b>${esc(redact(PX.lang==='it'?a.di:a.de,a))}</div></div>`;
@@ -320,6 +409,17 @@ function render(){
     const wrong=cur.guesses.filter(p=>p.id!==a.id).length;
     const sc=cur.over?1:Math.max(1,3.2-wrong*0.3);
     $('clue').innerHTML=`<div class="shadow${cur.over?' shown':''}"><img src="${ART(a.id)}" alt="" style="transform-origin:${ox}% ${oy}%;transform:scale(${sc})" draggable="false"></div><p class="sub">${esc(L().shadowSub)}</p>`;
+  }else if(kind==='cry'){
+    $('clue').innerHTML=`<div class="cryb${au&&auId===a.id&&!au.paused?' on':''}"><button id="cryPlay" aria-label="${esc(L().playCry)}" data-nosfx>▶</button><div class="wave" aria-hidden="true">${'<i></i>'.repeat(22)}</div>
+      <label class="cvol"><span aria-hidden="true">🔊</span><input type="range" id="cryVol" min="0" max="100" step="5" value="${cryVol}" aria-label="${esc(L().cryVol)}"></label></div>`
+      +hints([[2,L().hGen,pill(a.g)],[4,L().hType,typePills(a)],[6,L().hSil,silH(a.id)]]);
+    $('cryPlay').onclick=playCry;
+    $('cryVol').oninput=e=>{cryVol=+e.target.value;store.set('p-cry-vol',cryVol);if(au)au.volume=cryVol/100};
+  }else if(kind==='ident'){
+    const x=X.p[a.id],l=li();
+    $('clue').innerHTML=`<div class="bst">${x.b.map((v,i)=>`<div>${esc(L().st[i])}<b>${v}</b><span><i style="width:${Math.min(100,v/1.8)}%;background:${statCol(v)}"></i></span></div>`).join('')}<p>${esc(L().total)}: ${x.b.reduce((s,v)=>s+v,0)}</p></div>`
+      +hints([[1,L().hMoves,x.m.map(m=>pill(X.moves[m][l])).join('')],[2,L().hAbil,x.a.map(([b,h])=>pill(X.abil[b][l]+(h?' ('+L().hidden+')':''))).join('')],[3,L().hType,typePills(a)],
+        [4,L().hGen,pill(a.g)+pill(L().stage+' '+a.s)],[5,L().hSize,pill(fmtH(a.h))+pill(fmtW(a.w))],[6,L().hSil,silH(a.id)]]);
   }else $('clue').innerHTML='';
   $('guess').disabled=cur.over;$('guessRow').hidden=cur.over;
   $('tries').textContent=L().tries(n);
@@ -340,20 +440,21 @@ function renderDone(){
   if(!cur.over){$('done').hidden=true;return}
   const a=cur.ans,n=cur.guesses.length;
   const other=PX.lang==='it'?a.en:a.it;
-  const tail=daily
+  const lnk=(h,t)=>`<a href="${h}" class="pri" style="display:flex;align-items:center;padding:0 16px;border-radius:10px;text-decoration:none;font-weight:800;min-height:44px">${esc(t)}</a>`;
+  const tail=cur.late?`<div class="btns"><button id="share" class="pri">${esc(L().share)}</button>${lnk('#'+kind+'-archive',L().backArch)}</div>`:daily
     ?`<div class="btns"><button id="share" class="pri">${esc(L().share)}</button><a href="#${kind}" class="pri" style="display:flex;align-items:center;padding:0 16px;border-radius:10px;text-decoration:none;font-weight:800;min-height:44px">${esc(L().goInf)}</a></div><p style="margin:14px 0 0">${esc(L().nextIn)} <span class="clock" id="clock"></span></p>`
     :`<div class="btns"><button id="next" class="pri">${esc(L().next)}</button></div>`;
   $('done').hidden=false;
   $('done').innerHTML=`<div class="art"><img src="${ART(a.id)}" alt="${esc(pName(a))}"><div class="info"><h3>${cur.won?esc(L().won):esc(L().lost)} ${esc(pName(a))}</h3><p>${other!==pName(a)?esc(other)+' · ':''}#${a.id} · ${esc(L().gen)} ${a.g} · ${esc(tName(a.t[0]))}${a.t[1]?' / '+esc(tName(a.t[1])):''}<br>${cur.won?esc(L().wonIn(n)):esc(L().gaveUp)}</p></div></div>${tail}`;
   if($('next'))$('next').onclick=newRound;
   if($('share'))$('share').onclick=()=>PX.copy(shareText(),L().copied,L().copyFail);
-  if(daily){const tick=()=>{const c=$('clock');if(c)c.textContent=PX.untilMidnight();if(PX.dayKey()!==cur.date)route()};tick();clockT=setInterval(tick,1000)}
+  if(daily&&!cur.late){const tick=()=>{const c=$('clock');if(c)c.textContent=PX.untilMidnight();if(PX.dayKey()!==cur.date)route()};tick();clockT=setInterval(tick,1000)}
 }
 function shareText(){
   const name=L().title+' · '+L()[kind]+' '+cur.date;
   let body=L().wonIn(cur.guesses.length);
   if(kind==='classic')body+='\n'+cur.guesses.map(g=>cells(g).map(([c])=>c==='ok'?'🟩':c==='mid'?'🟨':'🟥').join('')).join('\n');
-  return name+'\n'+body+'\n'+location.href.split('#')[0]+'#'+kind+'-daily';
+  return name+'\n'+body+'\n'+location.href.split('#')[0]+'#'+kind+'-'+(cur.late?cur.date:'daily');
 }
 function renderStats(){
   const st=store.get(statKey(),{played:0,tries:0,streak:0,best:0});

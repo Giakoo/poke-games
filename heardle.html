@@ -4,12 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Heardle Pokémon</title>
+<meta name="description" content="Ascolta pochi secondi di una musica dei giochi Pokémon: riesci a indovinare il brano?">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Poké Giochi">
+<meta property="og:title" content="Heardle Pokémon">
+<meta property="og:description" content="Ascolta pochi secondi di una musica dei giochi Pokémon: riesci a indovinare il brano?">
+<meta property="og:url" content="https://giakoo.github.io/poke-games/heardle.html">
+<meta property="og:image" content="https://giakoo.github.io/poke-games/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="it_IT">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" sizes="96x96" href="favicon.png">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600;700&family=Nunito:wght@400;600;800&display=swap">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 <style>
 #game{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px}
 @media(max-width:860px){#game{grid-template-columns:minmax(0,1fr)}}
@@ -105,7 +116,10 @@
       <div class="modebar">
         <a href="#daily" id="mDaily" data-t="daily">Giornaliero</a>
         <a href="#infinite" id="mInf" data-t="infinite">Infinito</a>
+        <a href="#archive" id="mArch" data-t="archive">Archivio</a>
       </div>
+      <div class="cal" id="cal" hidden></div>
+      <p class="note" id="archDay" hidden style="font-weight:800"></p>
       <ul id="rows"></ul>
       <div class="screen" id="screen">
         <div class="eqs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -170,14 +184,14 @@
 <iframe id="gameFrame" allow="autoplay" title="audio" tabindex="-1" aria-hidden="true"></iframe>
 <div id="msg" hidden></div>
 
-<script src="common.js?v=8"></script>
+<script src="common.js?v=9"></script>
 <script src="https://w.soundcloud.com/player/api.js"></script>
 <script>
 {
 const {store,$,esc,norm,toast}=PX;
 PX.musicHold(true); // niente musica di sottofondo nell'Heardle: disturberebbe i brani
 const D={
- it:{tabGame:'Gioca',tabLib:'Tutti i brani',daily:'Giornaliero',infinite:'Infinito',skip:'Salta',send:'Indovina',
+ it:{tabGame:'Gioca',tabLib:'Tutti i brani',daily:'Giornaliero',infinite:'Infinito',archive:'Archivio',archNote:'Sfida dell’archivio: non cambia le statistiche né la serie.',archDay:d=>'📅 Archivio · '+d,backArch:'← Torna all’archivio',skip:'Salta',send:'Indovina',
   filters:'⚙ Filtri: giochi e categorie',modeTrack:'Indovina il brano',modeGame:'Indovina solo il gioco',
   filtersNote:'I brani usciranno solo dai giochi e dalle categorie selezionati. Ricordati di premere Salva.',games:'Giochi',cats:'Categorie',
   selAll:'Seleziona tutti',selNone:'Deseleziona tutti',save:'Salva e nuovo brano',dailyNote:'Sfida del giorno: lo stesso brano per tutti, da tutti i giochi. Torna domani per un nuovo brano!',
@@ -186,7 +200,7 @@ const D={
   count:(a,b)=>a+' brani su '+b,songs:'brani',noSongs:'Nessun brano trovato.',selected:n=>n+' brani selezionati',
   statsDaily:'Statistiche · Giornaliero',statsInf:'Statistiche · Infinito',played:'Partite',wins:'Vittorie',streak:'Serie',best:'Record',
   loadingData:'Caricamento…',loadingDataT:'Scarico la lista dei brani',loadErr:'Errore',loadErrT:'Impossibile scaricare la lista dei brani. Controlla la connessione e ricarica.',
-  loadingSong:'Carico il brano…',wait:'Un attimo',ready:'Pronto!',pressPlay:n=>'Premi ▶ e ascolta i primi '+n+' secondi',
+  loadingSong:'Carico il brano…',wait:'Un attimo',ready:'Pronto!',pressPlay:n=>'Premi ▶ e ascolta '+(n===1?'il primo secondo':'i primi '+n+' secondi'),
   phTrack:'Scrivi il nome del brano o del gioco…',phGame:'Da quale gioco viene? Scrivi il nome…',
   wrong:'Sbagliato!',skipped:'Saltato',nowListen:n=>'Ora puoi ascoltare '+n+' secondi.',
   gameRight:'✔ Il gioco è quello giusto!',genRight:'Generazione giusta, gioco sbagliato.',catRight:'✔ Categoria giusta!',catPart:'Categoria giusta in parte.',
@@ -196,7 +210,7 @@ const D={
   pickList:'Scegli una voce dall’elenco dei suggerimenti',noPool:'Nessun brano con questi filtri: seleziona più giochi o categorie',chooseGame:'Scegli almeno un gioco',
   noRes:'Nessun risultato',share:'Copia risultato',copied:'Risultato copiato! Incollalo dove vuoi.',copyFail:'Non riesco a copiare: fai uno screenshot!',
   nextIn:'Prossima sfida tra',goInf:'Gioca in modalità Infinita →',dailyDone:'Hai già fatto la sfida di oggi.',gen:'Gen'},
- en:{tabGame:'Play',tabLib:'All songs',daily:'Daily',infinite:'Infinite',skip:'Skip',send:'Guess',
+ en:{tabGame:'Play',tabLib:'All songs',daily:'Daily',infinite:'Infinite',archive:'Archive',archNote:'Archive challenge: it doesn’t change your statistics or streak.',archDay:d=>'📅 Archive · '+d,backArch:'← Back to the archive',skip:'Skip',send:'Guess',
   filters:'⚙ Filters: games and categories',modeTrack:'Guess the song',modeGame:'Guess the game only',
   filtersNote:'Songs will only come from the selected games and categories. Remember to press Save.',games:'Games',cats:'Categories',
   selAll:'Select all',selNone:'Unselect all',save:'Save and new song',dailyNote:'Daily challenge: the same song for everyone, from every game. Come back tomorrow for a new one!',
@@ -283,7 +297,9 @@ const scUrl=(u,auto)=>'https://w.soundcloud.com/player/?url='+encodeURIComponent
 
 let SONGS=[],BYID={},GAMES=[],LINKS=[];
 let mode=store.get('mode','track'),chosen=new Set(store.get('games',null)||[]),chosenTags=new Set(store.get('tags',null)||Object.keys(TAG));
-let daily=location.hash!=='#infinite';
+let daily=true,arch=null,showCal=false;
+function parseHash(){const h=location.hash.slice(1);showCal=h==='archive';arch=PX.validDay(h)&&h!==PX.dayKey()?h:null;daily=h!=='infinite'}
+parseHash();
 let vol=store.get('vol',70),lw=null;
 function setVol(v){vol=v;$('vol').value=v;$('volN').textContent=v;$('volIco').textContent=v==0?'🔇':v<40?'🔉':'🔊';if(gw)gw.setVolume(v);if(lw)lw.setVolume(v)}
 $('vol').addEventListener('input',()=>{setVol(+$('vol').value);store.set('vol',vol)});
@@ -323,15 +339,22 @@ function relang(){
   buildSetup();buildLibFilters();renderLib();renderStats();renderHistory();
   if(cur){renderRows();if(cur.over)showReveal();else if(cur.ok)setStatus(L().ready,L().pressPlay(limit))}
   $('guess').placeholder=gmode()==='game'?L().phGame:L().phTrack;
-  options.t=null;
+  options.t=null;archUI();
 }
-addEventListener('hashchange',()=>{daily=location.hash!=='#infinite';startMode()});
+addEventListener('hashchange',()=>{parseHash();showTab('game');if(SONGS.length)startMode()});
+function archUI(){
+  if(showCal)PX.calendar($('cal'),'heardle',(d,now)=>'#'+(now?'daily':d));
+  $('cal').hidden=!showCal;$('rows').hidden=$('screen').hidden=showCal;
+  $('archDay').hidden=!arch;if(arch)$('archDay').textContent=L().archDay(PX.fmtDay(arch));
+  $('dailyNote').hidden=!daily||showCal;$('dailyNote').textContent=arch?L().archNote:L().dailyNote;
+}
 function startMode(){
-  $('mDaily').setAttribute('aria-current',daily);$('mInf').setAttribute('aria-current',!daily);
-  $('setup').hidden=daily;$('dailyNote').hidden=!daily;
+  $('mDaily').setAttribute('aria-current',daily&&!arch&&!showCal);$('mInf').setAttribute('aria-current',!daily);$('mArch').setAttribute('aria-current',!!arch||showCal);
+  $('setup').hidden=daily;archUI();
   if(gw&&playing)gw.pause();
   renderStats();
-  if(daily)startDaily();else{newPool();nextSong()}
+  if(showCal){token++;cur=null;clearInterval(clockT)}
+  else if(daily)startDaily();else{newPool();nextSong()}
 }
 
 /* ---------- impostazioni (solo infinito) ---------- */
@@ -371,16 +394,15 @@ function newPool(){
 /* ---------- giornaliero ---------- */
 let dState=null;
 function startDaily(){
-  const today=PX.dayKey();
-  dState=store.get('h-day',null);
-  if(!dState||dState.date!==today)dState={date:today,off:0,guesses:[],over:false,won:false};
+  const date=arch||PX.dayKey();
+  dState=PX.dayGet('heardle',date)||{date,off:0,guesses:[],over:false,won:false};
   loadSong(dailyLink(),true);
 }
 function dailyLink(){return LINKS[(PX.hash('heardle-'+dState.date)+dState.off)%LINKS.length]}
 function saveDaily(){
   if(!daily||!cur)return;
   dState.guesses=cur.guesses.map(g=>g.kind==='skip'?{k:'s'}:{k:'t',id:g.s.id});
-  dState.over=cur.over;dState.won=cur.won;store.set('h-day',dState);
+  dState.over=cur.over;dState.won=cur.won;if(arch)dState.late=true;PX.daySet('heardle',dState);
 }
 
 /* ---------- player ---------- */
@@ -437,7 +459,7 @@ async function loadSong(Lk,isDaily){
   });
 }
 function unavailable(){
-  if(daily){if(cur.guesses.length||cur.over){setStatus(L().loadErr,L().unavailable);return}dState.off++;store.set('h-day',dState);loadSong(dailyLink(),true);return}
+  if(daily){if(cur.guesses.length||cur.over){setStatus(L().loadErr,L().unavailable);return}dState.off++;PX.daySet('heardle',dState);loadSong(dailyLink(),true);return}
   toast(L().unavailable);nextSong();
 }
 function setStatus(b,t){$('status').innerHTML='<b>'+esc(b)+'</b>'+esc(t)}
@@ -546,8 +568,8 @@ function renderRows(){
 function end(won){
   cur.over=true;cur.won=won;
   const n=cur.guesses.length;
-  PX.addResult(statKey(),won,won?n-1:6,daily);PX.sfx(won?'win':'lose');
-  saveDaily();renderStats();
+  if(!arch)PX.addResult(statKey(),won,won?n-1:6,daily);PX.sfx(won?'win':'lose');
+  saveDaily();renderStats();PX.finished(won,n);
   if(gw&&playing)gw.pause();
   full=true;
   history.unshift({s:cur.s,url:cur.url,won});renderHistory();
@@ -560,7 +582,7 @@ function showReveal(){
   setStatus(cur.won?L().won:L().lost,cur.won?L().inSecs(DUR[n-1]):L().answer);
   const alias=PX.lang==='it'&&a.it?esc(a.it)+'<br>':'';
   const tail=daily
-    ?`<div class="btns"><button id="listen" data-nosfx>${esc(L().listenAll)}</button><button id="share" class="pri">${esc(L().share)}</button><a href="#infinite" class="pri" style="display:flex;align-items:center;padding:0 16px;border-radius:10px;text-decoration:none;font-weight:800;min-height:44px">${esc(L().goInf)}</a></div><p style="margin:14px 0 0">${esc(L().nextIn)} <span class="clock" id="clock"></span></p>`
+    ?`<div class="btns"><button id="listen" data-nosfx>${esc(L().listenAll)}</button><button id="share" class="pri">${esc(L().share)}</button><a href="#infinite" class="pri" style="display:flex;align-items:center;padding:0 16px;border-radius:10px;text-decoration:none;font-weight:800;min-height:44px">${esc(L().goInf)}</a></div>${arch?`<p style="margin:14px 0 0"><a href="#archive">${esc(L().backArch)}</a></p>`:`<p style="margin:14px 0 0">${esc(L().nextIn)} <span class="clock" id="clock"></span></p>`}`
     :`<div class="btns"><button id="listen" data-nosfx>${esc(L().listenAll)}</button><button id="next" class="pri">${esc(L().next)}</button></div>`;
   $('reveal').hidden=false;
   $('reveal').innerHTML=`<h3>${esc(a.title)}</h3><p>${alias}${esc(gName(a.game))} · Gen ${esc(a.meta[0])} · ${esc(regName(a.meta[1]))} · ${esc(tagsTxt(a.tags))}<br><a href="${esc(cur.url)}" target="_blank" rel="noopener">${esc(L().openSC)}</a></p>${tail}`;
@@ -568,12 +590,12 @@ function showReveal(){
   if($('next'))$('next').onclick=()=>{if(gw)gw.pause();nextSong()};
   if($('share'))$('share').onclick=()=>PX.copy(shareText(),L().copied,L().copyFail);
   clearInterval(clockT);
-  if(daily){const tick=()=>{const c=$('clock');if(c)c.textContent=PX.untilMidnight();if(PX.untilMidnight()==='00:00:00'&&daily)location.reload()};tick();clockT=setInterval(tick,1000)}
+  if(daily){const tick=()=>{const c=$('clock');if(c)c.textContent=PX.untilMidnight();if(PX.dayKey()!==dState.date&&daily&&!arch)location.reload()};tick();clockT=setInterval(tick,1000)}
 }
 function shareText(){
   const sq=cur.guesses.map(g=>g.kind==='skip'?'⬛':g.correct?'🟩':g.game===cur.s.game?'🟨':'🟥');
   while(sq.length<MAX)sq.push('⬜');
-  return 'Heardle Pokémon '+dState.date+'\n🔊'+sq.join('')+'\n'+location.href.split('#')[0]+'#daily';
+  return 'Heardle Pokémon '+dState.date+'\n🔊'+sq.join('')+'\n'+location.href.split('#')[0]+'#'+(arch||'daily');
 }
 function renderStats(){
   const st=store.get(statKey(),{played:0,won:0,streak:0,best:0,dist:[]});

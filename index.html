@@ -4,12 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Poké Giochi</title>
+<meta name="description" content="6 sfide Pokémon al giorno: musiche, versi, sagome, Pokédex e identikit. Riesci a indovinarle tutte?">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Poké Giochi">
+<meta property="og:title" content="Poké Giochi · una sfida nuova ogni giorno">
+<meta property="og:description" content="6 sfide Pokémon al giorno: musiche, versi, sagome, Pokédex e identikit. Riesci a indovinarle tutte?">
+<meta property="og:url" content="https://giakoo.github.io/poke-games/">
+<meta property="og:image" content="https://giakoo.github.io/poke-games/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="it_IT">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" sizes="96x96" href="favicon.png">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600;700&family=Nunito:wght@400;600;800&display=swap">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 <style>
 .hero{max-width:1240px;margin:auto;padding:28px 16px 8px;color:#fff;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:center}
 @media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.hero .pics{display:none}}
@@ -64,7 +75,32 @@ main{padding-top:16px}
 .today .dots i{width:18px;height:18px;border-radius:50%;background:#fff3;border:2px solid #fff8}
 .today .dots i.on{background:var(--acc);border-color:var(--acc)}
 .today .clock{font-size:20px}
-@media(prefers-reduced-motion:reduce){.eq i{animation:none}}
+.ill.y{background:#12806f}.ill.i{background:#b85a00}
+.rings{position:relative;width:96px;height:96px;display:grid;place-items:center;font-size:46px}
+.rings i{position:absolute;inset:0;border:5px solid #fff;border-radius:50%;opacity:0;animation:ring 2.4s ease-out infinite}
+.rings i:nth-child(2){animation-delay:.8s}.rings i:nth-child(3){animation-delay:1.6s}
+@keyframes ring{from{transform:scale(.45);opacity:.9}to{transform:scale(1.9);opacity:0}}
+.idc{width:230px;background:#fff;border-radius:12px;box-shadow:0 6px 0 #6e3600;padding:10px;display:flex;gap:10px;transform:rotate(-3deg)}
+.idc b{width:62px;flex:none;border-radius:8px;background:#ffe9a8;color:#b85a00;display:grid;place-items:center;font:700 44px "Pixelify Sans",sans-serif}
+.idc div{flex:1;display:grid;gap:6px;align-content:center}.idc i{height:8px;border-radius:4px}
+.card .btns a.ar{flex:0 0 auto;padding:0 12px}
+#shareAll{min-height:40px;font-size:15px}
+.medals{background:var(--panel);border-radius:18px;padding:20px;box-shadow:0 8px 0 var(--house2);margin-top:26px}
+.medals h2{font-size:28px;margin:0 0 14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.medals h2 small{font:700 15px Nunito,sans-serif;color:var(--mute)}
+.mg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;list-style:none;margin:0;padding:0}
+.mg li{background:var(--panel2);border-radius:14px;padding:14px 10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.mg .md{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;font-size:32px;background:var(--line);filter:grayscale(1);opacity:.55;margin-bottom:4px}
+.mg .on .md{background:var(--c);filter:none;opacity:1;box-shadow:inset 0 0 0 4px #fff9,0 4px 0 #0003}
+.mg b{line-height:1.2}
+.mg p{margin:0;font-size:13px;color:var(--mute);line-height:1.35}
+.mg .pb{width:100%;max-width:130px;height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:auto}
+.mg .pb i{display:block;height:100%;background:var(--acc)}
+.mg small{font-size:12px;font-weight:700;color:var(--mute)}
+@media(max-width:900px){.mg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.card .dw{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.card .btns a{flex-basis:90px}}
+@media(max-width:700px){.medals{padding:14px}.mg{gap:8px}.mg li{padding:12px 8px}.today #shareAll{width:100%}}
+@media(prefers-reduced-motion:reduce){.eq i,.rings i{animation:none}}
 </style>
 </head>
 <body>
@@ -85,48 +121,69 @@ main{padding-top:16px}
 <div class="today" id="today"></div>
 <main>
   <div class="cards" id="cards"></div>
+  <section class="medals" id="medals"></section>
 </main>
 <footer><span data-t="credits">Musiche da SoundCloud · dati e immagini da PokeAPI ·</span> <span data-t="fan">fan project non ufficiale</span></footer>
 
-<script src="common.js?v=8"></script>
+<script src="common.js?v=9"></script>
 <script>
 {
 const {store,$,esc}=PX;
 const D={
  it:{title:'Poké Giochi',heroT:'Una sfida nuova ogni giorno',heroP:'Indovina le musiche dei giochi Pokémon e i Pokémon di tutte le generazioni. Ogni gioco ha una sfida Giornaliera, uguale per tutti, e una modalità Infinita per giocare quanto vuoi.',
-  credits:'Musiche da SoundCloud · dati e immagini da PokeAPI ·',fan:'fan project non ufficiale',daily:'Giornaliero',inf:'Infinito',done:'fatto',todayT:n=>'Sfide di oggi completate: '+n+' su 4',nextIn:'Nuove sfide tra',
+  credits:'Musiche da SoundCloud · dati e immagini da PokeAPI ·',fan:'fan project non ufficiale',daily:'Giornaliero',inf:'Infinito',done:'fatto',arch:'Archivio dei giorni passati',todayT:n=>'Sfide di oggi completate: '+n+' su 6',medT:'Medaglie',medN:(a,b)=>a+' su '+b,medOn:d=>'Ottenuta il '+d,
+  share:'Copia risultato di oggi',copied:'Risultato copiato! Incollalo dove vuoi.',copyFail:'Non riesco a copiare: fai uno screenshot!',tries:n=>n+(n===1?' tentativo':' tentativi'),nextIn:'Nuove sfide tra',
   g:[['♪','Heardle','Ascolta l’inizio di una musica dei giochi Pokémon e indovina il brano. Più tentativi usi, più secondi senti.'],
      ['?','Classico','Indovina il Pokémon misterioso: ogni tentativo ti dice tipi, colore, fase evolutiva, generazione, altezza e peso in comune.'],
      ['“','Pokédex','Leggi la descrizione del Pokédex, con il nome nascosto, e scopri di quale Pokémon si tratta.'],
-     ['◐','Sagoma','Una sagoma nera molto ingrandita: a ogni tentativo si vede un po’ di più.']]},
+     ['◐','Sagoma','Una sagoma nera molto ingrandita: a ogni tentativo si vede un po’ di più.'],
+     ['♬','Verso','Ascolta il verso e scopri quale Pokémon lo fa. Se sbagli arrivano generazione, tipo e sagoma.'],
+     ['!','Identikit','Parti dalle statistiche base: a ogni errore si svelano mosse, abilità, tipo e altri indizi.']]},
  en:{title:'Poké Games',heroT:'A new challenge every day',heroP:'Guess the music of the Pokémon games and Pokémon from every generation. Each game has a Daily challenge, the same for everyone, and an Infinite mode to play as much as you like.',
-  credits:'Music from SoundCloud · data and images from PokeAPI ·',fan:'unofficial fan project',daily:'Daily',inf:'Infinite',done:'done',todayT:n=>'Today’s challenges done: '+n+' of 4',nextIn:'New challenges in',
+  credits:'Music from SoundCloud · data and images from PokeAPI ·',fan:'unofficial fan project',daily:'Daily',inf:'Infinite',done:'done',arch:'Past days archive',todayT:n=>'Today’s challenges done: '+n+' of 6',medT:'Badges',medN:(a,b)=>a+' of '+b,medOn:d=>'Earned on '+d,
+  share:'Copy today’s result',copied:'Result copied! Paste it anywhere.',copyFail:'Could not copy: take a screenshot!',tries:n=>n+(n===1?' guess':' guesses'),nextIn:'New challenges in',
   g:[['♪','Heardle','Listen to the start of a Pokémon game track and guess the song. The more guesses, the more seconds you hear.'],
      ['?','Classic','Guess the mystery Pokémon: each guess shows which types, color, evolution stage, generation, height and weight match.'],
      ['“','Pokédex','Read the Pokédex entry, with the name hidden, and find out which Pokémon it is.'],
-     ['◐','Silhouette','A heavily zoomed black silhouette: every guess reveals a bit more.']]}
+     ['◐','Silhouette','A heavily zoomed black silhouette: every guess reveals a bit more.'],
+     ['♬','Cry','Listen to the cry and work out which Pokémon makes it. Mistakes unlock generation, type and silhouette.'],
+     ['!','Profile','Start from the base stats: every mistake reveals moves, abilities, type and more clues.']]}
 };
-const LINKS=[['heardle.html#daily','heardle.html#infinite','h-day'],['pokemon.html#classic-daily','pokemon.html#classic','p-day-classic'],
- ['pokemon.html#dex-daily','pokemon.html#dex','p-day-dex'],['pokemon.html#shadow-daily','pokemon.html#shadow','p-day-shadow']];
+const LINKS=PX.KINDS.map(k=>k==='heardle'?['heardle.html#daily','heardle.html#infinite','heardle.html#archive']:['daily','','archive'].map(m=>'pokemon.html#'+k+(m?'-'+m:'')));
+const EMO=['🎵','❓','📕','👤','🔊','📊'];
 const ILL=[
  `<div class="ill h"><div class="eq">${[.5,.8,.35,1,.6,.9,.4,.75,1,.55,.85,.3,.7,.95,.5,.65].map((h,i)=>`<i style="height:${h*80}px;animation-delay:${-i*0.13}s"></i>`).join('')}</div><span class="mn" style="left:22px;top:8px">♪</span><span class="mn" style="right:26px;bottom:6px">♫</span></div>`,
  `<div class="ill c"><div class="minigrid">${'bmbobbb bbmooob oobomoo ooooooo'.split(' ').map(r=>[...r].map(c=>`<i class="${c==='o'?'o':c==='m'?'m':''}"></i>`).join('')).join('')}</div></div>`,
  `<div class="ill d"><div class="dexdev"><div class="lcd"><i style="width:90%"></i><i style="width:70%"></i><i style="width:85%"></i><i style="width:50%"></i></div></div></div>`,
- `<div class="ill s"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/94.png" alt=""><span class="q">?</span></div>`];
+ `<div class="ill s"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/94.png" alt=""><span class="q">?</span></div>`,
+ `<div class="ill y"><div class="rings"><i></i><i></i><i></i>🔊</div><span class="q">?</span></div>`,
+ `<div class="ill i"><div class="idc"><b>?</b><div><i style="width:55%;background:#f34444"></i><i style="width:90%;background:#23cd5e"></i><i style="width:70%;background:#a0e515"></i><i style="width:40%;background:#ff9f43"></i><i style="width:80%;background:#00c2b8"></i></div></div></div>`];
 let clockT;
 function render(){
   const t=D[PX.lang],today=PX.dayKey();
   let done=0;
   $('cards').innerHTML=t.g.map(([ic,name,desc],i)=>{
-    const [d,inf,key]=LINKS[i],s=store.get(key,null),did=s&&s.date===today&&s.over;
+    const [d,inf,ar]=LINKS[i],did=PX.dayGet(PX.KINDS[i],today)?.over;
     if(did)done++;
     return `<article class="card">${ILL[i]}<div class="body"><h3>${esc(name)}</h3><p>${esc(desc)}</p>
-      <div class="btns"><a class="b pri" href="${d}">${esc(t.daily)}${did?` <span class="ok">✔ ${esc(t.done)}</span>`:''}</a><a class="b" href="${inf}">${esc(t.inf)} ∞</a></div></div></article>`;
+      <div class="btns"><a class="b pri" href="${d}">${esc(t.daily)}${did?` <span class="ok">✔<span class="dw"> ${esc(t.done)}</span></span>`:''}</a><a class="b" href="${inf}">${esc(t.inf)} ∞</a><a class="b ar" href="${ar}" title="${esc(t.arch)}" aria-label="${esc(name+': '+t.arch)}">📅</a></div></div></article>`;
   }).join('');
-  $('today').innerHTML=`<span>${esc(t.todayT(done))}</span><span class="dots">${[0,1,2,3].map(i=>`<i class="${i<done?'on':''}"></i>`).join('')}</span><span>${esc(t.nextIn)} <span class="clock" id="clock"></span></span>`;
+  $('today').innerHTML=`<span>${esc(t.todayT(done))}</span><span class="dots">${[0,1,2,3,4,5].map(i=>`<i class="${i<done?'on':''}"></i>`).join('')}</span><span>${esc(t.nextIn)} <span class="clock" id="clock"></span></span>${done?`<button id="shareAll" class="pri">${esc(t.share)}</button>`:''}`;
+  if(done)$('shareAll').onclick=()=>PX.copy(shareText(),t.copied,t.copyFail);
+  const B=PX.badges();
+  $('medals').innerHTML=`<h2>${esc(t.medT)}<small>${esc(t.medN(B.filter(b=>b.on).length,B.length))}</small></h2><ul class="mg">${B.map(b=>`<li class="${b.on?'on':''}" style="--c:${b.c}"><span class="md" aria-hidden="true">${b.ic}</span><b>${esc(b.name)}</b><p>${esc(b.desc)}</p>${b.on?`<small>${esc(t.medOn(PX.fmtDay(b.on,{day:'numeric',month:'short',year:'numeric'})))}</small>`:`<span class="pb"><i style="width:${b.v/b.max*100}%"></i></span><small>${b.v}/${b.max}</small>`}</li>`).join('')}</ul>`;
   clearInterval(clockT);const tick=()=>{$('clock').textContent=PX.untilMidnight()};tick();clockT=setInterval(tick,1000);
 }
+function shareText(){
+  const t=D[PX.lang],today=PX.dayKey();let n=0;
+  const rows=PX.KINDS.map((k,i)=>{
+    const s=PX.dayGet(k,today);if(!s||!s.over)return EMO[i]+' '+t.g[i][1]+': –';
+    n++;return EMO[i]+' '+t.g[i][1]+': '+(k==='heardle'?(s.won?s.guesses.length:'X')+'/6':t.tries(s.guesses.length));
+  });
+  return t.title+' '+PX.fmtDay(today)+' · '+n+'/6\n'+rows.join('\n')+'\n'+location.origin+location.pathname.replace(/index\.html$/,'');
+}
 PX.setupLang(D,render);render();
+addEventListener('pageshow',e=>{if(e.persisted)render()}); // tornando indietro col browser aggiorna i risultati
 const a=384,b=637; // Rayquaza e Volcarona
 $('pic1').src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/'+a+'.png';
 $('pic2').src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/'+b+'.png';
