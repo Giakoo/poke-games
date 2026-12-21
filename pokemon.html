@@ -13,9 +13,17 @@
 .screen{background:#18181c;color:#f3f3f5;border-radius:16px;padding:20px;border:6px solid var(--panel2)}
 .gens{font-size:14px;color:#9a9ba5;margin:0 0 6px}
 .prompt{font-family:"Pixelify Sans",sans-serif;font-size:24px;margin:0 0 14px;color:#fff}
-.quote{font-size:19px;line-height:1.5;margin:0 0 6px;padding:16px 18px;background:#26262d;border-radius:12px;border-left:6px solid var(--acc)}
-.quote::before{content:"“";font-size:30px;line-height:0;vertical-align:-10px;margin-right:4px;color:var(--acc)}
-.shadow{width:min(100%,360px);aspect-ratio:1;margin:0 auto 6px;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 40%,#e9f3fb,#9fc9e8);position:relative}
+.dexbox{background:#e8303e;border-radius:18px 18px 18px 46px;padding:14px 16px 20px;box-shadow:0 7px 0 #8a1420;margin-bottom:6px}
+.dexbox .lights{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.dexbox .big{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#cfeaff,#1e8ce0 55%,#0d4f8c);border:4px solid #fff;box-shadow:0 0 0 3px #8a1420}
+.dexbox .sm{width:14px;height:14px;border-radius:50%;border:2px solid #8a1420}
+.dexbox .lcd{background:#a9d9a7 repeating-linear-gradient(0deg,#0000 0 3px,#0000000a 3px 4px);border:6px solid #e9e9e9;border-radius:10px;padding:16px 18px;color:#173b1d;font-size:19px;line-height:1.5;font-weight:700}
+.dexbox .lcd b{font-family:"Pixelify Sans",sans-serif;display:block;font-size:14px;margin-bottom:6px;opacity:.75}
+.shadow{width:min(100%,360px);aspect-ratio:1;margin:0 auto 6px;border-radius:14px;overflow:hidden;position:relative;border:5px solid var(--acc);
+  background:radial-gradient(circle,#fff8 0 18%,#0000 55%),repeating-conic-gradient(from 0deg,#3aa0ef 0 9deg,#2079cc 9deg 18deg)}
+.shadow.shown{animation:reveal .6s}
+@keyframes reveal{50%{box-shadow:0 0 0 18px #ffcb0555}}
+.ty{display:inline-block;padding:3px 8px;border-radius:99px;color:#fff;font-size:12px;text-shadow:0 1px 0 #0006;border:2px solid #fff8}
 .shadow img{width:100%;height:100%;object-fit:contain;filter:brightness(0);transition:transform .5s,filter .6s}
 .shadow.shown img{filter:none}
 @media(prefers-reduced-motion:reduce){.shadow img{transition:none}}
@@ -47,7 +55,9 @@
 .wrongs li.win{background:var(--ok)}
 .wrongs img{width:32px;height:32px;object-fit:contain}
 .done .art{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-.done .art img{width:120px;height:120px;object-fit:contain;background:#ffffff14;border-radius:14px}
+.done .art img{width:140px;height:140px;object-fit:contain;background:radial-gradient(circle,#ffcb0540,#0000 70%);border-radius:14px;animation:pop .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.3) rotate(-12deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.done .art img,.shadow.shown{animation:none}}
 .done .info{flex:1 1 200px}
 </style>
 </head>
@@ -152,6 +162,8 @@ const L=()=>D[PX.lang];
 const TYPES={normal:['Normale','Normal'],fighting:['Lotta','Fighting'],flying:['Volante','Flying'],poison:['Veleno','Poison'],ground:['Terra','Ground'],rock:['Roccia','Rock'],
  bug:['Coleottero','Bug'],ghost:['Spettro','Ghost'],steel:['Acciaio','Steel'],fire:['Fuoco','Fire'],water:['Acqua','Water'],grass:['Erba','Grass'],electric:['Elettro','Electric'],
  psychic:['Psico','Psychic'],ice:['Ghiaccio','Ice'],dragon:['Drago','Dragon'],dark:['Buio','Dark'],fairy:['Folletto','Fairy']};
+const TC={normal:'#9fa19f',fighting:'#ff8000',flying:'#81b9ef',poison:'#9141cb',ground:'#915121',rock:'#afa981',bug:'#91a119',ghost:'#704170',steel:'#60a1b8',
+ fire:'#e62829',water:'#2980ef',grass:'#3fa129',electric:'#e0ac00',psychic:'#ef4179',ice:'#3dcef3',dragon:'#5060e1',dark:'#624d4e',fairy:'#ef70ef'};
 const COLORS={black:['Nero','Black'],blue:['Blu','Blue'],brown:['Marrone','Brown'],gray:['Grigio','Gray'],green:['Verde','Green'],pink:['Rosa','Pink'],
  purple:['Viola','Purple'],red:['Rosso','Red'],white:['Bianco','White'],yellow:['Giallo','Yellow']};
 const li=()=>PX.lang==='it'?0:1;
@@ -177,7 +189,7 @@ fetch('data/pokemon.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
 addEventListener('hashchange',route);
 function route(){
   const m=/^#(classic|dex|shadow)(-daily)?$/.exec(location.hash)||[null,'classic','-daily'];
-  kind=m[1];daily=!!m[2];
+  kind=m[1];daily=!!m[2];document.body.dataset.g=kind;
   $('tClassic').setAttribute('aria-selected',kind==='classic');$('tDex').setAttribute('aria-selected',kind==='dex');$('tShadow').setAttribute('aria-selected',kind==='shadow');
   $('tClassic').href='#classic'+(daily?'-daily':'');$('tDex').href='#dex'+(daily?'-daily':'');$('tShadow').href='#shadow'+(daily?'-daily':'');
   $('mDaily').href='#'+kind+'-daily';$('mInf').href='#'+kind;
@@ -264,7 +276,7 @@ function cells(g){
   const c1=t1===a1?'ok':t1===a2?'mid':'bad';
   const c2=t2===a2?'ok':(t2&&t2===a1)?'mid':'bad';
   const gen=cmpNum(g.g,a.g),h=cmpNum(g.h,a.h),w=cmpNum(g.w,a.w);
-  return [[c1,tName(t1)],[c2,tName(t2)],[g.c===a.c?'ok':'bad',cName(g.c)],[g.s===a.s?'ok':'bad',String(g.s)],
+  return [[c1,tName(t1),'',t1],[c2,tName(t2),'',t2],[g.c===a.c?'ok':'bad',cName(g.c)],[g.s===a.s?'ok':'bad',String(g.s)],
     [gen[0],String(g.g),gen[1]],[h[0],fmtH(g.h),h[1]],[w[0],fmtW(g.w),w[1]]];
 }
 function redact(text,p){
@@ -280,18 +292,18 @@ function render(){
   $('how').textContent=kind==='classic'?L().howClassic:kind==='dex'?L().howDex:L().howShadow;
   // indizio
   if(kind==='dex'){
-    $('clue').innerHTML=`<p class="quote">${esc(redact(PX.lang==='it'?a.di:a.de,a))}</p>`;
+    $('clue').innerHTML=`<div class="dexbox"><div class="lights" aria-hidden="true"><span class="big"></span><span class="sm" style="background:#f04"></span><span class="sm" style="background:#fd0"></span><span class="sm" style="background:#2c5"></span></div><div class="lcd"><b>No. ??? · ???</b>${esc(redact(PX.lang==='it'?a.di:a.de,a))}</div></div>`;
   }else if(kind==='shadow'){
     const r=PX.rng(cur.seed),ox=25+r()*50,oy=25+r()*50;
     const wrong=cur.guesses.filter(p=>p.id!==a.id).length;
-    const sc=cur.over?1:Math.max(1,5-wrong*0.5);
+    const sc=cur.over?1:Math.max(1,3.2-wrong*0.3);
     $('clue').innerHTML=`<div class="shadow${cur.over?' shown':''}"><img src="${ART(a.id)}" alt="" style="transform-origin:${ox}% ${oy}%;transform:scale(${sc})" draggable="false"></div><p class="sub">${esc(L().shadowSub)}</p>`;
   }else $('clue').innerHTML='';
   $('guess').disabled=cur.over;$('guessRow').hidden=cur.over;
   $('tries').textContent=L().tries(n);
   // tentativi
   if(kind==='classic'){
-    const rows=cur.guesses.map((g,i)=>({g,i})).reverse().map(({g,i})=>`<tr class="${i===cur.fresh?'new':''}"><td class="pk"><img src="${SPR(g.id)}" alt=""><span>${esc(pName(g))}</span></td>${cells(g).map(([c,v,ar])=>`<td class="${c}">${ar?`<b>${ar}</b>`:''}${esc(v)}</td>`).join('')}</tr>`).join('');
+    const rows=cur.guesses.map((g,i)=>({g,i})).reverse().map(({g,i})=>`<tr class="${i===cur.fresh?'new':''}"><td class="pk"><img src="${SPR(g.id)}" alt=""><span>${esc(pName(g))}</span></td>${cells(g).map(([c,v,ar,ty])=>`<td class="${c}">${ar?`<b>${ar}</b>`:''}${ty?`<span class="ty" style="background:${TC[ty]}">${esc(v)}</span>`:esc(v)}</td>`).join('')}</tr>`).join('');
     $('out').innerHTML=n?`<div class="grid"><table><thead><tr>${L().cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
       <div class="legend"><span><i style="background:var(--ok)"></i>${esc(L().legOk)}</span><span><i style="background:var(--mid)"></i>${esc(L().legMid)}</span><span><i style="background:var(--bad)"></i>${esc(L().legBad)}</span></div>`:'';
   }else{

@@ -4,8 +4,12 @@
   --ink:light-dark(#18181c,#eeeef2);--mute:light-dark(#5d5f68,#a3a5b0);
   --line:light-dark(#dcdde2,#3a3a44);--acc:#ffcb05;--accInk:#18181c;
   --ok:#2fa84f;--mid:#e3a008;--no:light-dark(#9aa0a6,#55585f);--bad:#d33a2c}
+body[data-g=classic]{--house:light-dark(#2563c9,#14305c);--house2:light-dark(#1a4a9c,#0c1f3f)}
+body[data-g=dex]{--house:light-dark(#c8202f,#5c0f16);--house2:light-dark(#9c1623,#3d0a0f)}
+body[data-g=shadow]{--house:light-dark(#5b2ca0,#2a1450);--house2:light-dark(#43207a,#1c0d38)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--house);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background-color:var(--house);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;transition:background-color .4s;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.09' stroke-width='3'%3E%3Ccircle cx='24' cy='24' r='16'/%3E%3Cpath d='M8 24h32'/%3E%3Ccircle cx='24' cy='24' r='5'/%3E%3Ccircle cx='72' cy='72' r='16'/%3E%3Cpath d='M56 72h32'/%3E%3Ccircle cx='72' cy='72' r='5'/%3E%3C/g%3E%3C/svg%3E")}
 h1,h2,h3,.pix{font-family:"Pixelify Sans",Nunito,sans-serif;font-weight:700;line-height:1.05;font-variant-ligatures:none}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 16px;background:var(--panel2);font-weight:800}

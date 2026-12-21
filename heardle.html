@@ -55,10 +55,17 @@
 .trk small{color:var(--mute);font-size:13px}
 #dock{position:sticky;bottom:0;margin-top:12px;background:var(--panel2);border-radius:12px;padding:8px}
 #libFrame{width:100%;height:120px;border:0;display:block;border-radius:8px}
+.eqs{display:flex;align-items:flex-end;gap:3px;height:46px;margin:0 0 14px}
+.eqs i{flex:1;height:100%;border-radius:3px 3px 0 0;background:linear-gradient(var(--acc),#e3350d);transform-origin:bottom;transform:scaleY(.08);transition:transform .3s}
+.playing .eqs i{animation:eqb .9s ease-in-out infinite alternate}
+.eqs i:nth-child(3n){animation-duration:.7s}.eqs i:nth-child(4n+1){animation-duration:1.15s}.eqs i:nth-child(5n+2){animation-duration:.55s}
+.eqs i:nth-child(odd){animation-delay:-.4s}.eqs i:nth-child(7n){animation-delay:-.2s}
+@keyframes eqb{from{transform:scaleY(.12)}to{transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){.playing .eqs i{animation:none;transform:scaleY(.6)}}
 #gameFrame{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px;top:0}
 </style>
 </head>
-<body>
+<body data-g="heardle">
 <header>
   <h1><a href="index.html"><span class="ball" aria-hidden="true"></span>Heardle Pokémon</a></h1>
   <div class="lang" role="group" aria-label="Lingua / Language"><button data-l="it">IT</button><button data-l="en">EN</button></div>
@@ -75,7 +82,8 @@
         <a href="#infinite" id="mInf" data-t="infinite">Infinito</a>
       </div>
       <ul id="rows"></ul>
-      <div class="screen">
+      <div class="screen" id="screen">
+        <div class="eqs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         <div class="bar" id="bar"><div id="fill"></div></div>
         <div class="ticks" id="ticks"></div>
         <div class="top">
@@ -358,9 +366,9 @@ function ensureGameWidget(url){
       gw.bind(SC.Widget.Events.READY,()=>{
         if(gwReady)return;gwReady=true;
         gw.bind(SC.Widget.Events.PLAY_PROGRESS,onProgress);
-        gw.bind(SC.Widget.Events.PLAY,()=>{playing=true;$('play').textContent='❚❚';gw.setVolume(vol)});
-        gw.bind(SC.Widget.Events.PAUSE,()=>{playing=false;$('play').textContent='▶'});
-        gw.bind(SC.Widget.Events.FINISH,()=>{playing=false;$('play').textContent='▶'});
+        gw.bind(SC.Widget.Events.PLAY,()=>{playing=true;$('play').textContent='❚❚';$('screen').classList.add('playing');gw.setVolume(vol)});
+        gw.bind(SC.Widget.Events.PAUSE,()=>{playing=false;$('play').textContent='▶';$('screen').classList.remove('playing')});
+        gw.bind(SC.Widget.Events.FINISH,()=>{playing=false;$('play').textContent='▶';$('screen').classList.remove('playing')});
         gw.setVolume(vol);res();
       });
     }else gw.load(url,{auto_play:false,show_artwork:false,visual:false,callback:()=>{gw.setVolume(vol);res()}});
@@ -385,7 +393,7 @@ async function loadSong(Lk,isDaily){
     cur.guesses=dState.guesses.map(g=>g.k==='s'?{kind:'skip'}:mkGuess(BYID[g.id])).filter(Boolean);
     cur.over=dState.over;cur.won=dState.won;
   }
-  full=cur.over;playing=false;$('play').textContent='▶';$('fill').style.width='0';
+  full=cur.over;playing=false;$('play').textContent='▶';$('fill').style.width='0';$('screen').classList.remove('playing');
   $('reveal').hidden=true;$('guess').value='';
   $('guess').placeholder=gmode()==='game'?L().phGame:L().phTrack;
   $('guessRow').hidden=cur.over;
