@@ -69,6 +69,12 @@
 .wrongs li{display:flex;align-items:center;gap:6px;background:var(--bad);color:#fff;border-radius:99px;padding:3px 12px 3px 4px;font-weight:800;font-size:14px}
 .wrongs li.win{background:var(--ok)}
 .wrongs img{width:32px;height:32px;object-fit:contain}
+.wrongs li.play{padding:0}
+.wrongs li.play button{display:flex;align-items:center;gap:6px;min-height:44px;padding:3px 14px 3px 6px;border-radius:99px;background:none;color:#fff;font-size:14px}
+.wrongs li.play button:hover{background:#0003}
+.wrongs li.play button::after{content:"▶";font-size:12px;margin-left:2px}
+.wrongs li.play.on{outline:3px solid var(--acc);outline-offset:1px}
+.wrongs li.play.on button::after{content:"♪";font-size:16px}
 .done .art{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .done .art img{width:140px;height:140px;object-fit:contain;background:radial-gradient(circle,#ffcb0540,#0000 70%);border-radius:14px;animation:pop .6s cubic-bezier(.3,1.6,.5,1)}
 @keyframes pop{from{transform:scale(.3) rotate(-12deg);opacity:0}}
@@ -199,7 +205,7 @@ const D={
   howCry:'Premi ▶ e ascolta il verso, tutte le volte che vuoi. Con gli errori arrivano gli aiuti: generazione, tipo e infine la sagoma. Se non hai idee premi Salta: conta come un errore. Tentativi illimitati.',
   howIdent:'Si parte dalle statistiche base. A ogni errore si svela un indizio in più: mosse, abilità, tipo, generazione, misure e infine la sagoma. Se non hai idee premi Salta: conta come un errore. Tentativi illimitati.',
   st:['PS','Attacco','Difesa','Att. Sp.','Dif. Sp.','Velocità'],total:'Totale',hMoves:'Mosse',hAbil:'Abilità',hType:'Tipo',hGen:'Generazione',hSize:'Altezza e peso',hSil:'Sagoma',hidden:'nascosta',stage:'fase evolutiva',
-  inErr:n=>n===1?'al prossimo errore':'tra '+n+' errori',playCry:'Ascolta il verso',cryVol:'Volume del verso',cryErr:'Non riesco a caricare il verso. Controlla la connessione e riprova.',send:'Indovina',skip:'Salta',skipped:'Saltato',give:'Mi arrendo',
+  inErr:n=>n===1?'al prossimo errore':'tra '+n+' errori',playCry:'Ascolta il verso',cryTip:'Tocca un Pokémon già provato per riascoltare il suo verso e confrontarlo.',cryVol:'Volume del verso',cryErr:'Non riesco a caricare il verso. Controlla la connessione e riprova.',send:'Indovina',skip:'Salta',skipped:'Saltato',give:'Mi arrendo',
   ph:'Scrivi il nome di un Pokémon…',filters:'⚙ Filtri: generazioni e forme',filtersNote:'Il Pokémon da indovinare uscirà solo dalle generazioni selezionate.',formsT:'Forme',formK:{r:'Forme regionali',m:'Mega e Archeo',o:'Altre forme'},
   plusForms:' · forme incluse',wrongForm:'Pokémon giusto, ma la forma è un’altra!',formTip:' Ci sono anche forme regionali, Mega e altre forme: per trovarle scrivi per esempio “Raichu Alola” o “Mega”.',
   selAll:'Seleziona tutte',selNone:'Deseleziona tutte',save:'Salva e nuovo Pokémon',dailyNote:'Sfida del giorno: lo stesso Pokémon per tutti, da tutte le generazioni. Torna domani!',
@@ -223,7 +229,7 @@ const D={
   howCry:'Press ▶ and listen to the cry as often as you like. Mistakes unlock help: generation, type and finally the silhouette. No idea? Press Skip: it counts as a mistake. Unlimited guesses.',
   howIdent:'You start from the base stats. Every mistake unlocks one more clue: moves, abilities, type, generation, size and finally the silhouette. No idea? Press Skip: it counts as a mistake. Unlimited guesses.',
   st:['HP','Attack','Defense','Sp. Atk','Sp. Def','Speed'],total:'Total',hMoves:'Moves',hAbil:'Abilities',hType:'Type',hGen:'Generation',hSize:'Height and weight',hSil:'Silhouette',hidden:'hidden',stage:'evolution stage',
-  inErr:n=>n===1?'at the next mistake':'in '+n+' mistakes',playCry:'Play the cry',cryVol:'Cry volume',cryErr:'Could not load the cry. Check your connection and try again.',send:'Guess',skip:'Skip',skipped:'Skipped',give:'Give up',
+  inErr:n=>n===1?'at the next mistake':'in '+n+' mistakes',playCry:'Play the cry',cryTip:'Tap a Pokémon you already tried to hear its cry and compare.',cryVol:'Cry volume',cryErr:'Could not load the cry. Check your connection and try again.',send:'Guess',skip:'Skip',skipped:'Skipped',give:'Give up',
   ph:'Type a Pokémon name…',filters:'⚙ Filters: generations and forms',filtersNote:'The mystery Pokémon will only come from the selected generations.',formsT:'Forms',formK:{r:'Regional forms',m:'Mega and Primal',o:'Other forms'},
   plusForms:' · forms included',wrongForm:'Right Pokémon, but a different form!',formTip:' Regional forms, Megas and other forms are in too: to find them type for example “Raichu Alola” or “Mega”.',
   selAll:'Select all',selNone:'Unselect all',save:'Save and new Pokémon',dailyNote:'Daily challenge: the same Pokémon for everyone, from every generation. Come back tomorrow!',
@@ -406,19 +412,24 @@ const silH=id=>`<span class="sil"><img src="${ART(id)}" alt="" draggable="false"
 const statCol=v=>v<50?'#f34444':v<70?'#ff9f43':v<90?'#ffdd57':v<120?'#a0e515':v<150?'#23cd5e':'#00c2b8';
 /* ---------- verso ---------- */
 let au=null,auId=0,cryVol=store.get('p-cry-vol',60);
-const cryBox=v=>document.querySelector('.cryb')?.classList.toggle('on',v);
+// evidenzia chi sta suonando: il riquadro grande per il misterioso, il tentativo per gli altri (0 = nessuno)
+function cryBox(id){
+  const on=!!cur&&id===cur.ans.id;
+  document.querySelector('.cryb')?.classList.toggle('on',on);
+  document.querySelectorAll('.wrongs .play').forEach(e=>e.classList.toggle('on',!on&&+e.dataset.cry===id));
+}
 function cryAudio(id){
   if(auId===id&&au)return au;
-  if(au)au.pause();
+  if(au){au.pause();cryBox(0)}
   const a=au=new Audio();auId=id;
   const ogg='https://raw.githubusercontent.com/PokeAPI/cries/main/cries/pokemon/latest/'+id+'.ogg',mp3='https://play.pokemonshowdown.com/audio/cries/'+X.p[id].n+'.mp3';
   const src=a.canPlayType('audio/ogg; codecs="vorbis"')?[ogg,mp3]:[mp3,ogg]; // iPhone vecchi non leggono gli ogg
   let i=0;a.src=src[0];
   a.onerror=()=>{if(++i<src.length){a.src=src[i];a.play().catch(()=>{})}else{if(au===a){au=null;auId=0}toast(L().cryErr)}};
-  a.onplaying=()=>{if(au===a)cryBox(true)};a.onended=a.onpause=()=>{if(au===a)cryBox(false)};
+  a.onplaying=()=>{if(au===a)cryBox(id)};a.onended=a.onpause=()=>{if(au===a)cryBox(0)};
   return a;
 }
-function playCry(){const a=cryAudio(cur.ans.id);a.volume=cryVol/100;a.currentTime=0;a.play().catch(()=>{})}
+function playCry(id){const a=cryAudio(id);a.volume=cryVol/100;a.currentTime=0;a.play().catch(()=>{})}
 function render(){
   if(!cur)return;
   const a=cur.ans,n=cur.guesses.length;
@@ -438,7 +449,7 @@ function render(){
     $('clue').innerHTML=`<div class="cryb${au&&auId===a.id&&!au.paused?' on':''}"><button id="cryPlay" aria-label="${esc(L().playCry)}" data-nosfx>▶</button><div class="wave" aria-hidden="true">${'<i></i>'.repeat(22)}</div>
       <label class="cvol"><span aria-hidden="true">🔊</span><input type="range" id="cryVol" min="0" max="100" step="5" value="${cryVol}" aria-label="${esc(L().cryVol)}"></label></div>`
       +hints([[2,L().hGen,pill(a.g)],[4,L().hType,typePills(a)],[6,L().hSil,silH(a.id)]]);
-    $('cryPlay').onclick=playCry;
+    $('cryPlay').onclick=()=>playCry(a.id);
     $('cryVol').oninput=e=>{cryVol=+e.target.value;store.set('p-cry-vol',cryVol);if(au)au.volume=cryVol/100};
   }else if(kind==='ident'){
     const x=X.p[a.id],l=li();
@@ -455,7 +466,7 @@ function render(){
     $('out').innerHTML=n?`<div class="grid"><table><thead><tr>${L().cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
       <div class="legend"><span><i style="background:var(--ok)"></i>${esc(L().legOk)}</span><span><i style="background:var(--mid)"></i>${esc(L().legMid)}</span><span><i style="background:var(--bad)"></i>${esc(L().legBad)}</span></div>`:'';
   }else{
-    $('out').innerHTML=`<ul class="wrongs">${cur.guesses.slice().reverse().map(g=>g.skip?`<li class="skip">⏭ ${esc(L().skipped)}</li>`:`<li class="${g.id===a.id?'win':''}"><img src="${SPR(g.id)}" alt="">${esc(pName(g))}</li>`).join('')}</ul>`;
+    $('out').innerHTML=`<ul class="wrongs">${cur.guesses.slice().reverse().map(g=>g.skip?`<li class="skip">⏭ ${esc(L().skipped)}</li>`:kind==='cry'?`<li class="play${g.id===a.id?' win':''}" data-cry="${g.id}"><button data-nosfx aria-label="${esc(pName(g)+': '+L().playCry)}"><img src="${SPR(g.id)}" alt="">${esc(pName(g))}</button></li>`:`<li class="${g.id===a.id?'win':''}"><img src="${SPR(g.id)}" alt="">${esc(pName(g))}</li>`).join('')}</ul>${kind==='cry'&&cur.guesses.some(g=>!g.skip)?`<p class="note" style="margin-top:10px">${esc(L().cryTip)}</p>`:''}`;
   }
   cur.fresh=-1;
   renderDone();renderStats();
@@ -488,6 +499,8 @@ function renderStats(){
   const avg=st.played?(st.tries/st.played).toFixed(1):'–';
   $('stats').innerHTML=[[st.played,L().played],[PX.lang==='it'?String(avg).replace('.',','):avg,L().avg],[st.streak,L().streak],[st.best,L().best]].map(([b,s])=>`<div><b>${b}</b><span>${esc(s)}</span></div>`).join('');
 }
+
+$('out').addEventListener('click',e=>{const x=e.target.closest('[data-cry]');if(x)playCry(+x.dataset.cry)});
 
 /* ---------- filtri generazioni ---------- */
 function renderGens(){
