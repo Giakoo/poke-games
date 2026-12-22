@@ -121,7 +121,8 @@
   .grid td.pk img{width:34px;height:34px}
   .grid td.pk span{font-size:9px;overflow-wrap:anywhere}
   .grid td b{font-size:15px}
-  .ty{padding:2px 4px;font-size:9px;border-width:1px}
+  .grid .ty{padding:2px 0;font-size:7.5px;letter-spacing:-.4px;overflow-wrap:anywhere;border-width:1px;border-radius:6px;display:block}
+  .grid td:not(.pk){font-size:9px;letter-spacing:-.2px}
   .done .art img{width:96px;height:96px}
 }
 </style>
@@ -168,6 +169,7 @@
         <p class="note" data-t="filtersNote">Il Pokémon da indovinare uscirà solo dalle generazioni selezionate.</p>
         <div class="btns"><button id="allG" data-t="selAll">Seleziona tutte</button><button id="noG" data-t="selNone">Deseleziona tutte</button></div>
         <div class="checks" id="genBox"></div>
+        <div id="formSec"><h4 class="fh" data-t="formsT">Forme</h4><div class="checks" id="formBox"></div></div>
         <p class="btns" style="margin:0 0 14px;align-items:center"><button id="apply" class="pri" data-t="save">Salva e nuovo Pokémon</button><span class="note" id="poolN"></span></p>
       </details>
       <p class="note" id="dailyNote" data-t="dailyNote">Sfida del giorno: lo stesso Pokémon per tutti, da tutte le generazioni. Torna domani!</p>
@@ -196,7 +198,8 @@ const D={
   howIdent:'Si parte dalle statistiche base. A ogni errore si svela un indizio in più: mosse, abilità, tipo, generazione, misure e infine la sagoma. Tentativi illimitati.',
   st:['PS','Attacco','Difesa','Att. Sp.','Dif. Sp.','Velocità'],total:'Totale',hMoves:'Mosse',hAbil:'Abilità',hType:'Tipo',hGen:'Generazione',hSize:'Altezza e peso',hSil:'Sagoma',hidden:'nascosta',stage:'fase evolutiva',
   inErr:n=>n===1?'al prossimo errore':'tra '+n+' errori',playCry:'Ascolta il verso',cryVol:'Volume del verso',cryErr:'Non riesco a caricare il verso. Controlla la connessione e riprova.',send:'Indovina',give:'Mi arrendo',
-  ph:'Scrivi il nome di un Pokémon…',filters:'⚙ Filtri: generazioni',filtersNote:'Il Pokémon da indovinare uscirà solo dalle generazioni selezionate.',
+  ph:'Scrivi il nome di un Pokémon…',filters:'⚙ Filtri: generazioni e forme',filtersNote:'Il Pokémon da indovinare uscirà solo dalle generazioni selezionate.',formsT:'Forme',formK:{r:'Forme regionali',m:'Mega e Archeo',o:'Altre forme'},
+  plusForms:' · forme incluse',wrongForm:'Pokémon giusto, ma la forma è un’altra!',formTip:' Ci sono anche forme regionali, Mega e altre forme: per trovarle scrivi per esempio “Raichu Alola” o “Mega”.',
   selAll:'Seleziona tutte',selNone:'Deseleziona tutte',save:'Salva e nuovo Pokémon',dailyNote:'Sfida del giorno: lo stesso Pokémon per tutti, da tutte le generazioni. Torna domani!',
   howT:'Come si gioca',credits:'Dati e immagini da',fan:'fan project non ufficiale',
   pClassic:'Indovina il Pokémon!',pDex:'Quale Pokémon ha questa descrizione?',pShadow:'Di quale Pokémon è la sagoma?',
@@ -219,7 +222,8 @@ const D={
   howIdent:'You start from the base stats. Every mistake unlocks one more clue: moves, abilities, type, generation, size and finally the silhouette. Unlimited guesses.',
   st:['HP','Attack','Defense','Sp. Atk','Sp. Def','Speed'],total:'Total',hMoves:'Moves',hAbil:'Abilities',hType:'Type',hGen:'Generation',hSize:'Height and weight',hSil:'Silhouette',hidden:'hidden',stage:'evolution stage',
   inErr:n=>n===1?'at the next mistake':'in '+n+' mistakes',playCry:'Play the cry',cryVol:'Cry volume',cryErr:'Could not load the cry. Check your connection and try again.',send:'Guess',give:'Give up',
-  ph:'Type a Pokémon name…',filters:'⚙ Filters: generations',filtersNote:'The mystery Pokémon will only come from the selected generations.',
+  ph:'Type a Pokémon name…',filters:'⚙ Filters: generations and forms',filtersNote:'The mystery Pokémon will only come from the selected generations.',formsT:'Forms',formK:{r:'Regional forms',m:'Mega and Primal',o:'Other forms'},
+  plusForms:' · forms included',wrongForm:'Right Pokémon, but a different form!',formTip:' Regional forms, Megas and other forms are in too: to find them type for example “Raichu Alola” or “Mega”.',
   selAll:'Select all',selNone:'Unselect all',save:'Save and new Pokémon',dailyNote:'Daily challenge: the same Pokémon for everyone, from every generation. Come back tomorrow!',
   howT:'How to play',credits:'Data and images from',fan:'unofficial fan project',
   pClassic:'Guess the Pokémon!',pDex:'Which Pokémon has this description?',pShadow:'Whose silhouette is this?',
@@ -255,13 +259,19 @@ const fmtH=h=>(PX.lang==='it'?h.toFixed(1).replace('.',','):h.toFixed(1))+' m';
 const fmtW=w=>(PX.lang==='it'?String(w).replace('.',','):w)+' kg';
 
 const KS=['classic','dex','shadow','cry','ident'],cap=s=>s[0].toUpperCase()+s.slice(1);
-let P=[],BY={},X=null,kind='classic',daily=true,arch=null,showCal=false,cur=null,gensSel=new Set(store.get('p-gens',[1,2,3,4,5,6,7,8,9])),recent=[];
+/* forme: escluse da Pokédex e Verso (descrizioni e versi sono della specie); nelle giornaliere dal FORMS0 in poi, così i giorni passati non cambiano */
+const FORMS0='2026-12-24',FK=['r','m','o'];
+const withForms=()=>kind==='classic'||kind==='shadow'||kind==='ident';
+const playable=p=>kind!=='ident'||X.p[p.id].a.length>0; // senza abilità note niente Identikit
+let formSel=new Set(store.get('p-forms',FK));
+const poolOf=(G,F)=>(withForms()?A:P).filter(p=>G.has(p.g)&&(!p.k||F.has(p.k))&&playable(p));
+let P=[],A=[],BY={},X=null,kind='classic',daily=true,arch=null,showCal=false,cur=null,gensSel=new Set(store.get('p-gens',[1,2,3,4,5,6,7,8,9])),recent=[];
 const statKey=()=>'p-'+kind+(daily?'-d':'-i');
 
 PX.setupLang(D,()=>{if(P.length){render();renderGens();drawCal()}});
 $('prompt').textContent=L().loading;
-Promise.all(['data/pokemon.json','data/extra.json'].map(u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()}))).then(([d,x])=>{
-  P=d;X=x;P.forEach(p=>{BY[p.id]=p;p.n=norm(p.en+' '+p.it)});
+Promise.all(['data/pokemon.json','data/extra.json?v=2','data/forms.json?v=2'].map(u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()}))).then(([d,x,fo])=>{
+  P=d;X=x;A=d.concat(fo);A.forEach(p=>{BY[p.id]=p;p.n=norm(p.en+' '+p.it)});
   renderGens();route();
 }).catch(()=>{$('prompt').textContent=L().loadErr});
 
@@ -277,6 +287,7 @@ function route(){
   $('mDaily').setAttribute('aria-current',daily&&!arch&&!showCal);$('mInf').setAttribute('aria-current',!daily);$('mArch').setAttribute('aria-current',!!arch||showCal);
   $('setup').hidden=daily;$('dailyNote').hidden=!daily||showCal;$('give').hidden=daily;
   $('cal').hidden=!showCal;$('screen').hidden=$('tries').hidden=$('out').hidden=showCal;
+  $('formSec').hidden=!withForms();countGens();
   if(au)au.pause();
   PX.musicHold(kind==='cry');
   if(showCal){clearInterval(clockT);cur=null;drawCal();renderStats();$('how').textContent=L()['how'+cap(kind)]}
@@ -288,14 +299,16 @@ function drawCal(){if(showCal)PX.calendar($('cal'),kind,(d,now)=>'#'+kind+'-'+(n
 function startDaily(){
   const date=arch||PX.dayKey();
   const s=PX.dayGet(kind,date)||{date,guesses:[],over:false,won:false};
-  const ans=P[PX.hash(kind+'-'+date)%P.length];
+  const list=withForms()&&date>=FORMS0?A.filter(playable):P;
+  const ans=list[PX.hash(kind+'-'+date)%list.length];
   cur={ans,guesses:s.guesses.map(id=>BY[id]).filter(Boolean),over:s.over,won:s.won,date,late:!!arch,seed:PX.hash('z'+kind+date),fresh:-1};
   render();
 }
 function saveDaily(){if(daily)PX.daySet(kind,{date:cur.date,guesses:cur.guesses.map(p=>p.id),over:cur.over,won:cur.won,...(cur.late?{late:true}:{})})}
 function newRound(){
-  let pool=P.filter(p=>gensSel.has(p.g)&&!recent.includes(p.id));
-  if(!pool.length)pool=P.filter(p=>gensSel.has(p.g));
+  const all=poolOf(gensSel,formSel);
+  let pool=all.filter(p=>!recent.includes(p.id));
+  if(!pool.length)pool=all;
   const ans=pool[Math.random()*pool.length|0];
   recent.push(ans.id);if(recent.length>30)recent.shift();
   cur={ans,guesses:[],over:false,won:false,seed:Math.random()*1e9|0,fresh:-1};
@@ -309,9 +322,9 @@ $('guess').addEventListener('input',()=>{
   const q=norm($('guess').value.trim());
   if(!q){closeSugg();return}
   const tried=new Set(cur.guesses.map(p=>p.id));
-  const starts=[],has=[];
-  for(const p of P){if(tried.has(p.id))continue;const a=norm(p.en),b=norm(p.it);if(a.startsWith(q)||b.startsWith(q))starts.push(p);else if(p.n.includes(q))has.push(p)}
-  opts=starts.concat(has).slice(0,30);
+  const starts=[],has=[],qw=q.split(/\s+/);
+  for(const p of withForms()?A:P){if(tried.has(p.id))continue;const a=norm(p.en),b=norm(p.it);if(a.startsWith(q)||b.startsWith(q))starts.push(p);else if(qw.every(w=>p.n.includes(w)))has.push(p)}
+  opts=starts.concat(has).slice(0,60);
   sel=opts.length?0:-1;drawSugg();
 });
 function drawSugg(){
@@ -338,7 +351,10 @@ function submit(){
   const p=picked;picked=null;$('guess').value='';
   if(cur.guesses.some(x=>x.id===p.id)){toast(L().already);return}
   cur.guesses.push(p);cur.fresh=cur.guesses.length-1;
-  if(p.id===cur.ans.id)finish(true);else PX.sfx('bad');
+  // nel Classico alcune forme hanno la stessa identica riga (es. Deoxys): valgono come giuste
+  const same=(p.sp||p.id)===(cur.ans.sp||cur.ans.id);
+  if(p.id===cur.ans.id||(same&&kind==='classic'&&cells(p).every(x=>x[0]==='ok')))finish(true);
+  else{PX.sfx(same?'ok':'bad');if(same)toast(L().wrongForm)}
   saveDaily();render();if(cur.over)PX.finished(cur.won,cur.guesses.length);
   $('guess').focus();
 }
@@ -397,9 +413,9 @@ function playCry(){const a=cryAudio(cur.ans.id);a.volume=cryVol/100;a.currentTim
 function render(){
   if(!cur)return;
   const a=cur.ans,n=cur.guesses.length;
-  $('gens').textContent=cur.late?L().archDay(PX.fmtDay(cur.date)):L().gens(daily?'1–9':[...gensSel].sort((x,y)=>x-y).join(', '));
+  $('gens').textContent=cur.late?L().archDay(PX.fmtDay(cur.date)):L().gens(daily?'1–9':[...gensSel].sort((x,y)=>x-y).join(', '))+(withForms()&&(daily?cur.date>=FORMS0:formSel.size)?L().plusForms:'');
   $('prompt').textContent=L()['p'+cap(kind)];
-  $('how').textContent=L()['how'+cap(kind)];
+  $('how').textContent=L()['how'+cap(kind)]+(withForms()?L().formTip:'');
   $('dailyNote').textContent=cur.late?L().archNote:L().dailyNote;
   // indizio
   if(kind==='dex'){
@@ -445,7 +461,7 @@ function renderDone(){
     ?`<div class="btns"><button id="share" class="pri">${esc(L().share)}</button><a href="#${kind}" class="pri" style="display:flex;align-items:center;padding:0 16px;border-radius:10px;text-decoration:none;font-weight:800;min-height:44px">${esc(L().goInf)}</a></div><p style="margin:14px 0 0">${esc(L().nextIn)} <span class="clock" id="clock"></span></p>`
     :`<div class="btns"><button id="next" class="pri">${esc(L().next)}</button></div>`;
   $('done').hidden=false;
-  $('done').innerHTML=`<div class="art"><img src="${ART(a.id)}" alt="${esc(pName(a))}"><div class="info"><h3>${cur.won?esc(L().won):esc(L().lost)} ${esc(pName(a))}</h3><p>${other!==pName(a)?esc(other)+' · ':''}#${a.id} · ${esc(L().gen)} ${a.g} · ${esc(tName(a.t[0]))}${a.t[1]?' / '+esc(tName(a.t[1])):''}<br>${cur.won?esc(L().wonIn(n)):esc(L().gaveUp)}</p></div></div>${tail}`;
+  $('done').innerHTML=`<div class="art"><img src="${ART(a.id)}" alt="${esc(pName(a))}"><div class="info"><h3>${cur.won?esc(L().won):esc(L().lost)} ${esc(pName(a))}</h3><p>${other!==pName(a)?esc(other)+' · ':''}#${a.sp||a.id} · ${esc(L().gen)} ${a.g} · ${esc(tName(a.t[0]))}${a.t[1]?' / '+esc(tName(a.t[1])):''}<br>${cur.won?esc(L().wonIn(n)):esc(L().gaveUp)}</p></div></div>${tail}`;
   if($('next'))$('next').onclick=newRound;
   if($('share'))$('share').onclick=()=>PX.copy(shareText(),L().copied,L().copyFail);
   if(daily&&!cur.late){const tick=()=>{const c=$('clock');if(c)c.textContent=PX.untilMidnight();if(PX.dayKey()!==cur.date)route()};tick();clockT=setInterval(tick,1000)}
@@ -466,14 +482,16 @@ function renderStats(){
 /* ---------- filtri generazioni ---------- */
 function renderGens(){
   $('genBox').innerHTML=[1,2,3,4,5,6,7,8,9].map(g=>`<label><input type="checkbox" value="${g}" ${gensSel.has(g)?'checked':''}> ${esc(L().gen)} ${g} <small>(${P.filter(p=>p.g===g).length})</small></label>`).join('');
+  $('formBox').innerHTML=FK.map(k=>`<label><input type="checkbox" value="${k}" ${formSel.has(k)?'checked':''}> ${esc(L().formK[k])} <small>(${A.filter(p=>p.k===k).length})</small></label>`).join('');
   countGens();
 }
 const selGens=()=>[...$('genBox').querySelectorAll('input:checked')].map(c=>+c.value);
-function countGens(){const s=new Set(selGens());const n=P.filter(p=>s.has(p.g)).length;$('poolN').textContent=L().selected(n);return n}
-$('genBox').addEventListener('change',countGens);
+const selForms=()=>[...$('formBox').querySelectorAll('input:checked')].map(c=>c.value);
+function countGens(){const n=poolOf(new Set(selGens()),new Set(selForms())).length;$('poolN').textContent=L().selected(n);return n}
+$('genBox').addEventListener('change',countGens);$('formBox').addEventListener('change',countGens);
 $('allG').onclick=()=>{$('genBox').querySelectorAll('input').forEach(c=>c.checked=true);countGens()};
 $('noG').onclick=()=>{$('genBox').querySelectorAll('input').forEach(c=>c.checked=false);countGens()};
-$('apply').onclick=()=>{const g=selGens();if(!g.length){toast(L().noPool);return}gensSel=new Set(g);store.set('p-gens',g);recent=[];$('setup').open=false;newRound()};
+$('apply').onclick=()=>{const g=selGens();if(!g.length){toast(L().noPool);return}gensSel=new Set(g);store.set('p-gens',g);formSel=new Set(selForms());store.set('p-forms',[...formSel]);recent=[];$('setup').open=false;newRound()};
 }
 </script>
 </body>
