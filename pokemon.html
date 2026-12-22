@@ -20,7 +20,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600;700&family=Nunito:wght@400;600;800&display=swap">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 <style>
 #game{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px}
 @media(max-width:900px){#game{grid-template-columns:minmax(0,1fr)}}
@@ -185,7 +185,7 @@
 <footer><span data-t="credits">Dati e immagini da</span> <a href="https://pokeapi.co">PokeAPI</a> · <span data-t="fan">fan project non ufficiale</span></footer>
 <div id="msg" hidden></div>
 
-<script src="common.js?v=9"></script>
+<script src="common.js?v=10"></script>
 <script>
 {
 const {store,$,esc,norm,toast}=PX;
@@ -318,7 +318,7 @@ function drawSugg(){
   const u=$('sugg');
   u.innerHTML=opts.length?opts.map((p,i)=>{const other=PX.lang==='it'?p.en:p.it;return `<li role="option" data-i="${i}" aria-selected="${i===sel}"><img src="${SPR(p.id)}" alt="" loading="lazy"><div>${esc(pName(p))}${other!==pName(p)?`<small>${esc(other)}</small>`:''}</div></li>`}).join('')
     :`<li aria-disabled="true">${esc(L().noRes)}</li>`;
-  u.hidden=false;$('guess').setAttribute('aria-expanded','true');
+  u.hidden=false;PX.placeSugg();$('guess').setAttribute('aria-expanded','true');
   u.querySelector('[aria-selected=true]')?.scrollIntoView({block:'nearest'});
 }
 function closeSugg(){$('sugg').hidden=true;opts=[];sel=-1;$('guess').setAttribute('aria-expanded','false')}

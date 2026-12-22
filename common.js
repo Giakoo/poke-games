@@ -13,6 +13,17 @@ const PX = (() => {
   function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) } return h >>> 0 }
   function rng(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 } }
   function untilMidnight() { const n = new Date(), m = new Date(n); m.setHours(24, 0, 0, 0); const s = Math.max(0, Math.floor((m - n) / 1000)); return pad(s / 3600 | 0) + ':' + pad((s % 3600) / 60 | 0) + ':' + pad(s % 60) }
+  // elenco dei suggerimenti: si apre sotto o sopra la casella, dove c'è spazio, senza uscire dallo schermo
+  function placeSugg() {
+    const u = $('sugg'), g = $('guess'); if (!u || !g || u.hidden) return;
+    const r = g.getBoundingClientRect(), v = window.visualViewport, top = v ? v.offsetTop : 0, h = v ? v.height : innerHeight;
+    const below = top + h - r.bottom - 14, above = r.top - top - 14, down = below >= 260 || below >= above;
+    u.classList.toggle('down', down);
+    if (down) { u.style.top = g.offsetTop + g.offsetHeight + 6 + 'px'; u.style.bottom = 'auto' } else { u.style.top = ''; u.style.bottom = '' }
+    u.style.maxHeight = Math.max(120, Math.min(320, down ? below : above)) + 'px';
+  }
+  addEventListener('resize', placeSugg); addEventListener('scroll', placeSugg, { passive: true });
+  if (window.visualViewport) visualViewport.addEventListener('resize', placeSugg);
   let msgT;
   function toast(t) { let m = $('msg'); if (!m) { m = document.createElement('div'); m.id = 'msg'; document.body.appendChild(m) } m.textContent = t; m.hidden = false; clearTimeout(msgT); msgT = setTimeout(() => m.hidden = true, 3500) }
   let lang = store.get('lang', 'it');
@@ -249,5 +260,5 @@ const PX = (() => {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountSfx); else mountSfx();
   const sfxActive = () => sOn && sVol > 0;
 
-  return { store, $, esc, norm, dayKey, hash, rng, untilMidnight, toast, setupLang, copy, addResult, sfx, sfxActive, musicHold, KINDS, validDay, dayGet, daySet, fmtDay, calendar, badges, finished, get lang() { return lang } };
+  return { store, $, esc, norm, dayKey, hash, rng, untilMidnight, toast, placeSugg, setupLang, copy, addResult, sfx, sfxActive, musicHold, KINDS, validDay, dayGet, daySet, fmtDay, calendar, badges, finished, get lang() { return lang } };
 })();
