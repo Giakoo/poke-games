@@ -44,7 +44,8 @@
 .sub{font-size:14px;color:#c9cad1;text-align:center;margin:6px 0 0}
 #guessRow{display:flex;gap:8px;margin-top:16px;position:relative;flex-wrap:wrap}
 #guess{flex:1 1 220px;min-height:48px;border-radius:10px;border:2px solid #3b3b45;background:#26262d;color:#fff;padding:0 14px;font-size:16px}
-#give{background:#3b3b45;color:#fff}
+#give,#skip{background:#3b3b45;color:#fff}
+.wrongs li.skip{background:var(--no);padding:3px 12px;min-height:38px}
 .tries{font-size:14px;color:var(--mute);margin:16px 0 8px}
 /* classico */
 .grid{overflow-x:auto;margin-top:4px}
@@ -113,7 +114,7 @@
   .dexbox .lcd{font-size:16px;padding:12px}
   #guessRow{gap:6px}
   #guess{flex:1 1 100%}
-  #send,#give{flex:1 1 0}
+  #send,#give,#skip{flex:1 1 0;padding:0 8px}
   .grid table{min-width:0;border-spacing:3px;table-layout:fixed}
   .grid th{font-size:9px;padding:0 0 3px;line-height:1.1;overflow-wrap:anywhere}
   .grid td{height:52px;font-size:10px;padding:2px;border-radius:7px}
@@ -156,6 +157,7 @@
           <ul id="sugg" class="sugg" role="listbox" hidden></ul>
           <input id="guess" autocomplete="off" role="combobox" aria-controls="sugg" aria-expanded="false" aria-label="Pokémon" data-tp="ph">
           <button id="send" class="pri" data-t="send" data-nosfx>Indovina</button>
+          <button id="skip" data-t="skip" data-nosfx hidden>Salta</button>
           <button id="give" data-t="give" data-nosfx>Mi arrendo</button>
         </div>
         <div id="done" class="done" hidden></div>
@@ -194,10 +196,10 @@ const {store,$,esc,norm,toast}=PX;
 const D={
  it:{title:'Indovina il Pokémon',classic:'Classico',dex:'Pokédex',shadow:'Sagoma',cry:'Verso',ident:'Identikit',daily:'Giornaliero',infinite:'Infinito',archive:'Archivio',
   pCry:'Di quale Pokémon è questo verso?',pIdent:'Chi è? Parti dalle statistiche base',archDay:d=>'📅 Archivio · '+d,archNote:'Sfida dell’archivio: non cambia le statistiche né la serie.',backArch:'← Torna all’archivio',
-  howCry:'Premi ▶ e ascolta il verso, tutte le volte che vuoi. Con gli errori arrivano gli aiuti: generazione, tipo e infine la sagoma. Tentativi illimitati.',
-  howIdent:'Si parte dalle statistiche base. A ogni errore si svela un indizio in più: mosse, abilità, tipo, generazione, misure e infine la sagoma. Tentativi illimitati.',
+  howCry:'Premi ▶ e ascolta il verso, tutte le volte che vuoi. Con gli errori arrivano gli aiuti: generazione, tipo e infine la sagoma. Se non hai idee premi Salta: conta come un errore. Tentativi illimitati.',
+  howIdent:'Si parte dalle statistiche base. A ogni errore si svela un indizio in più: mosse, abilità, tipo, generazione, misure e infine la sagoma. Se non hai idee premi Salta: conta come un errore. Tentativi illimitati.',
   st:['PS','Attacco','Difesa','Att. Sp.','Dif. Sp.','Velocità'],total:'Totale',hMoves:'Mosse',hAbil:'Abilità',hType:'Tipo',hGen:'Generazione',hSize:'Altezza e peso',hSil:'Sagoma',hidden:'nascosta',stage:'fase evolutiva',
-  inErr:n=>n===1?'al prossimo errore':'tra '+n+' errori',playCry:'Ascolta il verso',cryVol:'Volume del verso',cryErr:'Non riesco a caricare il verso. Controlla la connessione e riprova.',send:'Indovina',give:'Mi arrendo',
+  inErr:n=>n===1?'al prossimo errore':'tra '+n+' errori',playCry:'Ascolta il verso',cryVol:'Volume del verso',cryErr:'Non riesco a caricare il verso. Controlla la connessione e riprova.',send:'Indovina',skip:'Salta',skipped:'Saltato',give:'Mi arrendo',
   ph:'Scrivi il nome di un Pokémon…',filters:'⚙ Filtri: generazioni e forme',filtersNote:'Il Pokémon da indovinare uscirà solo dalle generazioni selezionate.',formsT:'Forme',formK:{r:'Forme regionali',m:'Mega e Archeo',o:'Altre forme'},
   plusForms:' · forme incluse',wrongForm:'Pokémon giusto, ma la forma è un’altra!',formTip:' Ci sono anche forme regionali, Mega e altre forme: per trovarle scrivi per esempio “Raichu Alola” o “Mega”.',
   selAll:'Seleziona tutte',selNone:'Deseleziona tutte',save:'Salva e nuovo Pokémon',dailyNote:'Sfida del giorno: lo stesso Pokémon per tutti, da tutte le generazioni. Torna domani!',
@@ -218,10 +220,10 @@ const D={
   selected:n=>n+' Pokémon selezionati',loading:'Caricamento…',loadErr:'Impossibile caricare i dati dei Pokémon. Ricarica la pagina.',gen:'Generazione'},
  en:{title:'Guess the Pokémon',classic:'Classic',dex:'Pokédex',shadow:'Silhouette',cry:'Cry',ident:'Profile',daily:'Daily',infinite:'Infinite',archive:'Archive',
   pCry:'Which Pokémon makes this cry?',pIdent:'Who is it? Start from the base stats',archDay:d=>'📅 Archive · '+d,archNote:'Archive challenge: it doesn’t change your statistics or streak.',backArch:'← Back to the archive',
-  howCry:'Press ▶ and listen to the cry as often as you like. Mistakes unlock help: generation, type and finally the silhouette. Unlimited guesses.',
-  howIdent:'You start from the base stats. Every mistake unlocks one more clue: moves, abilities, type, generation, size and finally the silhouette. Unlimited guesses.',
+  howCry:'Press ▶ and listen to the cry as often as you like. Mistakes unlock help: generation, type and finally the silhouette. No idea? Press Skip: it counts as a mistake. Unlimited guesses.',
+  howIdent:'You start from the base stats. Every mistake unlocks one more clue: moves, abilities, type, generation, size and finally the silhouette. No idea? Press Skip: it counts as a mistake. Unlimited guesses.',
   st:['HP','Attack','Defense','Sp. Atk','Sp. Def','Speed'],total:'Total',hMoves:'Moves',hAbil:'Abilities',hType:'Type',hGen:'Generation',hSize:'Height and weight',hSil:'Silhouette',hidden:'hidden',stage:'evolution stage',
-  inErr:n=>n===1?'at the next mistake':'in '+n+' mistakes',playCry:'Play the cry',cryVol:'Cry volume',cryErr:'Could not load the cry. Check your connection and try again.',send:'Guess',give:'Give up',
+  inErr:n=>n===1?'at the next mistake':'in '+n+' mistakes',playCry:'Play the cry',cryVol:'Cry volume',cryErr:'Could not load the cry. Check your connection and try again.',send:'Guess',skip:'Skip',skipped:'Skipped',give:'Give up',
   ph:'Type a Pokémon name…',filters:'⚙ Filters: generations and forms',filtersNote:'The mystery Pokémon will only come from the selected generations.',formsT:'Forms',formK:{r:'Regional forms',m:'Mega and Primal',o:'Other forms'},
   plusForms:' · forms included',wrongForm:'Right Pokémon, but a different form!',formTip:' Regional forms, Megas and other forms are in too: to find them type for example “Raichu Alola” or “Mega”.',
   selAll:'Select all',selNone:'Unselect all',save:'Save and new Pokémon',dailyNote:'Daily challenge: the same Pokémon for everyone, from every generation. Come back tomorrow!',
@@ -263,6 +265,8 @@ const KS=['classic','dex','shadow','cry','ident'],cap=s=>s[0].toUpperCase()+s.sl
 const FORMS0='2026-12-24',FK=['r','m','o'];
 const withForms=()=>kind==='classic'||kind==='shadow'||kind==='ident';
 const playable=p=>kind!=='ident'||X.p[p.id].a.length>0; // senza abilità note niente Identikit
+const SKIP={id:0,skip:true},LAST=6; // LAST = errori che svelano l'ultimo indizio
+const canSkip=()=>kind==='cry'||kind==='ident';
 let formSel=new Set(store.get('p-forms',FK));
 const poolOf=(G,F)=>(withForms()?A:P).filter(p=>G.has(p.g)&&(!p.k||F.has(p.k))&&playable(p));
 let P=[],A=[],BY={},X=null,kind='classic',daily=true,arch=null,showCal=false,cur=null,gensSel=new Set(store.get('p-gens',[1,2,3,4,5,6,7,8,9])),recent=[];
@@ -301,7 +305,7 @@ function startDaily(){
   const s=PX.dayGet(kind,date)||{date,guesses:[],over:false,won:false};
   const list=withForms()&&date>=FORMS0?A.filter(playable):P;
   const ans=list[PX.hash(kind+'-'+date)%list.length];
-  cur={ans,guesses:s.guesses.map(id=>BY[id]).filter(Boolean),over:s.over,won:s.won,date,late:!!arch,seed:PX.hash('z'+kind+date),fresh:-1};
+  cur={ans,guesses:s.guesses.map(id=>id===0?SKIP:BY[id]).filter(Boolean),over:s.over,won:s.won,date,late:!!arch,seed:PX.hash('z'+kind+date),fresh:-1};
   render();
 }
 function saveDaily(){if(daily)PX.daySet(kind,{date:cur.date,guesses:cur.guesses.map(p=>p.id),over:cur.over,won:cur.won,...(cur.late?{late:true}:{})})}
@@ -358,6 +362,11 @@ function submit(){
   saveDaily();render();if(cur.over)PX.finished(cur.won,cur.guesses.length);
   $('guess').focus();
 }
+$('skip').onclick=()=>{
+  if(!cur||cur.over||!canSkip()||cur.guesses.length>=LAST)return;
+  picked=null;$('guess').value='';closeSugg();
+  cur.guesses.push(SKIP);PX.sfx('skip');saveDaily();render();
+};
 $('give').onclick=()=>{if(!cur||cur.over)return;cur.gaveUp=true;finish(false);render()};
 function finish(won){
   cur.over=true;cur.won=won;PX.sfx(won?'win':'lose');
@@ -438,6 +447,7 @@ function render(){
         [4,L().hGen,pill(a.g)+pill(L().stage+' '+a.s)],[5,L().hSize,pill(fmtH(a.h))+pill(fmtW(a.w))],[6,L().hSil,silH(a.id)]]);
   }else $('clue').innerHTML='';
   $('guess').disabled=cur.over;$('guessRow').hidden=cur.over;
+  $('skip').hidden=!canSkip()||n>=LAST; // finiti gli indizi, saltare non serve più
   $('tries').textContent=L().tries(n);
   // tentativi
   if(kind==='classic'){
@@ -445,7 +455,7 @@ function render(){
     $('out').innerHTML=n?`<div class="grid"><table><thead><tr>${L().cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
       <div class="legend"><span><i style="background:var(--ok)"></i>${esc(L().legOk)}</span><span><i style="background:var(--mid)"></i>${esc(L().legMid)}</span><span><i style="background:var(--bad)"></i>${esc(L().legBad)}</span></div>`:'';
   }else{
-    $('out').innerHTML=`<ul class="wrongs">${cur.guesses.slice().reverse().map(g=>`<li class="${g.id===a.id?'win':''}"><img src="${SPR(g.id)}" alt="">${esc(pName(g))}</li>`).join('')}</ul>`;
+    $('out').innerHTML=`<ul class="wrongs">${cur.guesses.slice().reverse().map(g=>g.skip?`<li class="skip">⏭ ${esc(L().skipped)}</li>`:`<li class="${g.id===a.id?'win':''}"><img src="${SPR(g.id)}" alt="">${esc(pName(g))}</li>`).join('')}</ul>`;
   }
   cur.fresh=-1;
   renderDone();renderStats();
