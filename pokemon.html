@@ -48,10 +48,10 @@
 .wrongs li.skip{background:var(--no);padding:3px 12px;min-height:38px}
 .tries{font-size:14px;color:var(--mute);margin:16px 0 8px}
 /* classico */
-.grid{overflow-x:auto;margin-top:4px}
+.grid{overflow-x:auto;margin-top:4px;container-type:inline-size}
 .grid table{border-collapse:separate;border-spacing:5px;min-width:640px;width:100%}
 .grid th{font-size:12px;font-weight:800;color:var(--mute);text-align:center;padding:0 2px 4px;border-bottom:3px solid var(--line)}
-.grid td{height:66px;text-align:center;font-size:13px;font-weight:800;border-radius:10px;color:#fff;padding:4px;position:relative;line-height:1.2}
+.grid td{height:66px;text-align:center;font-size:13px;font-weight:800;border-radius:10px;color:#fff;padding:4px;position:relative;line-height:1.2;white-space:pre-line}
 .grid td.pk{background:var(--panel2);color:var(--ink);width:80px}
 .grid td.pk img{width:52px;height:52px;object-fit:contain;display:block;margin:0 auto}
 .grid td.pk span{font-size:11px;display:block}
@@ -108,6 +108,15 @@
 .hints .sil{width:130px;height:130px;background:radial-gradient(circle,#fff,#8fc7ee);border-radius:12px;padding:8px;object-fit:contain}
 .hints .sil img{width:100%;height:100%;object-fit:contain;filter:brightness(0)}
 @media(prefers-reduced-motion:reduce){.on .wave i{animation:none;transform:scaleY(.6)}}
+/* colonna stretta su schermi medi: tabella compatta, senza scorrere di lato */
+@media(min-width:701px){@container(max-width:660px){
+  .grid table{min-width:0;border-spacing:3px;table-layout:fixed}
+  .grid th{font-size:10px;padding:0 0 4px;letter-spacing:-.2px}
+  .grid td{font-size:12px;padding:3px 1px}
+  .grid td.pk{width:auto}
+  .grid td.pk span{font-size:10px;overflow-wrap:anywhere}
+  .grid .ty{font-size:10px;padding:3px 0;display:block;margin:0 2px;letter-spacing:-.3px}
+}}
 @media(max-width:700px){
   .cryb{padding:12px;gap:12px}#cryPlay{width:62px;height:62px;font-size:25px}
   .wave{height:46px}
@@ -130,6 +139,7 @@
   .grid td b{font-size:15px}
   .grid .ty{padding:2px 0;font-size:7.5px;letter-spacing:-.4px;overflow-wrap:anywhere;border-width:1px;border-radius:6px;display:block}
   .grid td:not(.pk){font-size:9px;letter-spacing:-.2px}
+  .grid td:nth-child(4){font-size:8px;letter-spacing:-.4px;padding:2px 0}
   .done .art img{width:96px;height:96px}
 }
 </style>
@@ -212,7 +222,7 @@ const D={
   howT:'Come si gioca',credits:'Dati e immagini da',fan:'fan project non ufficiale',
   pClassic:'Indovina il Pokémon!',pDex:'Quale Pokémon ha questa descrizione?',pShadow:'Di quale Pokémon è la sagoma?',
   shadowSub:'A ogni tentativo l’immagine si allarga un po’.',
-  howClassic:'Scrivi un Pokémon qualsiasi: per ogni caratteristica vedi se coincide con quello misterioso. Verde = giusto, giallo = in parte (il tipo c’è ma nell’altra posizione), rosso = sbagliato. Le frecce dicono se il valore giusto è più alto ↑ o più basso ↓.',
+  howClassic:'Scrivi un Pokémon qualsiasi: per ogni caratteristica vedi se coincide con quello misterioso. Verde = giusto, giallo = in parte (il tipo c’è ma nell’altra posizione, oppure solo uno dei colori coincide), rosso = sbagliato. Il colore può essere doppio, se il Pokémon ha due colori ben visibili. Le frecce dicono se il valore giusto è più alto ↑ o più basso ↓.',
   howDex:'Leggi la descrizione del Pokédex (il nome è nascosto con ???) e indovina di quale Pokémon si tratta. Tentativi illimitati.',
   howShadow:'Guarda la sagoma ingrandita: a ogni tentativo sbagliato si vede un po’ di più. Tentativi illimitati.',
   cols:['Pokémon','Tipo 1','Tipo 2','Colore','Fase evolutiva','Generazione','Altezza','Peso'],
@@ -236,7 +246,7 @@ const D={
   howT:'How to play',credits:'Data and images from',fan:'unofficial fan project',
   pClassic:'Guess the Pokémon!',pDex:'Which Pokémon has this description?',pShadow:'Whose silhouette is this?',
   shadowSub:'Every guess zooms the picture out a little.',
-  howClassic:'Type any Pokémon: each trait shows whether it matches the mystery one. Green = right, yellow = partial (the type is there but in the other slot), red = wrong. Arrows tell you if the right value is higher ↑ or lower ↓.',
+  howClassic:'Type any Pokémon: each trait shows whether it matches the mystery one. Green = right, yellow = partial (the type is there but in the other slot, or only one of the colors matches), red = wrong. Color can be double, when a Pokémon has two clearly visible colors. Arrows tell you if the right value is higher ↑ or lower ↓.',
   howDex:'Read the Pokédex entry (the name is hidden as ???) and guess which Pokémon it is. Unlimited guesses.',
   howShadow:'Look at the zoomed-in silhouette: every wrong guess shows a bit more. Unlimited guesses.',
   cols:['Pokémon','Type 1','Type 2','Color','Evolution stage','Generation','Height','Weight'],
@@ -256,7 +266,7 @@ const TYPES={normal:['Normale','Normal'],fighting:['Lotta','Fighting'],flying:['
 const TC={normal:'#9fa19f',fighting:'#ff8000',flying:'#81b9ef',poison:'#9141cb',ground:'#915121',rock:'#afa981',bug:'#91a119',ghost:'#704170',steel:'#60a1b8',
  fire:'#e62829',water:'#2980ef',grass:'#3fa129',electric:'#e0ac00',psychic:'#ef4179',ice:'#3dcef3',dragon:'#5060e1',dark:'#624d4e',fairy:'#ef70ef'};
 const COLORS={black:['Nero','Black'],blue:['Blu','Blue'],brown:['Marrone','Brown'],gray:['Grigio','Gray'],green:['Verde','Green'],pink:['Rosa','Pink'],
- purple:['Viola','Purple'],red:['Rosso','Red'],white:['Bianco','White'],yellow:['Giallo','Yellow']};
+ purple:['Viola','Purple'],red:['Rosso','Red'],white:['Bianco','White'],yellow:['Giallo','Yellow'],orange:['Arancione','Orange'],beige:['Beige','Beige']};
 const li=()=>PX.lang==='it'?0:1;
 const tName=t=>t?(TYPES[t]?.[li()]||t):L().none;
 const cName=c=>COLORS[c]?.[li()]||c;
@@ -280,7 +290,7 @@ const statKey=()=>'p-'+kind+(daily?'-d':'-i');
 
 PX.setupLang(D,()=>{if(P.length){render();renderGens();drawCal()}});
 $('prompt').textContent=L().loading;
-Promise.all(['data/pokemon.json','data/extra.json?v=2','data/forms.json?v=2'].map(u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()}))).then(([d,x,fo])=>{
+Promise.all(['data/pokemon.json?v=4','data/extra.json?v=2','data/forms.json?v=5'].map(u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()}))).then(([d,x,fo])=>{
   P=d;X=x;A=d.concat(fo);A.forEach(p=>{BY[p.id]=p;p.n=norm(p.en+' '+p.it)});
   renderGens();route();
 }).catch(()=>{$('prompt').textContent=L().loadErr});
@@ -388,12 +398,18 @@ function finish(won){
 
 /* ---------- disegno ---------- */
 function cmpNum(a,b){return a===b?['ok','']:['bad',b>a?'↑':'↓']}
+/* colore: uno o due (c, c2), l'ordine non conta; verde = stessi colori, giallo = almeno uno in comune */
+const cols=p=>p.c2?[p.c,p.c2]:[p.c];
+function colCell(g,a){
+  const x=cols(g),y=cols(a),n=x.filter(c=>y.includes(c)).length;
+  return [n&&x.length===y.length&&n===x.length?'ok':n?'mid':'bad',x.map(cName).join('\n')];
+}
 function cells(g){
   const a=cur.ans,[t1,t2]=[g.t[0],g.t[1]||null],[a1,a2]=[a.t[0],a.t[1]||null];
   const c1=t1===a1?'ok':t1===a2?'mid':'bad';
   const c2=t2===a2?'ok':(t2&&t2===a1)?'mid':'bad';
   const gen=cmpNum(g.g,a.g),h=cmpNum(g.h,a.h),w=cmpNum(g.w,a.w);
-  return [[c1,tName(t1),'',t1],[c2,tName(t2),'',t2],[g.c===a.c?'ok':'bad',cName(g.c)],[g.s===a.s?'ok':'bad',String(g.s)],
+  return [[c1,tName(t1),'',t1],[c2,tName(t2),'',t2],colCell(g,a),[g.s===a.s?'ok':'bad',String(g.s)],
     [gen[0],String(g.g),gen[1]],[h[0],fmtH(g.h),h[1]],[w[0],fmtW(g.w),w[1]]];
 }
 function redact(text,p){
