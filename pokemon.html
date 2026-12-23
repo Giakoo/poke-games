@@ -285,13 +285,13 @@ const SKIP={id:0,skip:true},LAST=6; // LAST = errori che svelano l'ultimo indizi
 const canSkip=()=>kind==='cry'||kind==='ident';
 let formSel=new Set(store.get('p-forms',FK));
 const poolOf=(G,F)=>(withForms()?A:P).filter(p=>G.has(p.g)&&(!p.k||F.has(p.k))&&playable(p));
-let P=[],A=[],BY={},X=null,kind='classic',daily=true,arch=null,showCal=false,cur=null,gensSel=new Set(store.get('p-gens',[1,2,3,4,5,6,7,8,9])),recent=[];
+let P=[],A=[],BY={},X=null,SG={},kind='classic',daily=true,arch=null,showCal=false,cur=null,gensSel=new Set(store.get('p-gens',[1,2,3,4,5,6,7,8,9])),recent=[];
 const statKey=()=>'p-'+kind+(daily?'-d':'-i');
 
 PX.setupLang(D,()=>{if(P.length){render();renderGens();drawCal()}});
 $('prompt').textContent=L().loading;
-Promise.all(['data/pokemon.json?v=4','data/extra.json?v=2','data/forms.json?v=5'].map(u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()}))).then(([d,x,fo])=>{
-  P=d;X=x;A=d.concat(fo);A.forEach(p=>{BY[p.id]=p;p.n=norm(p.en+' '+p.it)});
+Promise.all(['data/pokemon.json?v=4','data/extra.json?v=2','data/forms.json?v=5'].map(u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()})).concat(fetch('data/sagome.json?v=1').then(r=>r.ok?r.json():{}).catch(()=>({})))).then(([d,x,fo,sg])=>{
+  P=d;X=x;SG=sg;A=d.concat(fo);A.forEach(p=>{BY[p.id]=p;p.n=norm(p.en+' '+p.it)});
   renderGens();route();
 }).catch(()=>{$('prompt').textContent=L().loadErr});
 
@@ -457,7 +457,9 @@ function render(){
   if(kind==='dex'){
     $('clue').innerHTML=`<div class="dexbox"><div class="lights" aria-hidden="true"><span class="big"></span><span class="sm" style="background:#f04"></span><span class="sm" style="background:#fd0"></span><span class="sm" style="background:#2c5"></span></div><div class="lcd"><b>No. ??? · ???</b>${esc(redact(PX.lang==='it'?a.di:a.de,a))}</div></div>`;
   }else if(kind==='shadow'){
-    const r=PX.rng(cur.seed),ox=25+r()*50,oy=25+r()*50;
+    const r=PX.rng(cur.seed),v=SG[a.id]; // inquadrature controllate: mai tutte nere
+    let ox=25+r()*50,oy=25+r()*50;
+    if(v){const i=Math.floor(r()*v.length/2)*2;ox=v[i];oy=v[i+1]}
     const wrong=cur.guesses.filter(p=>p.id!==a.id).length;
     const sc=cur.over?1:Math.max(1,3.2-wrong*0.3);
     $('clue').innerHTML=`<div class="shadow${cur.over?' shown':''}"><img src="${ART(a.id)}" alt="" style="transform-origin:${ox}% ${oy}%;transform:scale(${sc})" draggable="false"></div><p class="sub">${esc(L().shadowSub)}</p>`;
