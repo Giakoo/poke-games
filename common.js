@@ -260,5 +260,5 @@ const PX = (() => {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountSfx); else mountSfx();
   const sfxActive = () => sOn && sVol > 0;
 
-  return { store, $, esc, norm, dayKey, hash, rng, untilMidnight, toast, placeSugg, setupLang, copy, addResult, sfx, sfxActive, musicHold, KINDS, validDay, dayGet, daySet, fmtDay, calendar, badges, finished, get lang() { return lang } };
+  return { store, $, esc, norm, dayKey, hash, rng, untilMidnight, toast, placeSugg, setupLang, copy, addResult, sfx, sfxActive, musicHold, KINDS, validDay, dayGet, daySet, fmtDay, calendar, badges, finished, onLang: f => listeners.push(f), get lang() { return lang } };
 })();
