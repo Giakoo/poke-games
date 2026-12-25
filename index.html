@@ -73,7 +73,7 @@ main{overflow-x:clip}
 #rotom .arm.l{right:calc(100% - 6px - var(--in,0px));transform-origin:100% 30%}
 #rotom.on .fr,#rotom.on .face{opacity:1}
 #rotom.on .tip,#rotom.on .toe,#rotom.on .arm{transform:none;transition:transform .4s cubic-bezier(.2,1.9,.4,1) .1s}
-#rotom .iris{transform:translate(var(--ex,0px),var(--ey,0px));transition:transform .12s}
+
 .card.poss{translate:none}
 @media(prefers-reduced-motion:no-preference){
   .card.poss,#rotom.on{animation:float 1.8s ease-in-out infinite}
@@ -282,15 +282,23 @@ let settle=()=>{}; // a scorrimento finito Rotom entra nella scheda sotto il mou
   };
   function enter(c){
     if(c===cur)return;clearTimeout(off);cur?.classList.remove('poss');R.classList.remove('on');cur=c;if(!c)return;
-    place();if(cur!==c)return;R.dataset.f=[...C.children].indexOf(c);void R.offsetWidth;c.classList.add('poss');R.classList.add('on');
+    place();if(cur!==c)return;R.dataset.f=[...C.children].indexOf(c);void R.offsetWidth;c.classList.add('poss');R.classList.add('on');if(!eyeOn){eyeT=0;eyeOn=requestAnimationFrame(look)}
   }
   const card=e=>e.target.closest?.('.card')||null;
   C.addEventListener('pointerover',e=>{if(e.pointerType==='mouse'&&!moving)enter(card(e))});
   C.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')enter(null)});
-  C.addEventListener('pointermove',e=>{ // gli occhi seguono il mouse
-    if(e.pointerType!=='mouse')return;if(!moving)enter(card(e));if(!cur)return;const r=cur.getBoundingClientRect(),q=(v,m)=>Math.max(-m,Math.min(m,v));
-    R.style.setProperty('--ex',q((e.clientX-r.left-parseFloat(R.style.getPropertyValue('--fx')))/r.width*60,20)+'px');R.style.setProperty('--ey',q((e.clientY-r.top-cur.querySelector('.ill').offsetHeight)/r.height*80,32)+'px');
-  });
+  C.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!moving)enter(card(e))});
+  // gli occhi inseguono il mouse un po' a ogni fotogramma, così restano fluidi anche con movimenti veloci
+  const FC=R.querySelector('.face'),IR=R.querySelectorAll('.iris');let mx=null,my=0,ex=0,ey=0,eyeT=0,eyeOn=0;
+  addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){mx=e.clientX;my=e.clientY}},{passive:true});
+  const look=t=>{
+    if(!cur){eyeOn=0;return}
+    const dt=Math.min(50,t-(eyeT||t));eyeT=t;let tx=0,ty=0;
+    if(mx!==null){const r=FC.getBoundingClientRect(),x=mx-r.left-r.width/2,y=my-r.top-r.height/2,d=Math.hypot(x,y)||1,k=Math.tanh(d/130)/d;tx=x*k*22;ty=y*k*34}
+    const q=1-Math.exp(-dt/75);ex+=(tx-ex)*q;ey+=(ty-ey)*q;
+    for(const i of IR)i.setAttribute('transform',`translate(${ex.toFixed(2)} ${ey.toFixed(2)})`);
+    eyeOn=requestAnimationFrame(look);
+  };
   C.addEventListener('click',e=>{if(e.pointerType!=='mouse'&&card(e)){enter(card(e));clearTimeout(off);off=setTimeout(()=>enter(null),2200)}}); // col dito: quando tocchi la scheda
   C.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))enter(card(e))});
   C.addEventListener('focusout',()=>{if(!C.matches(':hover'))enter(null)});
