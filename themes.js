@@ -271,15 +271,15 @@ html[data-fest] .today{--gt:${t.gt ? '#17253a' : '#fff'};max-width:none;margin-b
 html[data-fest] .today::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:20px;background:${tile(120, 20, `<path d='M0 0H120V8Q113 18 104 10Q96 5 90 12Q82 22 72 11Q64 4 56 10Q46 18 38 9Q30 4 23 12Q11 20 0 8z' fill='${t.gr}'/>`)} repeat-x;pointer-events:none}
 ${t.gt ? 'html[data-fest] .today .clock{color:inherit}html[data-fest] .today .dots i{background:#0001;border-color:#17253a99}html[data-fest] .today .dots i.on{background:#e0202e;border-color:#e0202e}' : ''}
 html[data-fest] body[data-g] footer{position:relative;background:var(--house2);opacity:1;width:fit-content;max-width:calc(100% - 16px);margin:0 auto 14px;padding:12px 16px;border-radius:14px}
-.festmon{position:absolute;left:4%;bottom:3px;max-height:58px;max-width:70px;filter:drop-shadow(0 3px 0 #0004)}
+.festmon{position:absolute;left:4%;bottom:3px;max-height:112px;max-width:130px;filter:drop-shadow(0 3px 0 #0004)}
 @media(min-width:761px){#festScene:not(.fix) svg{-webkit-mask-image:linear-gradient(90deg,#0004 0 42%,#000 58%),linear-gradient(0deg,#000 0 8px,#0000 24px);mask-image:linear-gradient(90deg,#0004 0 42%,#000 58%),linear-gradient(0deg,#000 0 8px,#0000 24px)}html[data-fest] .hero>div:first-child{padding-bottom:26px;text-shadow:0 1px 3px #0009}html[data-fest] .festpill{text-shadow:none}}
 @media(max-width:760px){html[data-fest] .hero{padding-bottom:104px}#festScene{height:152px}#festWalk{max-height:68px}}
-@media(max-width:700px){#festGar{height:30px;background-size:auto 30px}html[data-fest] body.gar header{padding-top:32px}.festpill{font-size:14px;margin-bottom:8px}.festmon{max-height:44px;max-width:50px;left:3%}html[data-fest] .today{padding:12px 12px 4px}}
+@media(max-width:700px){#festGar{height:30px;background-size:auto 30px}html[data-fest] body.gar header{padding-top:32px}.festpill{font-size:14px;margin-bottom:8px}.festmon{max-height:64px;max-width:76px;left:3%}html[data-fest] .today{padding:12px 12px 4px}}
 @media(prefers-reduced-motion:reduce){#festFx{display:none}#festWalk{animation:none;left:62%}}
 ${t.pc ? 'html[data-fest] ' + t.pc.replace('}#', '}html[data-fest] #') : ''}`;
   if (t.hat) css += `\nhtml[data-fest] header .ball::before{content:"";position:absolute;left:50%;bottom:72%;width:.95em;height:.8em;transform:translateX(-50%) rotate(-8deg);background:${uri(svg(52, 42, '0 0 52 42', HATS[t.hat]))} center bottom/contain no-repeat;z-index:1}`;
   if (t.snow) css += `\nhtml[data-fest] .card .ill::after{content:"";position:absolute;top:0;left:0;right:0;height:22px;background:${tile(120, 22, `<path d='M0 0H120V9Q113 20 104 11Q96 6 90 14Q82 24 72 12Q64 5 56 11Q46 19 38 10Q30 5 23 13Q11 22 0 9z' fill='#fff'/>`)} repeat-x}`;
-  if (t.bg === 'web') css += `\nhtml[data-fest] .card .ill::after{content:"";position:absolute;top:0;right:0;width:70px;height:70px;background:${WEB(0, .55)} 0 0/contain no-repeat;pointer-events:none}`;
+  if (t.bg === 'web') css += `\nhtml[data-fest] .card .ill::after{content:"";position:absolute;top:0;right:0;width:96px;height:96px;background:${WEB(0, .55)} 0 0/contain no-repeat;pointer-events:none}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   if (on) R.dataset.fest = id;
 
