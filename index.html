@@ -181,10 +181,17 @@ let page=0,moving=0;
 try{page=Math.min(PAGES-1,Math.max(0,+sessionStorage.getItem('phx-pag')||0))}catch{}
 const step=()=>$('cards').clientWidth+parseFloat(getComputedStyle($('cards')).columnGap);
 function mark(){$('tabs').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-current',i===page));try{sessionStorage.setItem('phx-pag',page)}catch{}}
+const SLIDE=1100; // durata dello scorrimento in millesimi
+function stop(){cancelAnimationFrame(moving);moving=0;$('cards').style.scrollSnapType=''}
 function go(p,quick){
-  page=(p+PAGES)%PAGES;mark();clearTimeout(moving);moving=setTimeout(()=>{moving=0},700);
-  $('cards').scrollTo({left:page*step(),behavior:quick||matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
+  page=(p+PAGES)%PAGES;mark();stop();
+  const c=$('cards'),from=c.scrollLeft,to=page*step();
+  if(quick||matchMedia('(prefers-reduced-motion:reduce)').matches){c.scrollTo({left:to,behavior:'instant'});return}
+  c.style.scrollSnapType='none';let t0=0;
+  const f=t=>{t0=t0||t;const k=Math.min(1,(t-t0)/SLIDE),e=k<.5?4*k*k*k:1-(2-2*k)**3/2;c.scrollLeft=from+(to-from)*e;if(k<1)moving=requestAnimationFrame(f);else stop()};
+  moving=requestAnimationFrame(f);
 }
+for(const e of ['touchstart','wheel'])$('cards').addEventListener(e,()=>{if(moving)stop()},{passive:true}); // il dito ha la precedenza
 $('prev').onclick=()=>go(page-1);$('nextG').onclick=()=>go(page+1); // dall'ultima si torna alla prima
 $('tabs').onclick=e=>{const b=e.target.closest('[data-p]');if(b)go(+b.dataset.p)};
 $('cards').addEventListener('scroll',()=>{if(moving)return;const p=Math.round($('cards').scrollLeft/step());if(p!==page&&p<PAGES){page=p;mark()}},{passive:true}); // scorrendo col dito
