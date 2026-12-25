@@ -215,7 +215,8 @@ const FEST = (() => {
   const id = forced === 'normale' || T[forced] ? forced : themeFor(Y, now.getMonth() + 1, now.getDate()) || 'normale';
   let plus = 0; try { plus = forced === 'normale' ? +sessionStorage.getItem('phx-piu') || 0 : 0 } catch {}
   const t = T[id] || baseTheme(utc(Y, now.getMonth() + 1, now.getDate()) / DAY + plus);
-  const api = { id, themeFor, easter, LUNAR, T, monsOf, landOf, pics: () => null, cards() {}, names: Object.keys(T) };
+  const api = { id, themeFor, easter, LUNAR, T, monsOf, landOf, pics: () => null, cards() {}, names: Object.keys(T),
+    get on() { return on }, land: T[id] ? -1 : landOf(utc(Y, now.getMonth() + 1, now.getDate()) / DAY + plus) }; // per la Poké Ball d'entrata (anim.js)
 
   if (id === 'lunare') {
     let k = -1; try { k = ZOO.findIndex(a => a[0] === sessionStorage.getItem('phx-animale')) } catch {}
@@ -370,6 +371,7 @@ ${t.pc ? 'html[data-fest] ' + t.pc.replace('}#', '}html[data-fest] #') : ''}`;
     e.preventDefault(); e.stopImmediatePropagation(); PX.sfx('click');
     const name = (tab ? a : a.closest('.card').querySelector('h3')).textContent.trim();
     try { sessionStorage.setItem('phx-pesce', JSON.stringify({ name, href: new URL(a.href, location.href).href })) } catch {}
+    if (!tab && typeof ANIM !== 'undefined') return ANIM.go(to);
     setTimeout(() => { location.href = to; if (tab) setTimeout(fishNote, 60) }, 140);
   }
   function set(v) { on = v; PX.store.set('fest', on); draw(); dispatchEvent(new Event('fest')) }

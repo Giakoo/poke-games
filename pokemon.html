@@ -2,6 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="dark">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Indovina il Pokémon</title>
 <meta name="description" content="5 sfide al giorno: attributi, Pokédex, sagoma, verso e identikit. Riesci a scoprire chi è?">
@@ -21,7 +22,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600;700&family=Nunito:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="style.css?v=11">
-<script src="themes.js?v=9"></script>
+<script src="themes.js?v=11"></script>
+<script src="anim.js?v=5"></script>
 <style>
 #game{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px}
 @media(max-width:900px){#game{grid-template-columns:minmax(0,1fr)}}
@@ -58,11 +60,12 @@
 .grid td.pk span{font-size:11px;display:block}
 .grid td.ok{background:var(--ok)}.grid td.mid{background:var(--mid);color:#18181c}.grid td.bad{background:var(--bad)}
 .grid td b{display:block;font-size:20px;line-height:1}
-.grid tr.new td{animation:flip .45s both}
-.grid tr.new td:nth-child(2){animation-delay:.08s}.grid tr.new td:nth-child(3){animation-delay:.16s}.grid tr.new td:nth-child(4){animation-delay:.24s}
-.grid tr.new td:nth-child(5){animation-delay:.32s}.grid tr.new td:nth-child(6){animation-delay:.4s}.grid tr.new td:nth-child(7){animation-delay:.48s}.grid tr.new td:nth-child(8){animation-delay:.56s}
-@keyframes flip{from{transform:rotateX(90deg);opacity:.2}}
-@media(prefers-reduced-motion:reduce){.grid tr.new td{animation:none}}
+.grid tr.new td{animation:flip .4s both}
+.grid tr.new td:nth-child(2){animation-delay:0.21s}.grid tr.new td:nth-child(3){animation-delay:0.42s}.grid tr.new td:nth-child(4){animation-delay:0.63s}.grid tr.new td:nth-child(5){animation-delay:0.84s}.grid tr.new td:nth-child(6){animation-delay:1.05s}.grid tr.new td:nth-child(7){animation-delay:1.26s}.grid tr.new td:nth-child(8){animation-delay:1.47s}
+.done.later{animation:later .4s 1.8s both}
+@keyframes later{from{opacity:0;transform:translateY(16px)}}
+@keyframes flip{from{transform:rotateX(90deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.grid tr.new td,.done.later{animation:none}}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:8px}
 .legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px}
 /* lista tentativi */
@@ -206,7 +209,7 @@
 <footer><span data-t="credits">Dati e immagini da</span> <a href="https://pokeapi.co">PokeAPI</a> · <span data-t="fan">fan project non ufficiale</span></footer>
 <div id="msg" hidden></div>
 
-<script src="common.js?v=14"></script>
+<script src="common.js?v=15"></script>
 <script>
 {
 const {store,$,esc,norm,toast}=PX;
@@ -376,7 +379,7 @@ function submit(){
   const same=(p.sp||p.id)===(cur.ans.sp||cur.ans.id);
   if(p.id===cur.ans.id||(same&&kind==='classic'&&cells(p).every(x=>x[0]==='ok')))finish(true);
   else{PX.sfx(same?'ok':'bad');if(same)toast(L().wrongForm)}
-  saveDaily();render();if(cur.over)PX.finished(cur.won,cur.guesses.length);
+  saveDaily();render();if(cur.over){const w=cur.won,k=cur.guesses.length;setTimeout(()=>PX.finished(w,k),kind==='classic'?1200:0)}
   $('guess').focus();
 }
 $('skip').onclick=()=>{
@@ -386,7 +389,10 @@ $('skip').onclick=()=>{
 };
 $('give').onclick=()=>{if(!cur||cur.over)return;cur.gaveUp=true;finish(false);render()};
 function finish(won){
-  cur.over=true;cur.won=won;PX.sfx(won?'win':'lose');
+  cur.over=true;cur.won=won;
+  // nel Classico la vittoria aspetta che si siano girate tutte le caselle
+  const c=cur,wait=won&&kind==='classic'&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(wait)setTimeout(()=>{if(cur===c)PX.sfx('win')},1800);else PX.sfx(won?'win':'lose');
   if(cur.late)return; // l'archivio non tocca statistiche e serie
   const st=store.get(statKey(),{played:0,tries:0,streak:0,best:0,last:''});
   const yest=(()=>{const d=new Date();d.setDate(d.getDate()-1);return PX.dayKey(d)})();
@@ -487,6 +493,7 @@ function render(){
   }else{
     $('out').innerHTML=`<ul class="wrongs">${cur.guesses.slice().reverse().map(g=>g.skip?`<li class="skip">⏭ ${esc(L().skipped)}</li>`:kind==='cry'?`<li class="play${g.id===a.id?' win':''}" data-cry="${g.id}"><button data-nosfx aria-label="${esc(pName(g)+': '+L().playCry)}"><img src="${SPR(g.id)}" alt="">${esc(pName(g))}</button></li>`:`<li class="${g.id===a.id?'win':''}"><img src="${SPR(g.id)}" alt="">${esc(pName(g))}</li>`).join('')}</ul>${kind==='cry'&&cur.guesses.some(g=>!g.skip)?`<p class="note" style="margin-top:10px">${esc(L().cryTip)}</p>`:''}`;
   }
+  $('done').classList.toggle('later',kind==='classic'&&cur.won&&cur.fresh>=0);
   cur.fresh=-1;
   renderDone();renderStats();
 }

@@ -156,6 +156,7 @@ const PX = (() => {
     return ctx;
   }
   function sfx(name) {
+    dispatchEvent(new CustomEvent('phx-sfx', { detail: name })); // per le animazioni (anim.js), anche a volume spento
     if (!sOn || !sVol || !SOUNDS[name] || !getCtx()) return;
     const go = () => {
       const t = ctx.currentTime + 0.03;
@@ -288,10 +289,10 @@ const PX = (() => {
     const el = e.target.closest('button,a,summary,input[type=checkbox],input[type=radio]');
     if (!el || el.closest('[data-nosfx]') || el.disabled) return;
     sfx('click');
-    // link verso un'altra pagina: aspetta che il bip finisca prima di cambiare pagina
-    if (el.tagName === 'A' && sOn && sVol && !e.defaultPrevented && !e.ctrlKey && !e.metaKey && !e.shiftKey && el.target !== '_blank') {
+    // link verso un'altra pagina: prima la transizione (che lascia finire anche il bip)
+    if (el.tagName === 'A' && !e.button && !e.defaultPrevented && !e.ctrlKey && !e.metaKey && !e.shiftKey && el.target !== '_blank') {
       const u = new URL(el.href, location.href);
-      if (u.origin === location.origin && u.pathname !== location.pathname) { e.preventDefault(); setTimeout(() => location.href = u.href, 140) }
+      if (u.origin === location.origin && u.pathname !== location.pathname) { e.preventDefault(); typeof ANIM !== 'undefined' ? ANIM.go(u.href) : setTimeout(() => location.href = u.href, 140) }
     }
   }, true);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountSfx); else mountSfx();

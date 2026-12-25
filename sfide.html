@@ -2,6 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="dark">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sfide Pokémon</title>
 <meta name="description" content="Indovina i Pokémon dai loro colori, shiny compresi, oppure scopri chi è più veloce, più alto o più forte.">
@@ -21,7 +22,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600;700&family=Nunito:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="style.css?v=11">
-<script src="themes.js?v=9"></script>
+<script src="themes.js?v=11"></script>
+<script src="anim.js?v=5"></script>
 <style>
 #game{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px}
 @media(max-width:900px){#game{grid-template-columns:minmax(0,1fr)}}
@@ -139,7 +141,7 @@
 <footer><span data-t="credits">Dati e immagini da</span> <a href="https://pokeapi.co">PokeAPI</a> · <span data-t="fan">fan project non ufficiale</span></footer>
 <div id="msg" hidden></div>
 
-<script src="common.js?v=14"></script>
+<script src="common.js?v=15"></script>
 <script>
 {
 const {store,$,esc,norm,toast}=PX;
