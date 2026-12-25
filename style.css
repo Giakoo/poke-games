@@ -9,6 +9,8 @@ body[data-g=dex]{--house:light-dark(#c8202f,#5c0f16);--house2:light-dark(#9c1623
 body[data-g=shadow]{--house:light-dark(#5b2ca0,#2a1450);--house2:light-dark(#43207a,#1c0d38)}
 body[data-g=cry]{--house:light-dark(#12806f,#0a3d36);--house2:light-dark(#0c5f52,#062824)}
 body[data-g=ident]{--house:light-dark(#b85a00,#4d2700);--house2:light-dark(#8c4400,#331a00)}
+body[data-g=palette]{--house:light-dark(#c2257a,#5a1038);--house2:light-dark(#8f1557,#3a0824)}
+body[data-g=duel]{--house:light-dark(#56751a,#2a3a0c);--house2:light-dark(#3e5610,#1a2506)}
 .cal{background:var(--panel2);border-radius:16px;padding:16px}
 .calh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 .calh h3{margin:0;font-size:24px;text-transform:capitalize}

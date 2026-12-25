@@ -55,7 +55,7 @@ const PX = (() => {
     store.set(key, st); return st;
   }
   /* ---------- sfide giornaliere: stato di oggi + archivio ---------- */
-  const KINDS = ['heardle', 'classic', 'dex', 'shadow', 'cry', 'ident'];
+  const KINDS = ['heardle', 'classic', 'dex', 'shadow', 'cry', 'ident', 'palette', 'duel'];
   const ARCH0 = '2026-12-01'; // primo giorno disponibile nell'archivio
   const dKey = k => k === 'heardle' ? 'h-day' : 'p-day-' + k;
   const validDay = d => /^\d{4}-\d{2}-\d{2}$/.test(d) && !isNaN(new Date(d + 'T12:00')) && d >= ARCH0 && d <= dayKey();
@@ -103,16 +103,18 @@ const PX = (() => {
   const archN = () => KINDS.reduce((t, k) => t + Object.values(store.get('arch-' + k, {})).filter(s => s.over && s.late).length, 0);
   const todayN = () => KINDS.filter(k => dayGet(k, dayKey())?.over).length;
   const bestDaily = () => Math.max(0, ...['h-daily', ...PK.map(k => 'p-' + k + '-d')].map(k => store.get(k, {}).best || 0));
-  const pkmnWon = () => PK.reduce((t, k) => t + wonOf('p-' + k + '-d') + wonOf('p-' + k + '-i'), 0);
+  const pkmnWon = () => PK.filter(k => k !== 'duel').reduce((t, k) => t + wonOf('p-' + k + '-d') + wonOf('p-' + k + '-i'), 0);
   const BADGES = [
     { id: 'first', ic: '🌱', c: '#3fa129', max: 1, v: () => wonOf('h-daily') + wonOf('h-inf') + pkmnWon(), it: ['Primo passo', 'Vinci la tua prima partita'], en: ['First step', 'Win your first game'] },
     { id: 'one', ic: '🎯', c: '#e62829', max: 1, v: () => store.get('one-shot', 0), it: ['Al primo colpo', 'Indovina al primo tentativo'], en: ['One shot', 'Guess right on the first try'] },
-    { id: 'all', ic: '🌈', c: '#ef4179', max: 6, v: todayN, it: ['Giornata piena', 'Completa tutte e 6 le sfide dello stesso giorno'], en: ['Full day', 'Finish all 6 challenges on the same day'] },
+    { id: 'all', ic: '🌈', c: '#ef4179', max: KINDS.length, v: todayN, it: ['Giornata piena', 'Completa tutte e 8 le sfide dello stesso giorno'], en: ['Full day', 'Finish all 8 challenges on the same day'] },
     { id: 'week', ic: '🔥', c: '#ff8000', max: 7, v: bestDaily, it: ['Settimana di fuoco', 'Vinci 7 giorni di fila in una sfida giornaliera'], en: ['Week on fire', 'Win a daily challenge 7 days in a row'] },
     { id: 'month', ic: '👑', c: '#c99a00', max: 30, v: bestDaily, it: ['Costanza', 'Vinci 30 giorni di fila in una sfida giornaliera'], en: ['Dedication', 'Win a daily challenge 30 days in a row'] },
     { id: 'ear', ic: '🎧', c: '#2980ef', max: 10, v: () => wonOf('h-daily') + wonOf('h-inf'), it: ['Orecchio d’oro', 'Indovina 10 brani nell’Heardle'], en: ['Golden ear', 'Guess 10 songs in the Heardle'] },
     { id: 'prof', ic: '📘', c: '#9141cb', max: 50, v: pkmnWon, it: ['Professore', 'Indovina 50 Pokémon'], en: ['Professor', 'Guess 50 Pokémon'] },
-    { id: 'time', ic: '⏳', c: '#1f8f86', max: 5, v: archN, it: ['Viaggio nel tempo', 'Completa 5 sfide dell’archivio'], en: ['Time travel', 'Finish 5 archive challenges'] }
+    { id: 'time', ic: '⏳', c: '#1f8f86', max: 5, v: archN, it: ['Viaggio nel tempo', 'Completa 5 sfide dell’archivio'], en: ['Time travel', 'Finish 5 archive challenges'] },
+    { id: 'paint', ic: '🎨', c: '#c2257a', max: 1, v: () => store.get('pal-perfect', 0), it: ['Occhio d’artista', 'Indovina 5 palette su 5 in una partita'], en: ['Artist’s eye', 'Guess 5 palettes out of 5 in one game'] },
+    { id: 'duel', ic: '⚔️', c: '#5a7a16', max: 15, v: () => store.get('p-duel-i', {}).best || 0, it: ['Imbattibile', 'Fai 15 di fila in Più o meno'], en: ['Unbeatable', 'Get 15 in a row in Higher or lower'] }
   ];
   function badges(quiet) {
     const got = store.get('badges', {}), fresh = [];

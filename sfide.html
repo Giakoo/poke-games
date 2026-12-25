@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sfide Pokémon</title>
+<meta name="description" content="Indovina i Pokémon dai loro colori, shiny compresi, oppure scopri chi è più veloce, più alto o più forte.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Poké Giochi">
+<meta property="og:title" content="Palette e Più o meno">
+<meta property="og:description" content="Indovina i Pokémon dai loro colori, shiny compresi, oppure scopri chi è più veloce, più alto o più forte.">
+<meta property="og:url" content="https://giakoo.github.io/poke-games/sfide.html">
+<meta property="og:image" content="https://giakoo.github.io/poke-games/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="it_IT">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="96x96" href="favicon.png">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600;700&family=Nunito:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="style.css?v=11">
+<script src="themes.js?v=8"></script>
+<style>
+#game{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px}
+@media(max-width:900px){#game{grid-template-columns:minmax(0,1fr)}}
+.screen{background:#18181c;color:#f3f3f5;border-radius:16px;padding:20px;border:6px solid var(--panel2)}
+.gens{font-size:14px;color:#a3a5b0;margin:0 0 6px}
+.prompt{font-family:"Pixelify Sans",sans-serif;font-size:24px;margin:0 0 14px;color:#fff}
+.steps{display:flex;gap:6px;margin:0 0 14px;padding:0;list-style:none;flex-wrap:wrap}
+.steps li{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;background:#33333c;color:#c9cad1;border:3px solid #0000}
+.steps li.ok{background:var(--ok);color:#fff}.steps li.no{background:var(--bad);color:#fff}.steps li.now{border-color:var(--acc);color:#fff}
+/* palette */
+.pal{display:flex;height:150px;border-radius:14px;overflow:hidden;border:5px solid var(--acc)}
+.pal i{min-width:14px}
+.pal.new i{animation:grow .5s both}
+@keyframes grow{from{transform:scaleY(0)}}
+.strip{display:flex;height:12px;border-radius:6px;overflow:hidden;width:100%;box-shadow:0 0 0 1px #0004}
+.strip i{min-width:3px}
+.reveal{display:flex;gap:16px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.reveal img{width:130px;height:130px;object-fit:contain;background:radial-gradient(circle,#ffffff30,#0000 70%);animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.3)}}
+.reveal h3{margin:0 0 4px;font-size:26px;color:var(--acc)}
+.reveal p{margin:0 0 10px;color:#c9cad1}
+.shiny{display:inline-block;background:linear-gradient(90deg,#ffe066,#ffb3d9,#9be7ff);color:#18181c;font-weight:800;border-radius:99px;padding:2px 10px;font-size:13px}
+.hints{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:7px}
+.hints li{background:#26262d;border-radius:10px;padding:8px 12px;font-size:15px;display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap}
+.hints li>b{color:var(--acc)}
+.hints li.lock{background:none;border:2px dashed #3b3b45;color:#a3a5b0;padding:6px 12px;font-size:14px}
+.hints li.lock span{margin-left:auto}
+.pill{background:#3b3b45;border-radius:99px;padding:3px 11px;font-weight:700;font-size:14px}
+.ty{display:inline-block;padding:3px 9px;border-radius:99px;color:#fff;font-size:13px;font-weight:700;text-shadow:0 1px 0 #0006;border:2px solid #fff8}
+.sil{width:120px;height:120px;background:radial-gradient(circle,#fff,#8fc7ee);border-radius:12px;padding:8px}
+.sil img{width:100%;height:100%;object-fit:contain;filter:brightness(0)}
+#guessRow{display:flex;gap:8px;margin-top:16px;position:relative;flex-wrap:wrap}
+#guess{flex:1 1 220px;min-height:48px;border-radius:10px;border:2px solid #3b3b45;background:#26262d;color:#fff;padding:0 14px;font-size:16px}
+#skip{background:#3b3b45;color:#fff}
+.tries{font-size:14px;color:var(--mute);margin:16px 0 8px}
+.wl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.wl li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:2px 10px;align-items:center;background:var(--panel2);border-radius:12px;padding:6px 10px;font-weight:800;font-size:14px;border-left:5px solid var(--bad)}
+.wl li.win{border-color:var(--ok)}
+.wl li img{width:44px;height:44px;object-fit:contain;grid-row:span 2}
+.wl li.skip{display:block;border-color:var(--no);padding:10px 12px}
+.sum{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}
+.sum li{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:#33333c;border-radius:12px;padding:6px 12px}
+.sum img{width:56px;height:56px;object-fit:contain;grid-row:span 2}
+.sum b{color:#fff}.sum .strip{grid-column:2}.sum em{font-style:normal;font-weight:800;grid-row:span 2;grid-column:3;grid-row-start:1}
+/* più o meno */
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;position:relative}
+.duo button{background:radial-gradient(circle at 50% 40%,#454552,#26262d 70%);color:#fff;border:4px solid #3b3b45;border-radius:18px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:18px;opacity:1}
+.duo button:not(:disabled):hover{border-color:var(--acc);transform:translateY(-3px)}
+.duo img{width:100%;max-width:230px;aspect-ratio:1;object-fit:contain}
+.duo .val{font-family:"Pixelify Sans",sans-serif;font-size:30px;min-height:36px;line-height:36px;color:var(--acc)}
+.duo button.ok{border-color:var(--ok);background:radial-gradient(circle at 50% 40%,#3c8f55,#1f3a28 75%)}
+.duo button.no{border-color:var(--bad);background:radial-gradient(circle at 50% 40%,#8f3c34,#3a1f1d 75%)}
+.duo .vs{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);background:var(--acc);color:#18181c;border-radius:50%;width:54px;height:54px;display:grid;place-items:center;font:700 22px "Pixelify Sans",sans-serif;border:4px solid #18181c;pointer-events:none}
+.after{display:flex;gap:12px;align-items:center;justify-content:space-between;min-height:48px;margin-top:14px;font-weight:800;font-size:18px;flex-wrap:wrap}
+.lnk{display:flex;align-items:center;padding:0 16px;border-radius:10px;text-decoration:none;font-weight:800;min-height:44px}
+.done{margin-top:0}
+.score{font:700 54px/1 "Pixelify Sans",sans-serif;color:var(--acc);margin:0 0 6px!important}
+@media(prefers-reduced-motion:reduce){.pal.new i,.reveal img{animation:none}}
+@media(max-width:700px){
+  .screen{padding:12px;border-width:4px}.prompt{font-size:20px;margin-bottom:10px}
+  .pal{height:110px}.hints li{font-size:14px;padding:6px 10px}
+  #guessRow{gap:6px}#guess{flex:1 1 100%}#send,#skip{flex:1 1 0}
+  .steps{gap:4px}.steps li{width:28px;height:28px;font-size:13px}
+  .duo{gap:8px}.duo button{padding:8px;font-size:15px}.duo .val{font-size:22px}.duo .vs{width:42px;height:42px;font-size:17px}
+  .reveal img{width:96px;height:96px}.reveal h3{font-size:21px}
+  .wl{grid-template-columns:repeat(2,minmax(0,1fr))}.wl li{font-size:13px;grid-template-columns:34px minmax(0,1fr);padding:6px 8px}.wl li img{width:34px;height:34px}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1><a href="index.html"><span class="ball" aria-hidden="true"></span><span data-t="title">Sfide Pokémon</span></a></h1>
+  <div class="lang" role="group" aria-label="Lingua / Language"><button data-l="it">IT</button><button data-l="en">EN</button></div>
+  <nav role="tablist">
+    <a href="#palette-daily" id="tPalette" role="tab" data-t="palette">Palette</a>
+    <a href="#duel-daily" id="tDuel" role="tab" data-t="duel">Più o meno</a>
+  </nav>
+</header>
+<main>
+  <section class="view" id="game">
+    <div>
+      <div class="modebar">
+        <a id="mDaily" data-t="daily">Giornaliero</a>
+        <a id="mInf" data-t="infinite">Infinito</a>
+        <a id="mArch" data-t="archive">Archivio</a>
+      </div>
+      <div class="cal" id="cal" hidden></div>
+      <div class="screen" id="screen">
+        <p class="gens" id="info"></p>
+        <p class="prompt" id="prompt">…</p>
+        <ol class="steps" id="steps"></ol>
+        <div id="clue"></div>
+        <div id="guessRow" hidden>
+          <ul id="sugg" class="sugg" role="listbox" hidden></ul>
+          <input id="guess" autocomplete="off" role="combobox" aria-controls="sugg" aria-expanded="false" aria-label="Pokémon" data-tp="ph">
+          <button id="send" class="pri" data-t="send" data-nosfx>Indovina</button>
+          <button id="skip" data-t="skip" data-nosfx>Salta</button>
+        </div>
+      </div>
+      <p class="tries" id="tries"></p>
+      <div id="out"></div>
+    </div>
+    <div class="side">
+      <details id="setup">
+        <summary data-t="filters">⚙ Filtri: generazioni</summary>
+        <div class="checks" id="genBox"></div>
+        <p class="btns" style="margin:0 0 14px"><button id="apply" class="pri" data-t="save">Salva e nuova partita</button></p>
+      </details>
+      <p class="note" id="dailyNote"></p>
+      <div><h2 id="statsT">Statistiche</h2><div class="stats" id="stats"></div></div>
+      <div><h2 data-t="howT">Come si gioca</h2><p class="note" id="how"></p></div>
+    </div>
+  </section>
+</main>
+<footer><span data-t="credits">Dati e immagini da</span> <a href="https://pokeapi.co">PokeAPI</a> · <span data-t="fan">fan project non ufficiale</span></footer>
+<div id="msg" hidden></div>
+
+<script src="common.js?v=14"></script>
+<script>
+{
+const {store,$,esc,norm,toast}=PX;
+const D={
+ it:{title:'Sfide Pokémon',palette:'Palette',duel:'Più o meno',daily:'Giornaliero',infinite:'Infinito',archive:'Archivio',send:'Indovina',skip:'Salta',ph:'Scrivi il nome di un Pokémon…',
+  filters:'⚙ Filtri: generazioni',save:'Salva e nuova partita',howT:'Come si gioca',credits:'Dati e immagini da',fan:'fan project non ufficiale',gen:'Generazione',
+  pPalette:'Di chi sono questi colori?',iPalette:'5 palette, una è shiny ✨',iDuel:n=>n?'Punti di fila: '+n:'Un errore e la partita finisce',iDuelD:'10 confronti',
+  howPalette:'Ogni partita ha 5 palette: i colori di un Pokémon, più larghi quelli che si vedono di più. Una delle 5, a sorpresa, è nei colori shiny. Hai 5 tentativi per palette e a ogni errore arriva un aiuto: generazione, tipo, iniziale del nome e infine la sagoma. Se non hai idee premi Salta: conta come un errore. Per vincere ne servono almeno 3 su 5.',
+  howDuel:'Guarda i due Pokémon e tocca quello che risponde alla domanda: chi è più veloce, più pesante, più alto… Attenzione, a volte si chiede il contrario! Più vai avanti, più i valori sono vicini. Nel Giornaliero ci sono 10 confronti uguali per tutti e si vince con almeno 7. Nell’Infinito vai avanti finché non sbagli: prova a battere il tuo record.',
+  hGen:'Generazione',hType:'Tipo',hLet:'Inizia con',hSil:'Sagoma',inErr:n=>n===1?'al prossimo errore':'tra '+n+' errori',left:n=>n===1?'Ultimo tentativo!':'Tentativi rimasti: '+n,skipped:'Saltato',
+  got:'Trovato!',was:'Era lui!',next:'Prossima palette →',end:'Vedi il risultato →',again:'Nuova partita →',go:'Avanti →',right:'Giusto!',wrong:'Sbagliato!',
+  resP:s=>s===5?'Perfetto, tutte e 5!':s>=3?'Bravo, hai vinto!':'Peccato, ne servivano almeno 3.',resD:s=>s===10?'Perfetto, 10 su 10!':s>=7?'Bravo, hai vinto!':'Peccato, ne servivano almeno 7.',resI:(s,b)=>s&&s>=b?'Nuovo record!':'Il tuo record è '+b,pts:'di fila',
+  dailyPalette:'Sfida del giorno: le stesse 5 palette per tutti. Torna domani!',dailyDuel:'Sfida del giorno: gli stessi 10 confronti per tutti. Torna domani!',archNote:'Sfida dell’archivio: non cambia le statistiche né la serie.',archDay:d=>'📅 Archivio · '+d,backArch:'← Torna all’archivio',
+  share:'Copia risultato',copied:'Risultato copiato! Incollalo dove vuoi.',copyFail:'Non riesco a copiare: fai uno screenshot!',nextIn:'Prossima sfida tra',goInf:'Gioca in modalità Infinita →',
+  statsDaily:'Statistiche · Giornaliero',statsInf:'Statistiche · Infinito',played:'Partite',avg5:'Media su 5',avg10:'Media su 10',avg:'Media',last:'Ultima',streak:'Serie',best:'Record',
+  noRes:'Nessun risultato',already:'Lo hai già provato',pickList:'Scegli un Pokémon dall’elenco',noPool:'Scegli almeno una generazione',loading:'Caricamento…',loadErr:'Impossibile caricare i dati dei Pokémon. Ricarica la pagina.'},
+ en:{title:'Pokémon Challenges',palette:'Palette',duel:'Higher or lower',daily:'Daily',infinite:'Infinite',archive:'Archive',send:'Guess',skip:'Skip',ph:'Type a Pokémon name…',
+  filters:'⚙ Filters: generations',save:'Save and new game',howT:'How to play',credits:'Data and images from',fan:'unofficial fan project',gen:'Generation',
+  pPalette:'Whose colors are these?',iPalette:'5 palettes, one is shiny ✨',iDuel:n=>n?'In a row: '+n:'One mistake and it’s over',iDuelD:'10 match-ups',
+  howPalette:'Each game has 5 palettes: the colors of a Pokémon, wider when they cover more of it. One of the 5, by surprise, uses its shiny colors. You get 5 guesses per palette and every mistake gives you a clue: generation, type, first letter and finally the silhouette. No idea? Press Skip: it counts as a mistake. You need at least 3 out of 5 to win.',
+  howDuel:'Look at the two Pokémon and tap the one that answers the question: who is faster, heavier, taller… Careful, sometimes it asks the opposite! The further you go, the closer the values. Daily has the same 10 match-ups for everyone and you win with at least 7. In Infinite you go on until you miss: try to beat your best.',
+  hGen:'Generation',hType:'Type',hLet:'Starts with',hSil:'Silhouette',inErr:n=>n===1?'at the next mistake':'in '+n+' mistakes',left:n=>n===1?'Last guess!':'Guesses left: '+n,skipped:'Skipped',
+  got:'Got it!',was:'It was this one!',next:'Next palette →',end:'See the result →',again:'New game →',go:'Next →',right:'Right!',wrong:'Wrong!',
+  resP:s=>s===5?'Perfect, all 5!':s>=3?'Well done, you won!':'So close, you needed at least 3.',resD:s=>s===10?'Perfect, 10 out of 10!':s>=7?'Well done, you won!':'So close, you needed at least 7.',resI:(s,b)=>s&&s>=b?'New record!':'Your best is '+b,pts:'in a row',
+  dailyPalette:'Daily challenge: the same 5 palettes for everyone. Come back tomorrow!',dailyDuel:'Daily challenge: the same 10 match-ups for everyone. Come back tomorrow!',archNote:'Archive challenge: it doesn’t change your statistics or streak.',archDay:d=>'📅 Archive · '+d,backArch:'← Back to the archive',
+  share:'Copy result',copied:'Result copied! Paste it anywhere.',copyFail:'Could not copy: take a screenshot!',nextIn:'Next challenge in',goInf:'Play Infinite mode →',
+  statsDaily:'Statistics · Daily',statsInf:'Statistics · Infinite',played:'Played',avg5:'Avg. of 5',avg10:'Avg. of 10',avg:'Average',last:'Last',streak:'Streak',best:'Best',
+  noRes:'No results',already:'You already tried it',pickList:'Pick a Pokémon from the list',noPool:'Pick at least one generation',loading:'Loading…',loadErr:'Could not load Pokémon data. Reload the page.'}
+};
+const L=()=>D[PX.lang],li=()=>PX.lang==='it'?0:1;
+const TYPES={normal:['Normale','Normal','#9fa19f'],fighting:['Lotta','Fighting','#ff8000'],flying:['Volante','Flying','#81b9ef'],poison:['Veleno','Poison','#9141cb'],ground:['Terra','Ground','#915121'],rock:['Roccia','Rock','#afa981'],bug:['Coleottero','Bug','#91a119'],ghost:['Spettro','Ghost','#704170'],steel:['Acciaio','Steel','#60a1b8'],fire:['Fuoco','Fire','#e62829'],water:['Acqua','Water','#2980ef'],grass:['Erba','Grass','#3fa129'],electric:['Elettro','Electric','#e0ac00'],psychic:['Psico','Psychic','#ef4179'],ice:['Ghiaccio','Ice','#3dcef3'],dragon:['Drago','Dragon','#5060e1'],dark:['Buio','Dark','#624d4e'],fairy:['Folletto','Fairy','#ef70ef']};
+const IMG='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/';
+const ART=(id,sh)=>IMG+'other/official-artwork/'+(sh?'shiny/':'')+id+'.png',SPR=(id,sh)=>IMG+(sh?'shiny/':'')+id+'.png';
+const pName=p=>PX.lang==='it'?p.it:p.en,cap=s=>s[0].toUpperCase()+s.slice(1);
+const N5=5,TRY=5,N10=10;
+let P=[],X=null,PAL={},BY={},kind='palette',daily=true,arch=null,showCal=false,cur=null,recent=[],timer=0;
+let gensSel=new Set(store.get('pal-gens',[1,2,3,4,5,6,7,8,9]));
+const statKey=()=>'p-'+kind+(daily?'-d':'-i');
+
+PX.setupLang(D,()=>{if(P.length){if(showCal)drawCal();renderGens();render()}});
+$('prompt').textContent=L().loading;
+Promise.all(['data/pokemon.json?v=4','data/extra.json?v=2','data/palette.json?v=1'].map(u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()}))).then(([d,x,pl])=>{
+  P=d;X=x;PAL=pl;P.forEach(p=>{BY[p.id]=p;p.n=norm(p.en+' '+p.it)});renderGens();route();
+}).catch(()=>{$('prompt').textContent=L().loadErr});
+
+/* ---------- navigazione ---------- */
+addEventListener('hashchange',()=>{if(P.length)route()});
+function route(){
+  clearTimeout(timer);
+  const m=/^#(palette|duel)(?:-(daily|archive|\d{4}-\d\d-\d\d))?$/.exec(location.hash)||[null,'palette','daily'];
+  kind=m[1];daily=!!m[2];showCal=m[2]==='archive';document.body.dataset.g=kind;
+  arch=daily&&PX.validDay(m[2])&&m[2]!==PX.dayKey()?m[2]:null;
+  const suf=!daily?'':showCal?'-archive':'-'+(arch||'daily');
+  for(const k of ['palette','duel']){const t=$('t'+cap(k));t.setAttribute('aria-selected',kind===k);t.href='#'+k+suf}
+  $('mDaily').href='#'+kind+'-daily';$('mInf').href='#'+kind;$('mArch').href='#'+kind+'-archive';
+  $('mDaily').setAttribute('aria-current',daily&&!arch&&!showCal);$('mInf').setAttribute('aria-current',!daily);$('mArch').setAttribute('aria-current',!!arch||showCal);
+  $('setup').hidden=daily||kind!=='palette';$('dailyNote').hidden=!daily||showCal;
+  $('cal').hidden=!showCal;$('screen').hidden=$('tries').hidden=$('out').hidden=showCal;
+  if(showCal){clearInterval(clockT);cur=null;drawCal();$('how').textContent=L()['how'+cap(kind)];renderStats()}
+  else start();
+}
+function drawCal(){PX.calendar($('cal'),kind,(d,now)=>'#'+kind+'-'+(now?'daily':d))}
+
+/* ---------- partite ---------- */
+const nCol=(id,s)=>PAL[id][s].split(' ').length;
+function makePalettes(r,list){
+  // almeno 3 colori, altrimenti è impossibile; shiny solo se si distingue bene dal normale
+  const ok=list.filter(p=>nCol(p.id,0)>2),sh=list.filter(p=>nCol(p.id,1)>2&&PAL[p.id][2]>=18),qs=[],si=r()*N5|0;
+  for(let i=0;i<N5;i++){const pool=i===si&&sh.length?sh:ok.length?ok:list;let p,k=0;do p=pool[r()*pool.length|0];while(++k<200&&(qs.some(q=>q.id===p.id)||(k<100&&!daily&&recent.includes(p.id))));qs.push({id:p.id,sh:i===si&&sh.length>0})}
+  return qs;
+}
+const ASK=[['b5','Chi è più veloce?','Chi è più lento?','Who is faster?','Who is slower?'],['b1','Chi ha più Attacco?','Chi ha meno Attacco?','Who has more Attack?','Who has less Attack?'],['b2','Chi ha più Difesa?','Chi ha meno Difesa?','Who has more Defense?','Who has less Defense?'],
+  ['b0','Chi ha più PS?','Chi ha meno PS?','Who has more HP?','Who has less HP?'],['b3','Chi ha più Attacco Speciale?','Chi ha meno Attacco Speciale?','Who has more Special Attack?','Who has less Special Attack?'],['tot','Chi è più forte in totale?','Chi è più debole in totale?','Who has the higher stat total?','Who has the lower stat total?'],
+  ['h','Chi è più alto?','Chi è più basso?','Who is taller?','Who is shorter?'],['w','Chi è più pesante?','Chi è più leggero?','Who is heavier?','Who is lighter?']];
+const valOf=(p,k)=>k==='h'?p.h:k==='w'?p.w:k==='tot'?X.p[p.id].b.reduce((s,v)=>s+v,0):X.p[p.id].b[+k[1]];
+function pairAt(seed,i){
+  const r=PX.rng(PX.hash(seed+'/'+i)),q=ASK[r()*ASK.length|0],less=r()<.25,lv=Math.min(1,i/12);let a,b,best=null;
+  for(let k=0;k<400;k++){
+    a=P[r()*P.length|0];b=P[r()*P.length|0];const x=valOf(a,q[0]),y=valOf(b,q[0]);if(a===b||x===y||!x||!y)continue;
+    best=[a,b];const hi=Math.max(x,y),lo=Math.min(x,y),phys=q[0]==='h'||q[0]==='w',d=phys?hi/lo:(hi-lo)/(q[0]==='tot'?3:1);
+    // all'inizio differenze grandi, poi sempre più piccole
+    if(phys?d>=2.6-1.4*lv&&d<=8-6*lv:d>=40-32*lv&&d<=90-60*lv)break;
+  }
+  [a,b]=best;const more=valOf(a,q[0])>valOf(b,q[0])?0:1;
+  return {a,b,q,less,right:less?1-more:more};
+}
+function start(){
+  const date=arch||PX.dayKey(),s=daily?PX.dayGet(kind,date):null;
+  cur={date:daily?date:'',late:!!arch,g:s?s.guesses.slice():[],over:!!s?.over,won:!!s?.won,score:0,show:-1,fresh:true};
+  if(kind==='palette'){
+    cur.qs=makePalettes(daily?PX.rng(PX.hash('palette-'+date)):Math.random,daily?P:P.filter(p=>gensSel.has(p.g)));
+    if(!daily){recent.push(...cur.qs.map(q=>q.id));recent=recent.slice(-40)}
+  }else cur.seed=daily?'duel-'+date:'i'+Math.random();
+  count();render();
+}
+// palette: g = [numero palette, id] in ordine; più o meno: g = scelte 0/1
+const tried=i=>cur.g.filter(x=>x[0]===i).map(x=>x[1]);
+const solved=i=>tried(i).includes(cur.qs[i].id),closed=i=>solved(i)||tried(i).length>=TRY;
+const hit=i=>cur.g[i]===pairAt(cur.seed,i).right;
+function count(){cur.score=kind==='palette'?cur.qs.filter((q,i)=>solved(i)).length:cur.g.filter((x,i)=>hit(i)).length}
+function save(){if(daily)PX.daySet(kind,{date:cur.date,guesses:cur.g,over:cur.over,won:cur.won,score:cur.score,...(cur.late?{late:true}:{})})}
+function finish(){
+  cur.over=true;cur.won=kind==='palette'?cur.score>=3:daily?cur.score>=7:cur.score>0;
+  if(cur.late)return;
+  const st=store.get(statKey(),{played:0,tries:0,won:0,streak:0,best:0,last:''}),y=new Date();y.setDate(y.getDate()-1);
+  if(daily&&st.last&&st.last!==PX.dayKey(y))st.streak=0;
+  st.played++;st.tries+=cur.score;st.won+=kind==='palette'?cur.score:cur.won?1:0;
+  if(kind==='duel'&&!daily){st.streak=cur.score;st.best=Math.max(st.best,cur.score)}
+  else if(cur.won){st.streak++;st.best=Math.max(st.best,st.streak)}else st.streak=0;
+  if(daily)st.last=cur.date;
+  if(kind==='palette'&&cur.score===5)store.set('pal-perfect',1);
+  store.set(statKey(),st);
+}
+
+/* ---------- risposta: palette ---------- */
+const nowP=()=>cur.show>=0?cur.show:cur.qs.findIndex((q,i)=>!closed(i));
+let opts=[],sel=-1,picked=null;
+$('guess').addEventListener('input',()=>{
+  picked=null;const q=norm($('guess').value.trim());if(!q||!cur){closeSugg();return}
+  const t=tried(nowP()),starts=[],has=[],qw=q.split(/\s+/);
+  for(const p of P){if(t.includes(p.id))continue;if(norm(p.en).startsWith(q)||norm(p.it).startsWith(q))starts.push(p);else if(qw.every(w=>p.n.includes(w)))has.push(p)}
+  opts=starts.concat(has).slice(0,60);sel=opts.length?0:-1;drawSugg();
+});
+function drawSugg(){
+  const u=$('sugg');
+  u.innerHTML=opts.length?opts.map((p,i)=>`<li role="option" data-i="${i}" aria-selected="${i===sel}"><img src="${SPR(p.id)}" alt="" loading="lazy"><div>${esc(pName(p))}</div></li>`).join(''):`<li aria-disabled="true">${esc(L().noRes)}</li>`;
+  u.hidden=false;PX.placeSugg();$('guess').setAttribute('aria-expanded','true');u.querySelector('[aria-selected=true]')?.scrollIntoView({block:'nearest'});
+}
+function closeSugg(){$('sugg').hidden=true;opts=[];sel=-1;$('guess').setAttribute('aria-expanded','false')}
+$('sugg').addEventListener('mousedown',e=>{const x=e.target.closest('li[data-i]');if(!x)return;e.preventDefault();picked=opts[+x.dataset.i];closeSugg();submit()});
+$('guess').addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'&&opts.length){sel=(sel+1)%opts.length;drawSugg();e.preventDefault()}
+  else if(e.key==='ArrowUp'&&opts.length){sel=(sel-1+opts.length)%opts.length;drawSugg();e.preventDefault()}
+  else if(e.key==='Enter'){e.preventDefault();if(sel>=0&&opts[sel])picked=opts[sel];closeSugg();submit()}
+  else if(e.key==='Escape')closeSugg();
+});
+$('guess').addEventListener('blur',()=>setTimeout(closeSugg,120));
+$('send').onclick=()=>{if(!picked&&opts[sel])picked=opts[sel];submit()};
+$('skip').onclick=()=>answer(0);
+function submit(){if(!picked){toast(L().pickList);return}const p=picked;answer(p.id)}
+function answer(id){
+  if(!cur||cur.over||kind!=='palette'||cur.show>=0)return;
+  const i=nowP();picked=null;$('guess').value='';closeSugg();
+  if(id&&tried(i).includes(id)){toast(L().already);return}
+  cur.g.push([i,id]);count();
+  const ok=id===cur.qs[i].id;
+  if(closed(i)){cur.show=i;if(cur.qs.every((q,k)=>closed(k)))finish()}
+  PX.sfx(ok?'ok':id?'bad':'skip');save();render();
+  if(cur.over)PX.finished(cur.won,0);
+  if(cur.show>=0)$('nx')?.focus({preventScroll:true});else if(id)$('guess').focus();
+}
+function nextP(){cur.show=-1;cur.fresh=true;if(cur.over)PX.sfx(cur.won?'win':'lose');render();if(!cur.over&&matchMedia('(hover:hover)').matches)$('guess').focus()}
+
+/* ---------- risposta: più o meno ---------- */
+function choose(c){
+  if(!cur||cur.over||cur.show>=0)return;
+  const i=cur.g.length;cur.g.push(c);count();cur.show=i;
+  const ok=hit(i);PX.sfx(ok?'ok':'bad');
+  if(daily?cur.g.length>=N10:!ok)finish();
+  save();render();if(cur.over)PX.finished(cur.won,0);
+  $('nx')?.focus({preventScroll:true});timer=setTimeout(nextD,ok?1800:2800);
+}
+function nextD(){clearTimeout(timer);if(!cur||kind!=='duel'||cur.show<0)return;cur.show=-1;if(cur.over)PX.sfx(cur.won?'win':'lose');render()}
+
+/* ---------- disegno ---------- */
+const bar=(s,c)=>`<div class="${c}">${s.split(' ').map((x,i)=>`<i style="background:#${x.slice(0,6)};flex:${x.slice(6)};animation-delay:${i*.07}s"></i>`).join('')}</div>`;
+const lnk=(h,t)=>`<a href="${h}" class="pri lnk">${esc(t)}</a>`;
+const fmt=(v,k)=>{const s=k==='h'?v.toFixed(1)+' m':k==='w'?v+' kg':String(v);return PX.lang==='it'?s.replace('.',','):s};
+function render(){
+  if(!cur)return;
+  $('how').textContent=L()['how'+cap(kind)];$('dailyNote').textContent=cur.late?L().archNote:L()['daily'+cap(kind)];
+  $('guessRow').hidden=true;$('out').innerHTML='';$('tries').textContent='';
+  const fin=cur.over&&cur.show<0;
+  kind==='palette'?drawPalette(fin):drawDuel(fin);
+  cur.fresh=false;renderStats();
+  clearInterval(clockT);
+  if(fin&&daily&&!cur.late){const tick=()=>{const c=$('clock');if(c)c.textContent=PX.untilMidnight();if(PX.dayKey()!==cur.date)route()};tick();clockT=setInterval(tick,1000)}
+}
+let clockT;
+function tail(){
+  return cur.late?`<div class="btns"><button id="share" class="pri">${esc(L().share)}</button>${lnk('#'+kind+'-archive',L().backArch)}</div>`:daily
+    ?`<div class="btns"><button id="share" class="pri">${esc(L().share)}</button>${lnk('#'+kind,L().goInf)}</div><p style="margin:14px 0 0">${esc(L().nextIn)} <span class="clock" id="clock"></span></p>`
+    :`<div class="btns"><button id="again" class="pri">${esc(L().again)}</button></div>`;
+}
+function wire(){if($('share'))$('share').onclick=()=>PX.copy(shareText(),L().copied,L().copyFail);if($('again'))$('again').onclick=start}
+function drawPalette(fin){
+  const i=fin?-1:nowP();
+  $('info').textContent=(cur.late?L().archDay(PX.fmtDay(cur.date))+' · ':'')+L().iPalette;$('prompt').textContent=L().pPalette;
+  $('steps').innerHTML=cur.qs.map((q,k)=>`<li class="${closed(k)?solved(k)?'ok':'no':''}${k===i?' now':''}">${closed(k)?solved(k)?'✔':'✘':k+1}</li>`).join('');
+  if(fin){
+    $('clue').innerHTML=`<div class="done"><p class="score">${cur.score}/5</p><h3>${esc(L().resP(cur.score))}</h3><ul class="sum">${cur.qs.map((q,k)=>`<li><img src="${ART(q.id,q.sh)}" alt=""><b>${esc(pName(BY[q.id]))}${q.sh?' <span class="shiny">✨ Shiny</span>':''}</b>${bar(PAL[q.id][q.sh?1:0],'strip')}<em>${solved(k)?'✔ '+tried(k).length+'/'+TRY:'✘'}</em></li>`).join('')}</ul>${tail()}</div>`;
+    wire();return;
+  }
+  const q=cur.qs[i],a=BY[q.id],t=tried(i),w=t.filter(x=>x!==q.id).length,shown=cur.show>=0;
+  let h=bar(PAL[q.id][q.sh?1:0],'pal'+(cur.fresh?' new':''));
+  if(shown)h+=`<div class="reveal"><img src="${ART(q.id,q.sh)}" alt=""><div><h3>${esc(solved(i)?L().got:L().was)} ${esc(pName(a))}</h3><p>${q.sh?'<span class="shiny">✨ Shiny</span> ':''}${a.t.map(x=>`<span class="ty" style="background:${TYPES[x][2]}">${esc(TYPES[x][li()])}</span>`).join(' ')}</p><button id="nx" class="pri">${esc(cur.over?L().end:L().next)}</button></div></div>`;
+  else{
+    const H=[[L().hGen,`<span class="pill">${a.g}</span>`],[L().hType,a.t.map(x=>`<span class="ty" style="background:${TYPES[x][2]}">${esc(TYPES[x][li()])}</span>`).join('')],[L().hLet,`<span class="pill">${esc(pName(a)[0])}</span>`],[L().hSil,`<span class="sil"><img src="${ART(q.id)}" alt="" draggable="false"></span>`]];
+    h+='<ul class="hints">'+H.map(([b,c],k)=>w>k?`<li><b>${esc(b)}</b>${c}</li>`:`<li class="lock">🔒 ${esc(b)}<span>${esc(L().inErr(k+1-w))}</span></li>`).join('')+'</ul>';
+    $('guessRow').hidden=false;$('tries').textContent=L().left(TRY-t.length);
+  }
+  $('clue').innerHTML=h;if($('nx'))$('nx').onclick=nextP;
+  $('out').innerHTML=`<ul class="wl">${t.slice().reverse().map(id=>id?`<li class="${id===q.id?'win':''}"><img src="${SPR(id,id===q.id&&q.sh)}" alt=""><span>${esc(pName(BY[id]))}</span>${bar(PAL[id][id===q.id&&q.sh?1:0],'strip')}</li>`:`<li class="skip">⏭ ${esc(L().skipped)}</li>`).join('')}</ul>`;
+}
+function drawDuel(fin){
+  const i=cur.show>=0?cur.show:cur.g.length;
+  $('info').textContent=(cur.late?L().archDay(PX.fmtDay(cur.date))+' · ':'')+(daily?L().iDuelD:L().iDuel(cur.score));
+  $('steps').innerHTML=daily?Array.from({length:N10},(_,k)=>`<li class="${k<cur.g.length?hit(k)?'ok':'no':''}${!fin&&k===i?' now':''}">${k<cur.g.length?hit(k)?'✔':'✘':k+1}</li>`).join(''):'';
+  if(fin){
+    const best=store.get(statKey(),{best:0}).best;$('prompt').textContent=L().duel;
+    $('clue').innerHTML=`<div class="done"><p class="score">${cur.score}${daily?'/10':''}</p><h3>${esc(daily?L().resD(cur.score):L().resI(cur.score,best))}</h3>${tail()}</div>`;wire();return;
+  }
+  const d=pairAt(cur.seed,i),shown=cur.show>=0,c=cur.g[i];
+  $('prompt').textContent=d.q[1+li()*2+(d.less?1:0)];
+  $('clue').innerHTML=`<div class="duo">${[d.a,d.b].map((p,k)=>`<button data-c="${k}" data-nosfx ${shown?'disabled':''} class="${shown?k===d.right?'ok':k===c?'no':'':''}"><img src="${ART(p.id)}" alt=""><span>${esc(pName(p))}</span><span class="val">${shown?esc(fmt(valOf(p,d.q[0]),d.q[0])):'?'}</span></button>`).join('')}<span class="vs" aria-hidden="true">VS</span></div>
+    <div class="after">${shown?`<span role="status">${c===d.right?'✔ '+esc(L().right):'✘ '+esc(L().wrong)}</span><button id="nx" class="pri">${esc(cur.over?L().end:L().go)}</button>`:''}</div>`;
+  $('clue').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>choose(+b.dataset.c));
+  if($('nx'))$('nx').onclick=nextD;
+  if(!cur.over){const n=pairAt(cur.seed,i+1);for(const p of [n.a,n.b])new Image().src=ART(p.id)} // carica prima le prossime immagini
+}
+function shareText(){
+  const body=kind==='palette'?cur.qs.map((q,k)=>(solved(k)?'🟩':'🟥')+(q.sh?'✨':'')).join(''):cur.g.map((x,k)=>hit(k)?'🟩':'🟥').join('');
+  return L()[kind]+' '+cur.date+' · '+cur.score+(kind==='palette'?'/5':'/10')+'\n'+body+'\n'+location.href.split('#')[0]+'#'+kind+'-'+(cur.late?cur.date:'daily');
+}
+function renderStats(){
+  const st=store.get(statKey(),{played:0,tries:0,streak:0,best:0}),l=L(),inf=kind==='duel'&&!daily;
+  $('statsT').textContent=(daily?l.statsDaily:l.statsInf)+' · '+l[kind];
+  const avg=st.played?(st.tries/st.played).toFixed(1):'–';
+  $('stats').innerHTML=[[st.played,l.played],[PX.lang==='it'?avg.replace('.',','):avg,kind==='palette'?l.avg5:inf?l.avg:l.avg10],[st.streak,inf?l.last:l.streak],[st.best,l.best]].map(([b,s])=>`<div><b>${b}</b><span>${esc(s)}</span></div>`).join('');
+}
+function renderGens(){$('genBox').innerHTML=[1,2,3,4,5,6,7,8,9].map(g=>`<label><input type="checkbox" value="${g}" ${gensSel.has(g)?'checked':''}> ${esc(L().gen)} ${g}</label>`).join('')}
+$('apply').onclick=()=>{const g=[...$('genBox').querySelectorAll('input:checked')].map(c=>+c.value);if(!g.length){toast(L().noPool);return}gensSel=new Set(g);store.set('pal-gens',g);recent=[];$('setup').open=false;start()};
+}
+</script>
+</body>
+</html>
