@@ -187,8 +187,43 @@ const PX = (() => {
     a.gain.setValueAtTime(g, t + d * 0.5); a.gain.exponentialRampToValueAtTime(0.0001, t + d);
     o.connect(a).connect(mOut); o.start(t); o.stop(t + d + 0.05);
   }
+  /* brani a tema (themes.js): note "Do5:4" in sedicesimi, battute separate da |, un accordo per battuta ("C/G" = metà e metà) */
+  let song = null;
+  const PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }, pcOf = s => PC[s[0]] + (s[1] === '#' ? 1 : s[1] === 'b' ? -1 : 0);
+  function parseSong(o) {
+    const lead = [], L = o.len || 16; let at = 0;
+    for (const bar of o.mel.split('|')) for (const k of bar.trim().split(/\s+/)) {
+      const [n, d] = k.split(':'); if (n !== 'r') lead[at] = [pcOf(n) + 12 * (+n.slice(-1) + 1), +d]; at += +d;
+    }
+    const chords = o.ch.trim().split(/\s+/).map(b => b.split('/').map(x => {
+      const r = (pcOf(x) + 12) % 12, minor = /m/.test(x), root = r < 4 ? 60 + r : 48 + r;
+      return { bass: r < 4 ? 48 + r : 36 + r, notes: [root, root + (minor ? 3 : 4), root + 7] };
+    }));
+    return { lead, chords, L, total: at, step: 60 / o.bpm / 4, wave: o.w || 'square', style: o.st || 'arp', oct: o.oct ?? -12 };
+  }
+  function setSong(o) {
+    const go = !!mTimer; if (go) musicStop();
+    song = o ? parseSong(o) : null; mStep = 0;
+    if (go) setTimeout(musicPlay, 200);
+  }
+  function songStep(t) {
+    const { lead, chords, L, total, step: S, wave, style, oct } = song, at = mStep % total, again = Math.floor(mStep / total) % 2, s = at % L;
+    const bar = chords[Math.floor(at / L)], ch = bar[bar.length > 1 && s >= L / 2 ? 1 : 0], six = L === 12 && style === 'jig';
+    const stab = (l, g) => ch.notes.forEach(n => mNote(n, t, S * l, 'square', g)), bass = l => mNote(ch.bass, t, S * l, 'triangle', 0.2);
+    if (style === 'arp') { if (s % 2 === 0) mNote(ch.notes[[0, 1, 2, 1][(s / 2) % 4]] + 12, t, S * 1.6, 'square', 0.028); if (s % 8 === 0) bass(5) }
+    else if (style === 'full') { if (s % 2 === 0) mNote(ch.notes[[0, 1, 2, 1][(s / 2) % 4]] + 12, t, S * 1.6, 'square', 0.03); if (s === 0 || s === 6 || s === 8 || s === 14) bass(1.8); if (s === 4 || s === 12) stab(1.2, 0.01) }
+    else if (style === 'box') { if (s % 2 === 0) mNote(ch.notes[[0, 2, 1, 2][(s / 2) % 4]] + 12, t, S * 3, 'sine', 0.05); if (s === 0) bass(8) }
+    else if (style === 'oom') { if (s === 0 || (L === 16 && s === 8)) bass(3); else if (s % 4 === 0) stab(1.6, 0.018) }
+    else if (style === 'jig') { if (s === 0 || s === 6) bass(3); else if (six && (s === 4 || s === 10)) stab(1.4, 0.018) }
+    else if (style === 'off') { if (s === 0 || s === 6 || s === 8 || s === 14) bass(1.8); if (s % 4 === 2) stab(1.2, 0.016) }
+    else if (style === 'sneak') { if (s % 4 === 0) mNote(ch.bass + (s % 8 ? 7 : 0), t, S * 1.6, 'triangle', 0.22) }
+    const n = lead[at];
+    if (n) mNote(n[0] + (again ? oct : 0), t, S * n[1] * 0.92, wave, wave === 'square' ? 0.055 : 0.15); // la seconda volta cambia ottava, per variare
+    mStep++; mNext += S;
+  }
   function schedule() {
     while (mNext < ctx.currentTime + 0.2) {
+      if (song) { songStep(mNext); continue }
       const bar = (mStep >> 4) % 8, s = mStep % 16, t = mNext;
       if (s % 2 === 0) mNote(CH[bar][[0, 1, 2, 1][(s / 2) % 4]] + 12, t, STEP * 1.6, 'square', 0.035);
       if (s === 0 || s === 6 || s === 8 || s === 14) mNote(BASS[bar], t, STEP * 1.8, 'triangle', 0.2);
@@ -260,5 +295,5 @@ const PX = (() => {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountSfx); else mountSfx();
   const sfxActive = () => sOn && sVol > 0;
 
-  return { store, $, esc, norm, dayKey, hash, rng, untilMidnight, toast, placeSugg, setupLang, copy, addResult, sfx, sfxActive, musicHold, KINDS, validDay, dayGet, daySet, fmtDay, calendar, badges, finished, onLang: f => listeners.push(f), get lang() { return lang } };
+  return { store, $, esc, norm, dayKey, hash, rng, untilMidnight, toast, placeSugg, setupLang, copy, addResult, sfx, sfxActive, musicHold, KINDS, validDay, dayGet, daySet, fmtDay, calendar, badges, finished, setSong, onLang: f => listeners.push(f), get lang() { return lang } };
 })();

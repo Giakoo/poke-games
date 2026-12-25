@@ -93,6 +93,9 @@ const FEST = (() => {
     bloom: c => `<path d='M0 0V-30M0-10Q12-22 16-14' stroke='#3f9a3a' stroke-width='4' fill='none'/><g transform='translate(0 -36)'>${S.flower(c)}</g>`,
     shroom: c => `<path d='M-6 0Q-3-12-6-20H6Q3-12 6 0z' fill='#f4e3c8'/><path d='M-20-18Q-18-42 0-42Q18-42 20-18z' fill='${c}'/><circle cx='-7' cy='-28' r='4' fill='#fff'/><circle cx='7' cy='-32' r='3.5' fill='#fff'/>`,
     center: () => `<path d='M-58 0V-44H58V0z' fill='#f4f4f6'/><path d='M-68-42L-52-76H52L68-42z' fill='#e3350d'/><circle cy='-58' r='14' fill='#fff' stroke='#18181c' stroke-width='3'/><path d='M-14-58H14' stroke='#18181c' stroke-width='3'/><path d='M-13 0V-28H13V0z' fill='#7cc8f0'/><path d='M-46-32H-24V-14H-46zM24-32H46V-14H24z' fill='#ffd97a'/>`,
+    peak: c => `<path d='M-105 0L-34-82L-18-66L0-108L24-74L38-84L105 0z' fill='${c}'/><path d='M0-108L24-74L14-66L4-76L-8-64L-18-66zM-34-82L-18-66L-30-58L-40-64L-50-64z' fill='#fff'/>`,
+    cactus: () => `<path d='M0 0V-66M0-24H-20V-46M0-34H20V-58' stroke='#2f8a4a' stroke-width='13' fill='none' stroke-linecap='round' stroke-linejoin='round'/><g transform='translate(0 -74) scale(.7)'>${S.flower('#ff7ab0')}</g>`,
+    pyramid: () => `<path d='M-80 0L0-92L80 0z' fill='#e8b563'/><path d='M0-92L80 0H24z' fill='#c08a3c'/><path d='M-60-23H60M-40-46H40M-20-69H20' stroke='#0002' stroke-width='2.5'/>`,
     turbine: () => `<path d='M-3 0L-1.5-92H1.5L3 0z' fill='#fff'/><g fill='#fff' transform='translate(0 -92)'>${[10, 130, 250].map(r => `<path transform='rotate(${r})' d='M-3 0L0-42L4 0z'/>`).join('')}</g>`,
     sh: (k, c, s) => `<g transform='translate(0 ${-11 * s}) scale(${s})'>${S[k](c)}</g>`,
     moon: c => `<circle r='30' fill='${c}'/><circle cx='-9' cy='-7' r='6' fill='#0001'/><circle cx='10' cy='8' r='8' fill='#0001'/>`,
@@ -105,6 +108,7 @@ const FEST = (() => {
   // ragnatela d'angolo: parte sempre da due bordi (sinistra o destra)
   const WEB = (left, o) => tile(150, 150, `<g ${left ? '' : "transform='translate(150 0) scale(-1 1)'"} stroke='#fff' stroke-opacity='${o}' fill='none' stroke-width='1.6'><path d='M0 0L139 57M0 0L106 106M0 0L57 139'/>${[45, 85, 125].map(r => `<path d='M${r} 0Q${r * .8} ${r * .25} ${r * .92} ${r * .38}Q${r * .68} ${r * .5} ${r * .71} ${r * .71}Q${r * .5} ${r * .68} ${r * .38} ${r * .92}Q${r * .25} ${r * .8} 0 ${r}'/>`).join('')}</g>`);
   const BG = {
+    balls: () => tile(96, 96, `<g fill='none' stroke='#fff' stroke-opacity='.09' stroke-width='3'><circle cx='24' cy='24' r='16'/><path d='M8 24h32'/><circle cx='24' cy='24' r='5'/><circle cx='72' cy='72' r='16'/><path d='M56 72h32'/><circle cx='72' cy='72' r='5'/></g>`),
     plaid: () => 'repeating-linear-gradient(0deg,#0002 0 26px,#0000 26px 78px),repeating-linear-gradient(90deg,#0002 0 26px,#0000 26px 78px),repeating-linear-gradient(90deg,#ffffff14 0 3px,#0000 3px 78px),repeating-linear-gradient(0deg,#ffffff14 0 3px,#0000 3px 78px)',
     sky: () => tile(320, 320, [...Array(46)].map((_, i) => `<circle cx='${(i * 197) % 320}' cy='${(i * 83 + i * i * 7) % 320}' r='${.8 + i % 4 * .5}' fill='#fff' opacity='${.25 + i % 3 * .2}'/>`).join('')),
     quilt: () => 'repeating-conic-gradient(#ffffff0d 0 25%,#0000 0 50%) 0 0/88px 88px,' + icons('star', 'star', 176),
@@ -143,18 +147,75 @@ const FEST = (() => {
     inverno: { ic: '❄️', it: 'Oggi inizia l’inverno!', en: 'Winter starts today!', ti: 'Fuori fa freddo: resta a giocare', te: 'It’s cold outside: stay and play', h: ['#2f62a3', '#15305a'], h2: ['#214878', '#0c1f3b'], bg: 'flakes', fall: [['flake', ['#fff']], ['dot', ['#fff']]], gar: ['flake', ['#fff', '#bfe3ff']], snow: 1, pics: [[471, 10104]], gr: '#eaf4ff', gt: 1, hill: '#9cc0e6', sc: [['pine', 60, 1.1, '#2b5f86', 1], ['pine', 140, .8, '#2b5f86', 1], ['snowman', 240, 1], ['pine', 340, 1, '#2b5f86', 1], ['pine', 700, 1, '#2b5f86', 1], ['pine', 780, 1.3, '#2b5f86', 1], ['snowman', 890, 1.2], ['pine', 990, .9, '#2b5f86', 1], ['house', 1120, .9, '#5a7fa8', '#fff'], ['pine', 1240, 1.3, '#2b5f86', 1], ['snowman', 1340, .9], ['pine', 1430, 1.1, '#2b5f86', 1], ['pine', 1520, 1.4, '#2b5f86', 1]], up: [['moon', 1060, 34, '#fff']], mon: [361, 459, 582, 471, 86, 613], walk: 220 }
   };
 
+  /* ---------- giorni normali: un paesaggio e 9 Pokémon diversi ogni giorno, uguali per tutti ---------- */
+  const LANDS = [
+    { it: 'Oggi in città', en: 'Today in the city', ic: '🏙️', h: ['#d2391a', '#6e1607'], h2: ['#a82a0c', '#4a0f05'], bg: 'balls', fall: [['petal', ['#fff', '#ffd9c2']]], gr: '#2c6b38', hill: '#4c9a58', sc: [['round', 60, 1, '#6cc04a'], ['house', 180, .9, '#f1dfb5', '#3f7fd9'], ['round', 320, .8, '#6cc04a'], ['house', 720, .9, '#f7e9cf', '#c2542e'], ['round', 820, 1, '#6cc04a'], ['center', 950, 1.1], ['round', 1080, 1.1, '#6cc04a'], ['house', 1200, 1, '#f1dfb5', '#3f7fd9'], ['bloom', 1290, 1, '#ffd54a'], ['bloom', 1325, .8, '#fff'], ['house', 1430, .9, '#f7e9cf', '#2f9e55'], ['round', 1540, 1.1, '#6cc04a']], up: [['sun', 1130, 36, '#ffe066']] },
+    { it: 'Oggi nel bosco', en: 'Today in the woods', ic: '🌲', h: ['#2f7a45', '#143a20'], h2: ['#1f5a31', '#0b2413'], bg: 'leaves', fall: [['leaf', ['#8fe36b', '#c9f08a']], ['dot', ['#fff6b0']]], gr: '#17421f', hill: '#38793a', sc: [['pine', 60, 1.2, '#1f6b3a'], ['shroom', 140, 1, '#e0502e'], ['pine', 240, 1, '#2f8a45'], ['round', 340, .9, '#5cae46'], ['pine', 700, 1.1, '#1f6b3a'], ['round', 790, 1, '#5cae46'], ['shroom', 870, 1.2, '#e0502e'], ['pine', 950, 1.3, '#2f8a45'], ['bloom', 1030, 1, '#fff'], ['pine', 1110, 1, '#1f6b3a'], ['shroom', 1190, .9, '#c78b3a'], ['round', 1280, 1.2, '#5cae46'], ['pine', 1390, 1.3, '#1f6b3a'], ['pine', 1470, 1, '#2f8a45'], ['round', 1560, 1, '#5cae46']] },
+    { it: 'Oggi al mare', en: 'Today at the sea', ic: '🌊', h: ['#1273b5', '#0a3b60'], h2: ['#0c5488', '#062a47'], bg: 'waves', fall: [['bubble', ['#fff', '#bfeeff']]], move: 'rise', gr: '#ecd08f', gt: 1, hill: '#2aa9cc', sc: [['palm', 80, 1], ['boat', 230, .8], ['castle', 340, .7], ['boat', 720, 1], ['palm', 840, 1.1], ['coral', 930, .7, '#ff7a8a'], ['boat', 1050, .8], ['castle', 1170, .9], ['palm', 1300, 1.2], ['boat', 1430, 1], ['palm', 1540, .9]], up: [['sun', 1210, 40, '#ffe066']] },
+    { it: 'Oggi in montagna', en: 'Today in the mountains', ic: '⛰️', h: ['#5a63a8', '#262b52'], h2: ['#434a85', '#181c3a'], bg: 'dots', fall: [['dot', ['#fff']], ['petal', ['#cfe3ff']]], gr: '#3d5a49', hill: '#7f8fb5', sc: [['peak', 140, 1, '#6a7598'], ['peak', 300, .8, '#7d89ad'], ['peak', 760, 1, '#6a7598'], ['peak', 900, 1.25, '#7d89ad'], ['peak', 1080, .9, '#6a7598'], ['peak', 1250, 1.3, '#7d89ad'], ['peak', 1440, 1.05, '#6a7598'], ['pine', 60, .8, '#2f6b4a'], ['pine', 350, .8, '#2f6b4a'], ['pine', 700, .8, '#2f6b4a'], ['pine', 830, .7, '#2f6b4a'], ['house', 1000, .6, '#a3673f', '#5a2f1a'], ['pine', 1140, .9, '#2f6b4a'], ['pine', 1190, .7, '#2f6b4a'], ['pine', 1360, .9, '#2f6b4a'], ['pine', 1530, 1, '#2f6b4a']] },
+    { it: 'Oggi sotto le stelle', en: 'Today under the stars', ic: '🌙', h: ['#2a2f7a', '#12153d'], h2: ['#1d2159', '#0b0d29'], bg: 'sky', fall: [['star', ['#ffe89a', '#fff']], ['dot', ['#fff6b0']]], gr: '#10183a', hill: '#262f6b', sc: [['pine', 70, 1, '#1a2a55'], ['house', 190, .9, '#3a427f', '#171c45'], ['pine', 310, .8, '#1a2a55'], ['house', 720, .8, '#3a427f', '#171c45'], ['pine', 820, 1.1, '#1a2a55'], ['house', 940, 1, '#454e93', '#171c45'], ['round', 1060, 1, '#22356b'], ['pine', 1150, 1.2, '#1a2a55'], ['house', 1290, .9, '#3a427f', '#171c45'], ['pine', 1410, 1, '#1a2a55'], ['round', 1510, 1.1, '#22356b']], up: [['moon', 1110, 38, '#fff3c4']] },
+    { it: 'Oggi nel deserto', en: 'Today in the desert', ic: '🌵', h: ['#b8591a', '#5a270a'], h2: ['#8a3f0f', '#3b1806'], bg: 'stripes', fall: [['dot', ['#ffe2a8']], ['petal', ['#ffcf8a']]], gr: '#7a4a1c', hill: '#d99a4a', sc: [['cactus', 80, 1.1], ['sh', 170, 1.6, 'coal', '#8a5a34'], ['cactus', 320, .8], ['cactus', 700, 1], ['pyramid', 850, 1.1], ['pyramid', 980, .7], ['cactus', 1090, 1.2], ['sh', 1170, 2, 'coal', '#8a5a34'], ['palm', 1270, 1], ['pyramid', 1410, 1.2], ['cactus', 1540, 1.1]], up: [['sun', 1180, 40, '#ffe9a0']] }
+  ];
+  const NAMES = 'Bulbasaur,Ivysaur,Venusaur,Charmander,Charmeleon,Charizard,Squirtle,Wartortle,Blastoise,Caterpie,Metapod,Butterfree,Weedle,Kakuna,Beedrill,Pidgey,Pidgeotto,Pidgeot,Rattata,Raticate,Spearow,Fearow,Ekans,Arbok,Pikachu,Raichu,Sandshrew,Sandslash,Nidoran♀,Nidorina,Nidoqueen,Nidoran♂,Nidorino,Nidoking,Clefairy,Clefable,Vulpix,Ninetales,Jigglypuff,Wigglytuff,Zubat,Golbat,Oddish,Gloom,Vileplume,Paras,Parasect,Venonat,Venomoth,Diglett,Dugtrio,Meowth,Persian,Psyduck,Golduck,Mankey,Primeape,Growlithe,Arcanine,Poliwag,Poliwhirl,Poliwrath,Abra,Kadabra,Alakazam,Machop,Machoke,Machamp,Bellsprout,Weepinbell,Victreebel,Tentacool,Tentacruel,Geodude,Graveler,Golem,Ponyta,Rapidash,Slowpoke,Slowbro,Magnemite,Magneton,Farfetch’d,Doduo,Dodrio,Seel,Dewgong,Grimer,Muk,Shellder,Cloyster,Gastly,Haunter,Gengar,Onix,Drowzee,Hypno,Krabby,Kingler,Voltorb,Electrode,Exeggcute,Exeggutor,Cubone,Marowak,Hitmonlee,Hitmonchan,Lickitung,Koffing,Weezing,Rhyhorn,Rhydon,Chansey,Tangela,Kangaskhan,Horsea,Seadra,Goldeen,Seaking,Staryu,Starmie,Mr. Mime,Scyther,Jynx,Electabuzz,Magmar,Pinsir,Tauros,Magikarp,Gyarados,Lapras,Ditto,Eevee,Vaporeon,Jolteon,Flareon,Porygon,Omanyte,Omastar,Kabuto,Kabutops,Aerodactyl,Snorlax,Articuno,Zapdos,Moltres,Dratini,Dragonair,Dragonite,Mewtwo,Mew,Chikorita,Bayleef,Meganium,Cyndaquil,Quilava,Typhlosion,Totodile,Croconaw,Feraligatr,Sentret,Furret,Hoothoot,Noctowl,Ledyba,Ledian,Spinarak,Ariados,Crobat,Chinchou,Lanturn,Pichu,Cleffa,Igglybuff,Togepi,Togetic,Natu,Xatu,Mareep,Flaaffy,Ampharos,Bellossom,Marill,Azumarill,Sudowoodo,Politoed,Hoppip,Skiploom,Jumpluff,Aipom,Sunkern,Sunflora,Yanma,Wooper,Quagsire,Espeon,Umbreon,Murkrow,Slowking,Misdreavus,Unown,Wobbuffet,Girafarig,Pineco,Forretress,Dunsparce,Gligar,Steelix,Snubbull,Granbull,Qwilfish,Scizor,Shuckle,Heracross,Sneasel,Teddiursa,Ursaring,Slugma,Magcargo,Swinub,Piloswine,Corsola,Remoraid,Octillery,Delibird,Mantine,Skarmory,Houndour,Houndoom,Kingdra,Phanpy,Donphan,Porygon2,Stantler,Smeargle,Tyrogue,Hitmontop,Smoochum,Elekid,Magby,Miltank,Blissey,Raikou,Entei,Suicune,Larvitar,Pupitar,Tyranitar,Lugia,Ho-Oh,Celebi,Treecko,Grovyle,Sceptile,Torchic,Combusken,Blaziken,Mudkip,Marshtomp,Swampert,Poochyena,Mightyena,Zigzagoon,Linoone,Wurmple,Silcoon,Beautifly,Cascoon,Dustox,Lotad,Lombre,Ludicolo,Seedot,Nuzleaf,Shiftry,Taillow,Swellow,Wingull,Pelipper,Ralts,Kirlia,Gardevoir,Surskit,Masquerain,Shroomish,Breloom,Slakoth,Vigoroth,Slaking,Nincada,Ninjask,Shedinja,Whismur,Loudred,Exploud,Makuhita,Hariyama,Azurill,Nosepass,Skitty,Delcatty,Sableye,Mawile,Aron,Lairon,Aggron,Meditite,Medicham,Electrike,Manectric,Plusle,Minun,Volbeat,Illumise,Roselia,Gulpin,Swalot,Carvanha,Sharpedo,Wailmer,Wailord,Numel,Camerupt,Torkoal,Spoink,Grumpig,Spinda,Trapinch,Vibrava,Flygon,Cacnea,Cacturne,Swablu,Altaria,Zangoose,Seviper,Lunatone,Solrock,Barboach,Whiscash,Corphish,Crawdaunt,Baltoy,Claydol,Lileep,Cradily,Anorith,Armaldo,Feebas,Milotic,Castform,Kecleon,Shuppet,Banette,Duskull,Dusclops,Tropius,Chimecho,Absol,Wynaut,Snorunt,Glalie,Spheal,Sealeo,Walrein,Clamperl,Huntail,Gorebyss,Relicanth,Luvdisc,Bagon,Shelgon,Salamence,Beldum,Metang,Metagross,Regirock,Regice,Registeel,Latias,Latios,Kyogre,Groudon,Rayquaza,Jirachi,Deoxys,Turtwig,Grotle,Torterra,Chimchar,Monferno,Infernape,Piplup,Prinplup,Empoleon,Starly,Staravia,Staraptor,Bidoof,Bibarel,Kricketot,Kricketune,Shinx,Luxio,Luxray,Budew,Roserade,Cranidos,Rampardos,Shieldon,Bastiodon,Burmy,Wormadam,Mothim,Combee,Vespiquen,Pachirisu,Buizel,Floatzel,Cherubi,Cherrim,Shellos,Gastrodon,Ambipom,Drifloon,Drifblim,Buneary,Lopunny,Mismagius,Honchkrow,Glameow,Purugly,Chingling,Stunky,Skuntank,Bronzor,Bronzong,Bonsly,Mime Jr.,Happiny,Chatot,Spiritomb,Gible,Gabite,Garchomp,Munchlax,Riolu,Lucario,Hippopotas,Hippowdon,Skorupi,Drapion,Croagunk,Toxicroak,Carnivine,Finneon,Lumineon,Mantyke,Snover,Abomasnow,Weavile,Magnezone,Lickilicky,Rhyperior,Tangrowth,Electivire,Magmortar,Togekiss,Yanmega,Leafeon,Glaceon,Gliscor,Mamoswine,Porygon-Z,Gallade,Probopass,Dusknoir,Froslass,Rotom,Uxie,Mesprit,Azelf,Dialga,Palkia,Heatran,Regigigas,Giratina,Cresselia,Phione,Manaphy,Darkrai,Shaymin,Arceus,Victini,Snivy,Servine,Serperior,Tepig,Pignite,Emboar,Oshawott,Dewott,Samurott,Patrat,Watchog,Lillipup,Herdier,Stoutland,Purrloin,Liepard,Pansage,Simisage,Pansear,Simisear,Panpour,Simipour,Munna,Musharna,Pidove,Tranquill,Unfezant,Blitzle,Zebstrika,Roggenrola,Boldore,Gigalith,Woobat,Swoobat,Drilbur,Excadrill,Audino,Timburr,Gurdurr,Conkeldurr,Tympole,Palpitoad,Seismitoad,Throh,Sawk,Sewaddle,Swadloon,Leavanny,Venipede,Whirlipede,Scolipede,Cottonee,Whimsicott,Petilil,Lilligant,Basculin,Sandile,Krokorok,Krookodile,Darumaka,Darmanitan,Maractus,Dwebble,Crustle,Scraggy,Scrafty,Sigilyph,Yamask,Cofagrigus,Tirtouga,Carracosta,Archen,Archeops,Trubbish,Garbodor,Zorua,Zoroark,Minccino,Cinccino,Gothita,Gothorita,Gothitelle,Solosis,Duosion,Reuniclus,Ducklett,Swanna,Vanillite,Vanillish,Vanilluxe,Deerling,Sawsbuck,Emolga,Karrablast,Escavalier,Foongus,Amoonguss,Frillish,Jellicent,Alomomola,Joltik,Galvantula,Ferroseed,Ferrothorn,Klink,Klang,Klinklang,Tynamo,Eelektrik,Eelektross,Elgyem,Beheeyem,Litwick,Lampent,Chandelure,Axew,Fraxure,Haxorus,Cubchoo,Beartic,Cryogonal,Shelmet,Accelgor,Stunfisk,Mienfoo,Mienshao,Druddigon,Golett,Golurk,Pawniard,Bisharp,Bouffalant,Rufflet,Braviary,Vullaby,Mandibuzz,Heatmor,Durant,Deino,Zweilous,Hydreigon,Larvesta,Volcarona,Cobalion,Terrakion,Virizion,Tornadus,Thundurus,Reshiram,Zekrom,Landorus,Kyurem,Keldeo,Meloetta,Genesect,Chespin,Quilladin,Chesnaught,Fennekin,Braixen,Delphox,Froakie,Frogadier,Greninja,Bunnelby,Diggersby,Fletchling,Fletchinder,Talonflame,Scatterbug,Spewpa,Vivillon,Litleo,Pyroar,Flabébé,Floette,Florges,Skiddo,Gogoat,Pancham,Pangoro,Furfrou,Espurr,Meowstic,Honedge,Doublade,Aegislash,Spritzee,Aromatisse,Swirlix,Slurpuff,Inkay,Malamar,Binacle,Barbaracle,Skrelp,Dragalge,Clauncher,Clawitzer,Helioptile,Heliolisk,Tyrunt,Tyrantrum,Amaura,Aurorus,Sylveon,Hawlucha,Dedenne,Carbink,Goomy,Sliggoo,Goodra,Klefki,Phantump,Trevenant,Pumpkaboo,Gourgeist,Bergmite,Avalugg,Noibat,Noivern,Xerneas,Yveltal,Zygarde,Diancie,Hoopa,Volcanion,Rowlet,Dartrix,Decidueye,Litten,Torracat,Incineroar,Popplio,Brionne,Primarina,Pikipek,Trumbeak,Toucannon,Yungoos,Gumshoos,Grubbin,Charjabug,Vikavolt,Crabrawler,Crabominable,Oricorio,Cutiefly,Ribombee,Rockruff,Lycanroc,Wishiwashi,Mareanie,Toxapex,Mudbray,Mudsdale,Dewpider,Araquanid,Fomantis,Lurantis,Morelull,Shiinotic,Salandit,Salazzle,Stufful,Bewear,Bounsweet,Steenee,Tsareena,Comfey,Oranguru,Passimian,Wimpod,Golisopod,Sandygast,Palossand,Pyukumuku,Tipo Zero|Type: Null,Silvally,Minior,Komala,Turtonator,Togedemaru,Mimikyu,Bruxish,Drampa,Dhelmise,Jangmo-o,Hakamo-o,Kommo-o,Tapu Koko,Tapu Lele,Tapu Bulu,Tapu Fini,Cosmog,Cosmoem,Solgaleo,Lunala,Nihilego,Buzzwole,Pheromosa,Xurkitree,Celesteela,Kartana,Guzzlord,Necrozma,Magearna,Marshadow,Poipole,Naganadel,Stakataka,Blacephalon,Zeraora,Meltan,Melmetal,Grookey,Thwackey,Rillaboom,Scorbunny,Raboot,Cinderace,Sobble,Drizzile,Inteleon,Skwovet,Greedent,Rookidee,Corvisquire,Corviknight,Blipbug,Dottler,Orbeetle,Nickit,Thievul,Gossifleur,Eldegoss,Wooloo,Dubwool,Chewtle,Drednaw,Yamper,Boltund,Rolycoly,Carkol,Coalossal,Applin,Flapple,Appletun,Silicobra,Sandaconda,Cramorant,Arrokuda,Barraskewda,Toxel,Toxtricity,Sizzlipede,Centiskorch,Clobbopus,Grapploct,Sinistea,Polteageist,Hatenna,Hattrem,Hatterene,Impidimp,Morgrem,Grimmsnarl,Obstagoon,Perrserker,Cursola,Sirfetch’d,Mr. Rime,Runerigus,Milcery,Alcremie,Falinks,Pincurchin,Snom,Frosmoth,Stonjourner,Eiscue,Indeedee,Morpeko,Cufant,Copperajah,Dracozolt,Arctozolt,Dracovish,Arctovish,Duraludon,Dreepy,Drakloak,Dragapult,Zacian,Zamazenta,Eternatus,Kubfu,Urshifu,Zarude,Regieleki,Regidrago,Glastrier,Spectrier,Calyrex,Wyrdeer,Kleavor,Ursaluna,Basculegion,Sneasler,Overqwil,Enamorus,Sprigatito,Floragato,Meowscarada,Fuecoco,Crocalor,Skeledirge,Quaxly,Quaxwell,Quaquaval,Lechonk,Oinkologne,Tarountula,Spidops,Nymble,Lokix,Pawmi,Pawmo,Pawmot,Tandemaus,Maushold,Fidough,Dachsbun,Smoliv,Dolliv,Arboliva,Squawkabilly,Nacli,Naclstack,Garganacl,Charcadet,Armarouge,Ceruledge,Tadbulb,Bellibolt,Wattrel,Kilowattrel,Maschiff,Mabosstiff,Shroodle,Grafaiai,Bramblin,Brambleghast,Toedscool,Toedscruel,Klawf,Capsakid,Scovillain,Rellor,Rabsca,Flittle,Espathra,Tinkatink,Tinkatuff,Tinkaton,Wiglett,Wugtrio,Bombirdier,Finizen,Palafin,Varoom,Revavroom,Cyclizar,Orthworm,Glimmet,Glimmora,Greavard,Houndstone,Flamigo,Cetoddle,Cetitan,Veluza,Dondozo,Tatsugiri,Annihilape,Clodsire,Farigiraf,Dudunsparce,Kingambit,Grandizanne|Great Tusk,Codaurlante|Scream Tail,Fungofurioso|Brute Bonnet,Crinealato|Flutter Mane,Alirasenti|Slither Wing,Peldisabbia|Sandy Shocks,Solcoferreo|Iron Treads,Saccoferreo|Iron Bundle,Manoferrea|Iron Hands,Colloferreo|Iron Jugulis,Falenaferrea|Iron Moth,Spineferree|Iron Thorns,Frigibax,Arctibax,Baxcalibur,Gimmighoul,Gholdengo,Wo-Chien,Chien-Pao,Ting-Lu,Chi-Yu,Lunaruggente|Roaring Moon,Eroeferreo|Iron Valiant,Koraidon,Miraidon,Acquecrespe|Walking Wake,Fogliaferrea|Iron Leaves,Dipplin,Poltchageist,Sinistcha,Okidogi,Munkidori,Fezandipiti,Ogerpon,Archaludon,Hydrapple,Vampeaguzze|Gouging Fire,Furiatonante|Raging Bolt,Massoferreo|Iron Boulder,Capoferreo|Iron Crown,Terapagos,Pecharunt'.split(',');
+  const NP = 9, BLOCK = Math.floor(NAMES.length / NP); // 9 al giorno: 113 giorni prima di rivedere lo stesso
+  function shuffle(n, seed) {
+    let a = Math.imul(seed + 1, 0x9E3779B1) >>> 0; const o = [...Array(n).keys()];
+    const r = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 };
+    for (let i = n - 1; i > 0; i--) { const j = r() * (i + 1) | 0;[o[i], o[j]] = [o[j], o[i]] }
+    return o;
+  }
+  function monsOf(day) {
+    const b = Math.floor(day / BLOCK), k = day - b * BLOCK, o = shuffle(NAMES.length, b);
+    // cambio di mazzo: i Pokémon di ieri non possono uscire oggi, li sposto più avanti
+    const last = new Set(shuffle(NAMES.length, b - 1).slice((BLOCK - 1) * NP, BLOCK * NP));
+    let m = 40 * NP; for (let i = 0; i < NP; i++) if (last.has(o[i])) { while (last.has(o[m])) m++;[o[i], o[m]] = [o[m], o[i]]; m++ }
+    return o.slice(k * NP, k * NP + NP).map(i => i + 1);
+  }
+  function landOf(day) {
+    const n = LANDS.length, b = Math.floor(day / n), o = shuffle(n, b + 5000);
+    if (o[0] === shuffle(n, b + 4999).at(-1)) [o[0], o[1]] = [o[1], o[0]];
+    return o[day - b * n];
+  }
+  function baseTheme(day) {
+    const m = monsOf(day), nm = (i, l) => { const p = NAMES[i - 1].split('|'); return l === 'en' ? p.at(-1) : p[0] }, L = LANDS[landOf(day)];
+    return { ...L, base: 1, it: L.it + ': ' + nm(m[0], 'it') + ' e ' + nm(m[1], 'it'), en: L.en + ': ' + nm(m[0], 'en') + ' and ' + nm(m[1], 'en'), ti: 'Una sfida nuova ogni giorno', te: 'A new challenge every day', pics: [[m[0], m[1]]], mon: m.slice(2, 8), walk: m[8] };
+  }
+
+  /* ---------- musichette ---------- */
+  // Natale, Capodanno, Halloween (Grieg), Terra (Grieg), Lunare e Primavera (Vivaldi) sono melodie antiche di pubblico dominio; le altre sono originali
+  const SONGS = {
+    normale: { bpm: 112, st: 'full', oct: 0, ch: 'Am F C G Am F G E F G Em Am Dm G C E Am F C G F G Am Am/E', mel: 'E5:2 D5:2 C5:4 A4:4 C5:2 D5:2 | C5:4 A4:2 F4:2 A4:4 C5:4 | E5:2 G5:2 E5:2 D5:2 C5:4 E5:4 | D5:4 B4:2 G4:2 B4:4 D5:4 | A5:2 G5:2 E5:4 C5:2 D5:2 E5:4 | F5:2 E5:2 C5:4 A4:4 C5:2 D5:2 | D5:4 B4:2 D5:2 G5:4 F5:2 E5:2 | E5:4 B4:2 G#4:2 E4:8 | A5:4 F5:2 A5:2 C6:4 A5:4 | B5:4 G5:2 D5:2 G5:4 B5:4 | G5:4 E5:2 G5:2 B5:4 G5:4 | A5:6 G5:2 E5:4 C5:4 | F5:4 D5:2 F5:2 A5:4 F5:2 E5:2 | D5:4 G5:4 F5:2 D5:2 B4:4 | C5:2 E5:2 G5:4 E5:2 D5:2 C5:4 | B4:4 E5:4 G#4:4 B4:4 | A4:2 C5:2 E5:2 C5:2 A5:4 E5:4 | A4:2 C5:2 F5:2 C5:2 A5:4 F5:4 | G4:2 C5:2 E5:2 C5:2 G5:4 E5:4 | G4:2 B4:2 D5:2 B4:2 G5:4 D5:4 | C6:4 A5:2 F5:2 A5:4 C6:4 | B5:4 G5:2 D5:2 B5:4 D6:4 | C6:4 B5:2 A5:2 E5:4 C5:4 | A5:8 E5:4 G#4:4' },
+    natale: { bpm: 184, st: 'oom', ch: 'C C C C F C D G C C C C F C G C', mel: 'E5:4 E5:4 E5:8 | E5:4 E5:4 E5:8 | E5:4 G5:4 C5:6 D5:2 | E5:16 | F5:4 F5:4 F5:6 F5:2 | F5:4 E5:4 E5:4 E5:2 E5:2 | E5:4 D5:4 D5:4 E5:4 | D5:8 G5:8 | E5:4 E5:4 E5:8 | E5:4 E5:4 E5:8 | E5:4 G5:4 C5:6 D5:2 | E5:16 | F5:4 F5:4 F5:6 F5:2 | F5:4 E5:4 E5:4 E5:2 E5:2 | G5:4 G5:4 F5:4 D5:4 | C5:16' },
+    capodanno: { bpm: 112, st: 'arp', oct: 0, ch: 'C G C F C G F C C G C F C G F C', mel: 'C5:6 C5:2 C5:4 E5:4 | D5:6 C5:2 D5:4 E5:4 | C5:6 C5:2 E5:4 G5:4 | A5:12 A5:4 | G5:6 E5:2 E5:4 C5:4 | D5:6 C5:2 D5:4 E5:4 | C5:6 A4:2 A4:4 G4:4 | C5:12 A5:4 | G5:6 E5:2 E5:4 C5:4 | D5:6 C5:2 D5:4 A5:4 | G5:6 E5:2 E5:4 G5:4 | A5:12 C6:4 | G5:6 E5:2 E5:4 C5:4 | D5:6 C5:2 D5:4 E5:4 | C5:6 A4:2 A4:4 G4:4 | C5:12 G4:4' },
+    epifania: { bpm: 168, len: 12, st: 'oom', ch: 'Am Dm G E Am Dm E Am Dm Am G Am Dm Am E E', mel: 'A4:4 C5:4 E5:4 | D5:8 C5:4 | B4:4 D5:4 F5:4 | E5:12 | A5:4 G#5:4 A5:4 | F5:8 D5:4 | C5:4 B4:4 G#4:4 | A4:12 | F5:4 E5:4 D5:4 | E5:8 C5:4 | D5:4 C5:4 B4:4 | C5:8 A4:4 | F5:4 A5:4 F5:4 | E5:4 C5:4 A4:4 | B4:4 C5:4 D5:4 | E5:8 G#4:4' },
+    valentino: { bpm: 126, len: 12, st: 'box', w: 'triangle', ch: 'F F Bb C C C F F Dm Dm Gm F Bb F C F', mel: 'A5:8 G5:4 | F5:4 A5:4 C6:4 | Bb5:8 A5:4 | G5:12 | G5:8 F5:4 | E5:4 G5:4 Bb5:4 | A5:4 C6:4 A5:4 | F5:12 | D5:4 F5:4 A5:4 | A5:8 F5:4 | Bb5:4 A5:4 G5:4 | A5:12 | D5:4 F5:4 Bb5:4 | A5:8 F5:4 | G5:4 A5:4 E5:4 | F5:12' },
+    carnevale: { bpm: 156, len: 12, st: 'jig', ch: 'Am G Am E Am Dm E Am C G G C Am Dm E Am', mel: 'E5:2 A5:2 E5:2 C5:2 E5:2 C5:2 | D5:2 G5:2 D5:2 B4:2 D5:2 B4:2 | C5:2 E5:2 C5:2 A4:2 C5:2 A4:2 | B4:6 E5:6 | E5:2 A5:2 C6:2 B5:2 A5:2 E5:2 | A5:2 G5:2 F5:2 E5:2 D5:2 F5:2 | E5:2 D5:2 C5:2 B4:2 C5:2 G#4:2 | A4:6 A4:6 | G5:4 E5:2 G5:4 E5:2 | F5:2 E5:2 D5:2 F5:6 | F5:4 D5:2 F5:4 D5:2 | E5:2 D5:2 C5:2 E5:6 | A5:4 E5:2 C6:4 A5:2 | A5:2 G5:2 F5:2 D5:6 | E5:2 D5:2 C5:2 B4:2 D5:2 G#4:2 | A4:12' },
+    pasqua: { bpm: 126, st: 'oom', ch: 'G G C D G G/C G/D G', mel: 'D5:2 G5:2 r:2 G5:2 F#5:2 G5:2 A5:4 | B5:2 r:2 G5:2 r:2 D5:4 r:4 | E5:2 G5:2 r:2 G5:2 F#5:2 E5:2 D5:4 | A4:2 B4:2 C5:4 D5:4 r:4 | D5:2 G5:2 r:2 G5:2 F#5:2 G5:2 A5:4 | B5:2 C6:2 B5:2 A5:2 G5:4 E5:4 | D5:2 E5:2 D5:2 C5:2 A4:2 B4:2 A4:4 | G4:4 B4:4 G4:8', oct: 0 },
+    halloween: { bpm: 126, st: 'sneak', ch: 'Am Am Am C E E E E', mel: 'A4:2 B4:2 C5:2 D5:2 E5:2 C5:2 E5:4 | D#5:2 B4:2 D#5:4 D5:2 Bb4:2 D5:4 | A4:2 B4:2 C5:2 D5:2 E5:2 C5:2 E5:2 A5:2 | G5:2 E5:2 C5:2 E5:2 G5:8 | E5:2 F#5:2 G#5:2 A5:2 B5:2 G#5:2 B5:4 | C6:2 G#5:2 C6:4 B5:2 G#5:2 B5:4 | E5:2 F#5:2 G#5:2 A5:2 B5:2 G#5:2 B5:4 | C6:2 G#5:2 C6:4 B5:8' },
+    pokemonday: { bpm: 132, st: 'arp', oct: 0, ch: 'C F/C F/C G C F/G F/G C', mel: 'C5:3 C5:1 C5:2 E5:2 G5:6 E5:2 | F5:3 F5:1 F5:2 A5:2 G5:8 | A5:4 G5:2 F5:2 E5:4 C5:4 | D5:4 E5:2 F5:2 G5:8 | C5:3 C5:1 C5:2 E5:2 G5:6 E5:2 | F5:3 F5:1 A5:2 C6:2 B5:4 G5:4 | C6:4 B5:2 A5:2 G5:4 F5:2 D5:2 | C5:4 E5:4 C5:8' },
+    aprile: { bpm: 138, st: 'oom', ch: 'G C C G Am/C Dm/G G C', mel: 'C5:2 C#5:2 D5:2 r:2 G4:2 r:2 B4:2 r:2 | C5:2 r:2 E5:2 r:2 C5:4 r:4 | E5:2 F5:2 F#5:2 r:2 G5:2 r:2 E5:2 r:2 | D5:2 r:2 B4:2 r:2 G4:4 r:4 | A4:2 Bb4:2 B4:2 C5:2 C#5:2 D5:2 D#5:2 E5:2 | F5:2 r:2 D5:2 r:2 B4:4 r:4 | G5:2 F#5:2 F5:2 E5:2 D5:2 C#5:2 C5:2 B4:2 | C5:2 r:2 G4:2 r:2 C4:4 r:4', oct: 12 },
+    terra: { bpm: 104, len: 12, st: 'box', w: 'triangle', ch: 'C C C C Em Em Em Em', mel: 'G5:2 E5:2 D5:2 C5:2 D5:2 E5:2 | G5:2 E5:2 D5:2 C5:2 D5:2 E5:2 | G5:2 E5:2 G5:2 A5:2 E5:2 A5:2 | G5:2 E5:2 D5:2 C5:6 | B5:2 G5:2 F#5:2 E5:2 F#5:2 G5:2 | B5:2 G5:2 F#5:2 E5:2 F#5:2 G5:2 | B5:2 G5:2 B5:2 C6:2 G5:2 C6:2 | B5:2 G5:2 F#5:2 E5:6' },
+    ferragosto: { bpm: 118, st: 'off', oct: 0, ch: 'C G C F/G F C G C', mel: 'G5:3 E5:3 C5:2 D5:3 E5:3 r:2 | F5:3 D5:3 B4:2 D5:4 r:4 | G5:3 E5:3 C5:2 E5:3 G5:3 r:2 | A5:3 G5:3 F5:2 D5:4 G5:4 | A5:3 F5:3 C5:2 A5:3 C6:3 r:2 | G5:3 E5:3 C5:2 G5:4 r:4 | F5:3 E5:3 D5:2 B4:3 D5:3 r:2 | C5:3 E5:3 C5:2 C5:4 r:4' },
+    lunare: { bpm: 100, st: 'box', w: 'triangle', oct: 0, ch: 'C C C C C F/C C C G C G G G G', mel: 'E5:4 E5:2 G5:2 A5:2 C6:2 C6:2 A5:2 | G5:4 G5:2 A5:2 G5:8 | E5:4 E5:2 G5:2 A5:2 C6:2 C6:2 A5:2 | G5:4 G5:2 A5:2 G5:8 | G5:4 G5:4 G5:4 E5:2 G5:2 | A5:4 A5:4 G5:8 | E5:4 D5:2 E5:2 G5:4 E5:2 D5:2 | C5:4 C5:2 D5:2 C5:8 | E5:2 D5:2 C5:2 E5:2 D5:6 E5:2 | G5:4 A5:2 C6:2 G5:8 | D5:4 E5:2 G5:2 D5:2 E5:2 C5:2 A4:2 | G4:8 A4:4 C5:4 | D5:6 E5:2 C5:2 D5:2 C5:2 A4:2 | G4:16' },
+    primavera: { bpm: 104, st: 'arp', oct: 0, ch: 'C C C/G C C C/G C C F/G C C F/G', mel: 'E5:2 E5:2 E5:2 D5:1 C5:1 G5:6 G5:1 F5:1 | E5:2 E5:2 E5:2 D5:1 C5:1 G5:6 G5:1 F5:1 | E5:2 F5:1 G5:1 F5:2 E5:2 D5:6 C5:2 | E5:2 E5:2 E5:2 D5:1 C5:1 G5:6 G5:1 F5:1 | E5:2 E5:2 E5:2 D5:1 C5:1 G5:6 G5:1 F5:1 | E5:2 F5:1 G5:1 F5:2 E5:2 D5:6 C5:2 | G5:2 F5:1 E5:1 F5:2 G5:2 A5:2 G5:4 C5:2 | G5:2 F5:1 E5:1 F5:2 G5:2 A5:2 G5:4 C5:2 | A5:2 G5:2 F5:2 E5:1 D5:1 D5:4 C5:4 | G5:2 F5:1 E5:1 F5:2 G5:2 A5:2 G5:4 C5:2 | G5:2 F5:1 E5:1 F5:2 G5:2 A5:2 G5:4 C5:2 | A5:2 G5:2 F5:2 E5:1 D5:1 D5:4 C5:4' },
+    estate: { bpm: 104, st: 'off', ch: 'D Em G D D G A D', mel: 'A5:4 F#5:2 A5:2 B5:4 A5:4 | G5:4 E5:4 r:4 E5:2 F#5:2 | G5:4 F#5:2 E5:2 D5:4 B4:4 | A4:8 r:4 D5:2 E5:2 | F#5:4 A5:4 F#5:2 E5:2 D5:4 | G5:4 B5:4 G5:8 | A5:2 G5:2 F#5:2 E5:2 C#5:4 E5:4 | D5:12 r:4' },
+    autunno: { bpm: 132, len: 12, st: 'jig', ch: 'Dm Dm C C Dm F Am Dm F C Dm Am F C Am Dm', mel: 'D5:4 E5:2 F5:4 D5:2 | A5:4 F5:2 D5:6 | C5:4 D5:2 E5:4 C5:2 | G5:4 E5:2 C5:6 | D5:4 E5:2 F5:4 G5:2 | A5:2 B5:2 C6:2 A5:4 F5:2 | E5:4 C5:2 E5:2 D5:2 C5:2 | D5:6 D5:6 | C6:4 A5:2 C6:4 A5:2 | G5:4 E5:2 G5:6 | A5:4 F5:2 D5:4 F5:2 | E5:6 A4:6 | A5:4 C6:2 A5:4 F5:2 | G5:2 F5:2 E5:2 C5:6 | E5:2 D5:2 C5:2 E5:4 C5:2 | D5:6 D5:6' },
+    inverno: { bpm: 92, st: 'box', w: 'triangle', ch: 'Em Am/G G/D Em C Am/Em B Em', mel: 'B5:4 E6:4 D6:2 B5:2 G5:4 | A5:4 C6:4 B5:8 | G5:4 B5:4 A5:2 F#5:2 D5:4 | E5:16 | C6:4 E6:4 D6:2 C6:2 G5:4 | A5:4 C6:4 B5:4 G5:4 | A5:2 G5:2 F#5:4 D#5:4 B4:4 | E5:16' }
+  };
+
   /* ---------- scelta ---------- */
   let on = true, forced = null;
   try { on = localStorage.getItem('phx-fest') !== 'false' } catch {}
   try {
     const u = new URLSearchParams(location.search), q = u.get('tema');
-    if (q) { sessionStorage.setItem('phx-animale', u.get('animale') || ''); T[q] || q === 'normale' ? sessionStorage.setItem('phx-tema', q) : sessionStorage.removeItem('phx-tema'); history.replaceState(null, '', location.pathname + location.hash) }
+    if (q) { sessionStorage.setItem('phx-animale', u.get('animale') || ''); sessionStorage.setItem('phx-piu', u.get('piu') || 0); q === 'normale' || T[q] ? sessionStorage.setItem('phx-tema', q) : sessionStorage.removeItem('phx-tema'); history.replaceState(null, '', location.pathname + location.hash) }
     forced = sessionStorage.getItem('phx-tema');
   } catch {}
   const now = new Date(), Y = now.getFullYear();
-  const id = forced === 'normale' ? null : T[forced] ? forced : themeFor(Y, now.getMonth() + 1, now.getDate()), t = T[id];
-  const api = { id, themeFor, easter, LUNAR, T, pics: () => null, cards() {}, names: Object.keys(T) };
-  if (!t) return api; // giorno normale: il sito resta com'è
+  const id = forced === 'normale' || T[forced] ? forced : themeFor(Y, now.getMonth() + 1, now.getDate()) || 'normale';
+  let plus = 0; try { plus = forced === 'normale' ? +sessionStorage.getItem('phx-piu') || 0 : 0 } catch {}
+  const t = T[id] || baseTheme(utc(Y, now.getMonth() + 1, now.getDate()) / DAY + plus);
+  const api = { id, themeFor, easter, LUNAR, T, monsOf, landOf, pics: () => null, cards() {}, names: Object.keys(T) };
 
   if (id === 'lunare') {
     let k = -1; try { k = ZOO.findIndex(a => a[0] === sessionStorage.getItem('phx-animale')) } catch {}
@@ -166,9 +227,12 @@ const FEST = (() => {
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const sprite = i => IMG + (calm ? i + '.png' : 'other/showdown/' + i + '.gif');
 
+  // se manca la versione animata usa quella ferma
+  const setSprite = (m, i) => { m.onerror = () => { m.onerror = null; m.src = IMG + i + '.png' }; m.src = sprite(i) };
+
   /* ---------- stile ---------- */
   const R = document.documentElement, ld = a => `light-dark(${a[0]},${a[1]})`;
-  let css = `html[data-fest] body{--house:${ld(t.h)};--house2:${ld(t.h2)}${t.acc ? ';--acc:' + t.acc : ''};background:${BG[t.bg]()};background-color:var(--house)}
+  let css = `html[data-fest] body${t.base ? ':has(.hero)' : ''}{--house:${ld(t.h)};--house2:${ld(t.h2)}${t.acc ? ';--acc:' + t.acc : ''};background:${BG[t.bg]()};background-color:var(--house)}
 #festFx{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
 #festFx i{position:absolute;background:center/contain no-repeat;will-change:transform}
 #festFx.fall i{top:-60px;animation:ffall linear infinite}
@@ -194,10 +258,11 @@ html[data-fest] body.gar header{padding-top:42px}
 #festFish button{background:none;color:#fff;padding:0 8px}
 @media(max-width:480px){#festFish{gap:8px;font-size:14px}#festFish img{height:44px;max-width:46px}#festFish a{padding:8px 9px}}
 /* scena */
-#festScene{position:absolute;left:50%;bottom:-1px;width:100vw;height:170px;transform:translateX(-50%);z-index:-1;pointer-events:none;overflow:hidden}
+#festScene{position:absolute;left:50%;bottom:-1px;width:100vw;height:max(230px,14.4vw);transform:translateX(-50%);z-index:-1;pointer-events:none;overflow:hidden}
 #festScene svg{display:block;width:100%;height:100%}
-#festScene.fix{position:fixed;bottom:0;height:130px}
-#festWalk{position:absolute;bottom:4px;left:0;max-height:78px;animation:fwalk 34s linear infinite}
+#festScene.fix{position:fixed;bottom:0;height:max(176px,14.4vw)}
+#festWalkBox{position:absolute;left:50%;bottom:-10px;width:100vw;height:110px;transform:translateX(-50%);z-index:3;pointer-events:none;overflow:hidden}
+#festWalk{position:absolute;bottom:4px;left:0;max-height:96px;filter:drop-shadow(0 3px 0 #0005);animation:fwalk 34s linear infinite}
 @keyframes fwalk{from{transform:translateX(calc(100vw + 20px))}to{transform:translateX(-140px)}}
 html[data-fest] .hero{position:relative;padding-bottom:0}
 html[data-fest] .hero h2:not(#festH){display:none}
@@ -208,7 +273,7 @@ ${t.gt ? 'html[data-fest] .today .clock{color:inherit}html[data-fest] .today .do
 html[data-fest] body[data-g] footer{position:relative;background:var(--house2);opacity:1;width:fit-content;max-width:calc(100% - 16px);margin:0 auto 14px;padding:12px 16px;border-radius:14px}
 .festmon{position:absolute;left:4%;bottom:4px;max-height:78px;max-width:96px;filter:drop-shadow(0 3px 0 #0004)}
 @media(min-width:761px){#festScene:not(.fix) svg{-webkit-mask-image:linear-gradient(90deg,#0004 0 42%,#000 58%),linear-gradient(0deg,#000 0 8px,#0000 24px);mask-image:linear-gradient(90deg,#0004 0 42%,#000 58%),linear-gradient(0deg,#000 0 8px,#0000 24px)}html[data-fest] .hero>div:first-child{padding-bottom:26px;text-shadow:0 1px 3px #0009}html[data-fest] .festpill{text-shadow:none}}
-@media(max-width:760px){html[data-fest] .hero{padding-bottom:104px}#festScene{height:112px}#festWalk{max-height:56px}}
+@media(max-width:760px){html[data-fest] .hero{padding-bottom:104px}#festScene{height:152px}#festWalk{max-height:68px}}
 @media(max-width:700px){#festGar{height:30px;background-size:auto 30px}html[data-fest] body.gar header{padding-top:32px}.festpill{font-size:14px;margin-bottom:8px}.festmon{max-height:60px;max-width:72px;left:3%}html[data-fest] .today{padding:12px 12px 4px}}
 @media(prefers-reduced-motion:reduce){#festFx{display:none}#festWalk{animation:none;left:62%}}
 ${t.pc ? 'html[data-fest] ' + t.pc.replace('}#', '}html[data-fest] #') : ''}`;
@@ -229,10 +294,10 @@ ${t.pc ? 'html[data-fest] ' + t.pc.replace('}#', '}html[data-fest] #') : ''}`;
     const put = ([k, x, s, ...c]) => `<g transform='translate(${x} 158) scale(${s})'>${P[k](...c)}</g>`;
     const fix = ([k, x, s, ...c]) => k === 'sh' ? `<g transform='translate(${x} 158)'>${P.sh(c[0], c[1], s)}</g>` : put([k, x, s, ...c]);
     const sky = ([k, x, y, ...c]) => `<g transform='translate(${x} ${y})'>${P[k](...c)}</g>`;
-    return `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 170' preserveAspectRatio='xMaxYMax slice'>${(t.up || []).map(sky).join('')}${hills(t.hill, 118, 16, 150)}${t.sc.map(fix).join('')}${hills(t.gr, 156, 4, 90)}</svg>`;
+    return `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 -60 1600 230' preserveAspectRatio='xMaxYMax slice'>${(t.up || []).map(sky).join('')}${hills(t.hill, 118, 16, 150)}${t.sc.map(fix).join('')}${hills(t.gr, 156, 4, 90)}</svg>`;
   }
   function particles() {
-    const mv = t.move || 'fall', small = innerWidth < 700, n = mv === 'burst' ? (small ? 5 : 8) : mv === 'fly' ? (small ? 6 : 10) : small ? 12 : 24, r = Math.random;
+    const mv = t.move || 'fall', small = innerWidth < 700, n = mv === 'burst' ? (small ? 5 : 8) : mv === 'fly' ? (small ? 6 : 10) : (small ? 12 : 24) / (t.base ? 2 : 1), r = Math.random;
     const box = document.createElement('div'); box.id = 'festFx'; box.className = mv + (t.fog ? ' fog' : ''); box.setAttribute('aria-hidden', 'true');
     for (let i = 0; i < n; i++) {
       const [k, cs] = t.fall[i % t.fall.length], e = document.createElement('i'), s = e.style;
@@ -255,7 +320,7 @@ ${t.pc ? 'html[data-fest] ' + t.pc.replace('}#', '}html[data-fest] #') : ''}`;
   api.cards = () => {
     document.querySelectorAll('.festmon').forEach(e => e.remove());
     const q = document.querySelector('.ill.s img'); if (q) q.src = on ? IMG + 'other/official-artwork/' + t.mon[3] + '.png' : GENGAR;
-    if (on) document.querySelectorAll('.card .ill').forEach((e, i) => { if (i === 3) return; const m = new Image(); m.className = 'festmon'; m.alt = ''; m.loading = 'lazy'; m.src = sprite(t.mon[i]); e.appendChild(m) });
+    if (on) document.querySelectorAll('.card .ill').forEach((e, i) => { if (i === 3) return; const m = new Image(); m.className = 'festmon'; m.alt = ''; m.loading = 'lazy'; setSprite(m, t.mon[i]); e.appendChild(m) });
   };
   const TX = { it: ['Tema e decorazioni', 'Spegni tema e decorazioni', 'Accendi tema e decorazioni'], en: ['Theme and decorations', 'Turn off theme and decorations', 'Turn on theme and decorations'] };
   function text() {
@@ -266,21 +331,21 @@ ${t.pc ? 'html[data-fest] ' + t.pc.replace('}#', '}html[data-fest] #') : ''}`;
     if (s) s.textContent = TX[l][0]; if (c) c.checked = on;
   }
   function draw() {
-    for (const i of ['festFx', 'festGar', 'festPill', 'festH', 'festScene']) document.getElementById(i)?.remove();
+    for (const i of ['festFx', 'festGar', 'festPill', 'festH', 'festScene', 'festWalkBox']) document.getElementById(i)?.remove();
     if (on) R.dataset.fest = id; else delete R.dataset.fest;
-    document.body.classList.toggle('gar', on);
+    document.body.classList.toggle('gar', on && !!t.gar);
     if (on) {
       const mk = (tag, i) => { const e = document.createElement(tag); e.id = i; return e };
-      const g = mk('div', 'festGar'); g.setAttribute('aria-hidden', 'true'); g.style.backgroundImage = garland(); document.body.prepend(g);
+      if (t.gar) { const g = mk('div', 'festGar'); g.setAttribute('aria-hidden', 'true'); g.style.backgroundImage = garland(); document.body.prepend(g) }
       const hero = document.querySelector('.hero'), h = document.querySelector('.hero h2');
       const s = mk('div', 'festScene'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = scene();
       if (hero) {
-        const w = mk('img', 'festWalk'); w.alt = ''; w.src = sprite(t.walk); s.appendChild(w); hero.appendChild(s);
+        const w = mk('img', 'festWalk'); w.alt = ''; setSprite(w, t.walk); const wb = mk('div', 'festWalkBox'); wb.setAttribute('aria-hidden', 'true'); wb.appendChild(w); hero.append(s, wb);
         const p = mk('span', 'festPill'); p.className = 'festpill'; h.before(p, mk('h2', 'festH'));
       } else { s.className = 'fix'; document.body.appendChild(s) }
       particles();
     }
-    api.cards(); text();
+    api.cards(); text(); PX.setSong?.(on ? SONGS[id] : null);
   }
   /* ---------- scherzo del 1° aprile: ogni gioco apre un altro gioco ---------- */
   const FT = { it: ['Pesce d’aprile!', 'Volevi ', 'Portami lì davvero', 'Chiudi'], en: ['April Fools!', 'Looking for ', 'Take me there for real', 'Close'] };
