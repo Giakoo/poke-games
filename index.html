@@ -46,9 +46,9 @@ main{overflow-x:clip}
 .deck{position:relative}
 .arr{position:relative;z-index:3}
 /* ogni scheda ha il colore di una forma di Rotom */
-#rotom{--pl:#8ad3cc;--ir:#2a6db3}                 /* Pokédex: forma base */
+#rotom{--pl:#8ad3cc;--ir:#12998a}                 /* Pokédex: forma base */
 #rotom[data-f="0"]{--pl:#e8544a;--ir:#d23a34}     /* Heardle: Calore */
-#rotom[data-f="1"]{--pl:#35a9cf;--ir:#1f86b5}     /* Classico: Lavaggio */
+#rotom[data-f="1"]{--pl:#3a8ff0;--ir:#1f5fd6}     /* Classico: Lavaggio */
 #rotom[data-f="3"]{--pl:#a68bc9;--ir:#7c58ad}     /* Sagoma: Gelo */
 #rotom[data-f="4"]{--pl:#9ccb3b;--ir:#6fa31f}     /* Verso: Taglio */
 #rotom[data-f="5"]{--pl:#f7d463;--ir:#d99a12}     /* Identikit: Vortice */
@@ -63,8 +63,8 @@ main{overflow-x:clip}
 #rotom.on{visibility:visible;transition:none}
 #rotom>*{position:absolute}
 #rotom .fr{inset:0;border-radius:18px;border:9px solid #f5855a;box-shadow:0 0 0 2px #35514f,0 0 0 9px var(--pl),0 0 0 10px color-mix(in srgb,var(--pl),#223 28%),0 0 26px 10px color-mix(in srgb,var(--pl) 55%,transparent),inset 0 0 0 2px #35514f;opacity:0;transition:opacity .18s}
-#rotom .face{left:9px;right:9px;top:9px;height:calc(var(--ih) - 9px);background:#f5855a;overflow:hidden;box-shadow:inset 0 -2px #35514f;opacity:0;transition:opacity .15s}
-#rotom .face svg{position:absolute;inset:0;width:100%;height:100%}
+#rotom .face{left:var(--fx,50%);translate:-50% 0;top:var(--ih);width:110px;height:74px;margin-top:-36px;opacity:0;transition:opacity .15s;filter:drop-shadow(0 0 5px var(--pl)) drop-shadow(0 3px 0 #0006)}
+#rotom .face svg{width:100%;height:100%;overflow:visible}
 #rotom .tip,#rotom .toe,#rotom .arm{overflow:visible;transition:transform .16s ease-in}
 #rotom .tip{left:50%;bottom:calc(100% - 9px);width:104px;height:76px;margin-left:-52px;transform-origin:50% 100%;transform:scaleY(0)}
 #rotom .toe{left:50%;top:calc(100% - 9px);width:70px;height:40px;margin-left:-35px;transform-origin:50% 0;transform:scaleY(0)}
@@ -88,7 +88,7 @@ main{overflow-x:clip}
 @keyframes blink{0%,91%,100%{transform:none}95%{transform:scaleY(.08)}}
 @keyframes wave{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
 @keyframes glitch{0%{transform:translateX(-5px);filter:hue-rotate(35deg)}25%{transform:translateX(5px)}50%{transform:translateX(-3px);filter:hue-rotate(-25deg)}75%{transform:translateX(2px)}100%{transform:none;filter:none}}
-@media(max-width:700px){#rotom{--in:44px}#rotom .arm{width:48px;height:61px;top:10%;z-index:1}#rotom .tip{width:78px;height:57px;margin-left:-39px;bottom:calc(100% - 7px)}#rotom .toe{top:calc(100% - 7px)}#rotom .fr{border-width:7px}#rotom .face{left:7px;right:7px;top:7px;height:calc(var(--ih) - 7px)}}
+@media(max-width:700px){#rotom{--in:18px}#rotom .arm{width:32px;height:41px;top:calc(var(--ih)*.16);z-index:1}#rotom .tip{width:78px;height:57px;margin-left:-39px;bottom:calc(100% - 7px)}#rotom .toe{top:calc(100% - 7px)}#rotom .fr{border-width:7px}#rotom .face{width:88px;height:59px;margin-top:-29px}}
 .arr{width:56px;height:56px;padding:0;border-radius:50%;background:var(--acc);color:#18181c;display:grid;place-items:center;box-shadow:0 5px 0 #0005}
 .arr svg{width:26px;height:26px}
 .arr:active{transform:translateY(3px);box-shadow:0 2px 0 #0005}
@@ -203,12 +203,7 @@ html[data-fest] .sc .solo{display:none} /* al suo posto c'è il Pokémon del tem
       <div class="arm l"><svg viewBox="0 0 72 92" width="100%" height="100%"><path d="M72 14L36 6L42 28L4 20L30 88L32 54L72 46z" class="bolt" stroke-width="6" stroke-linejoin="round"/></svg></div>
       <div class="arm r"><svg viewBox="0 0 72 92" width="100%" height="100%"><path d="M0 14L36 6L30 28L68 20L42 88L40 54L0 46z" class="bolt" stroke-width="6" stroke-linejoin="round"/></svg></div>
       <div class="fr"></div>
-      <div class="face"><svg viewBox="180 325 960 440">
-        <ellipse cx="420" cy="418" rx="150" ry="88" transform="rotate(-22 420 418)" fill="#f9b497"/>
-        <path d="M-900 800V700Q100 690 420 668Q660 640 900 668Q1220 690 2200 700V800z" fill="#c4704b" opacity=".85" style="filter:blur(9px)"/>
-        <g class="lid"><g transform="translate(472 516) rotate(-17)"><ellipse rx="84" ry="160" fill="#fbf8f5" stroke="#1d1a1c" stroke-width="11"/><path d="M-84 6H84" stroke="#1d1a1c" stroke-width="11"/><g transform="rotate(17)"><g class="iris"><g transform="rotate(-17)"><ellipse class="ir" rx="43" ry="103" stroke="#1d1a1c" stroke-width="11"/><path class="il" d="M-36 -32Q-32 -95 0 -96Q28 -90 33 -50Q0 -20 -36 -32z"/></g></g></g></g><g transform="translate(848 516) rotate(17)"><ellipse rx="84" ry="160" fill="#fbf8f5" stroke="#1d1a1c" stroke-width="11"/><path d="M-84 6H84" stroke="#1d1a1c" stroke-width="11"/><g transform="rotate(-17)"><g class="iris"><g transform="rotate(17)"><ellipse class="ir" rx="43" ry="103" stroke="#1d1a1c" stroke-width="11"/><path class="il" d="M-36 -32Q-32 -95 0 -96Q28 -90 33 -50Q0 -20 -36 -32z"/></g></g></g></g></g>
-        <path d="M592 640Q660 700 728 640" fill="none" stroke="#1d1a1c" stroke-width="10" stroke-linecap="round"/>
-      </svg></div>
+      <div class="face"><svg viewBox="407 346 506 340"><g class="lid"><g transform="translate(512 516) rotate(-17)"><ellipse rx="84" ry="160" fill="#fbf8f5" stroke="#1d1a1c" stroke-width="13"/><path d="M-84 6H84" stroke="#1d1a1c" stroke-width="13"/><g transform="rotate(17)"><g class="iris"><g transform="rotate(-17)"><ellipse class="ir" rx="45" ry="104" stroke="#1d1a1c" stroke-width="13"/><path class="il" d="M-37 -32Q-33 -95 0 -96Q28 -90 34 -50Q0 -20 -37 -32z"/></g></g></g></g><g transform="translate(808 516) rotate(17)"><ellipse rx="84" ry="160" fill="#fbf8f5" stroke="#1d1a1c" stroke-width="13"/><path d="M-84 6H84" stroke="#1d1a1c" stroke-width="13"/><g transform="rotate(-17)"><g class="iris"><g transform="rotate(17)"><ellipse class="ir" rx="45" ry="104" stroke="#1d1a1c" stroke-width="13"/><path class="il" d="M-37 -32Q-33 -95 0 -96Q28 -90 34 -50Q0 -20 -37 -32z"/></g></g></g></g></g><path d="M606 652Q660 708 714 652" fill="none" stroke="#1d1a1c" stroke-width="32" stroke-linecap="round"/><path d="M606 652Q660 708 714 652" fill="none" stroke="#fbf8f5" stroke-width="14" stroke-linecap="round"/></svg></div>
     </div>
   </div>
 </main>
@@ -281,7 +276,9 @@ let settle=()=>{}; // a scorrimento finito Rotom entra nella scheda sotto il mou
     const a=deck.getBoundingClientRect(),b=cur.getBoundingClientRect(),v=C.getBoundingClientRect(),ty=parseFloat(getComputedStyle(cur).translate.split(' ')[1])||0; // ty: la scheda sta galleggiando
     const l=b.left-a.left,t=b.top-a.top-ty,m=b.left+b.width/2;
     if(m<v.left||m>v.right)return enter(null);
-    for(const [k,x] of [['left',l],['top',t],['width',cur.offsetWidth],['height',cur.offsetHeight],['--ih',cur.querySelector('.ill').offsetHeight]])R.style.setProperty(k,x+'px');
+    const g=document.createRange();g.selectNodeContents(cur.querySelector('h3')); // occhi al centro; se il nome è lungo, subito dopo il nome
+    const fx=Math.max(b.width/2,g.getBoundingClientRect().right-b.left+R.querySelector('.face').offsetWidth/2+6);
+    for(const [k,x] of [['left',l],['top',t],['width',cur.offsetWidth],['height',cur.offsetHeight],['--ih',cur.querySelector('.ill').offsetHeight],['--fx',fx]])R.style.setProperty(k,x+'px');
   };
   function enter(c){
     if(c===cur)return;clearTimeout(off);cur?.classList.remove('poss');R.classList.remove('on');cur=c;if(!c)return;
@@ -292,7 +289,7 @@ let settle=()=>{}; // a scorrimento finito Rotom entra nella scheda sotto il mou
   C.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')enter(null)});
   C.addEventListener('pointermove',e=>{ // gli occhi seguono il mouse
     if(e.pointerType!=='mouse')return;if(!moving)enter(card(e));if(!cur)return;const r=cur.getBoundingClientRect(),q=(v,m)=>Math.max(-m,Math.min(m,v));
-    R.style.setProperty('--ex',q((e.clientX-r.left-r.width/2)/r.width*18,8)+'px');R.style.setProperty('--ey',q((e.clientY-r.top-r.height*.18)/r.height*22,11)+'px');
+    R.style.setProperty('--ex',q((e.clientX-r.left-parseFloat(R.style.getPropertyValue('--fx')))/r.width*60,20)+'px');R.style.setProperty('--ey',q((e.clientY-r.top-cur.querySelector('.ill').offsetHeight)/r.height*80,32)+'px');
   });
   C.addEventListener('click',e=>{if(e.pointerType!=='mouse'&&card(e)){enter(card(e));clearTimeout(off);off=setTimeout(()=>enter(null),2200)}}); // col dito: quando tocchi la scheda
   C.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))enter(card(e))});
