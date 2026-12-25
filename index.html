@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600;700&family=Nunito:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="style.css?v=11">
-<script src="themes.js?v=11"></script>
+<script src="themes.js?v=12"></script>
 <script src="anim.js?v=5"></script>
 <style>
 .hero{max-width:1240px;margin:auto;padding:28px 16px 8px;color:#fff;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:center}
@@ -63,7 +63,7 @@ main{overflow-x:clip}
 #rotom.on{visibility:visible;transition:none}
 #rotom>*{position:absolute}
 #rotom .fr{inset:0;border-radius:18px;border:9px solid #f5855a;box-shadow:0 0 0 2px #35514f,0 0 0 9px var(--pl),0 0 0 10px color-mix(in srgb,var(--pl),#223 28%),0 0 26px 10px color-mix(in srgb,var(--pl) 55%,transparent),inset 0 0 0 2px #35514f;opacity:0;transition:opacity .18s}
-#rotom .face{left:var(--fx,50%);translate:-50% 0;top:var(--ih);width:110px;height:74px;margin-top:-36px;opacity:0;transition:opacity .15s;filter:drop-shadow(0 0 5px var(--pl)) drop-shadow(0 3px 0 #0006)}
+#rotom .face{left:50%;translate:-50% var(--fy,0px);top:var(--ih);width:110px;height:74px;margin-top:-36px;opacity:0;transition:opacity .15s;filter:drop-shadow(0 0 5px var(--pl)) drop-shadow(0 3px 0 #0006)}
 #rotom .face svg{width:100%;height:100%;overflow:visible}
 #rotom .tip,#rotom .toe,#rotom .arm{overflow:visible;transition:transform .16s ease-in}
 #rotom .tip{left:50%;bottom:calc(100% - 9px);width:104px;height:76px;margin-left:-52px;transform-origin:50% 100%;transform:scaleY(0)}
@@ -74,6 +74,15 @@ main{overflow-x:clip}
 #rotom.on .fr,#rotom.on .face{opacity:1}
 #rotom.on .tip,#rotom.on .toe,#rotom.on .arm{transform:none;transition:transform .4s cubic-bezier(.2,1.9,.4,1) .1s}
 
+/* umore: felice se la sfida di oggi è vinta, assonnato se il mouse resta fermo */
+#rotom .shut{fill:color-mix(in srgb,var(--pl) 78%,#223);transform:translateY(-300px);transition:transform .18s ease-out}
+#rotom .shut.low{transform:translateY(150px)}
+#rotom .m0,#rotom .mj,#rotom .ms{transition:opacity .35s}
+#rotom .joy,#rotom .mj,#rotom .ms,#rotom .zz,#rotom.happy .m0,#rotom.sleep .m0,#rotom.sleep .mj{opacity:0}
+#rotom.happy:not(.sleep) .mj,#rotom.sleep .ms{opacity:1}
+#rotom.doze .shut{transform:none;transition:transform 5s cubic-bezier(.45,.05,.55,.95)}
+#rotom.on.sleep .arm{transition:transform 1s ease-in-out}
+#rotom.on.sleep .arm.r{transform:rotate(26deg)}#rotom.on.sleep .arm.l{transform:rotate(-26deg)}
 .card.poss{translate:none}
 @media(prefers-reduced-motion:no-preference){
   .card.poss,#rotom.on{animation:float 1.8s ease-in-out infinite}
@@ -83,6 +92,24 @@ main{overflow-x:clip}
   #rotom.on .arm.r svg{animation:wave .9s ease-in-out infinite alternate;transform-origin:0 30%}
   #rotom.on .arm.l svg{animation:wave .9s ease-in-out infinite alternate-reverse;transform-origin:100% 30%}
 }
+@media(prefers-reduced-motion:no-preference){
+  #rotom.on.happy:not(.doze) .joy{animation:joy 4.5s steps(1) infinite}
+  #rotom.on.happy:not(.doze) .lid{animation:joyEyes 4.5s steps(1) infinite}
+  #rotom.on.happy:not(.doze) .arm svg{animation-duration:.32s}
+  #rotom.on.doze .lid{animation:none}
+  #rotom.on.sleep .arm svg{animation-duration:2.6s}
+  #rotom.on.sleep .ms{animation:snore 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+  #rotom.on.sleep .zz{opacity:1}
+  #rotom.on.sleep .zz text{opacity:0;animation:zz 3.6s linear infinite}
+  #rotom.on.sleep .zz text:nth-child(2){animation-delay:1.2s}#rotom.on.sleep .zz text:nth-child(3){animation-delay:2.4s}
+  #rotom.on.up .face svg{animation:up .45s cubic-bezier(.2,1.6,.4,1)}
+}
+@media(prefers-reduced-motion:reduce){#rotom.happy:not(.doze) .joy{opacity:1}#rotom.happy:not(.doze) .lid{opacity:0}#rotom.sleep .zz text:first-child{opacity:1}#rotom.sleep .zz{opacity:1}}
+@keyframes joy{0%,100%{opacity:1}42%{opacity:0}}
+@keyframes joyEyes{0%,100%{opacity:0}42%{opacity:1}}
+@keyframes snore{from,to{transform:scale(.6)}50%{transform:scale(1.15)}}
+@keyframes zz{0%{opacity:0;transform:translate(0,40px)}20%{opacity:1}75%{opacity:1}100%{opacity:0;transform:translate(110px,-190px)}}
+@keyframes up{0%{transform:scale(1.25,.7)}45%{transform:translateY(-8px) scale(.92,1.2)}100%{transform:none}}
 @keyframes float{50%{translate:0 -6px}}
 @keyframes boot{0%{opacity:0}25%{opacity:.8}45%{opacity:.2}65%{opacity:1}}
 @keyframes blink{0%,91%,100%{transform:none}95%{transform:scaleY(.08)}}
@@ -152,11 +179,12 @@ html[data-fest] .sc .solo{display:none} /* al suo posto c'è il Pokémon del tem
 .today .dots i{width:18px;height:18px;border-radius:50%;background:#fff3;border:2px solid #fff8}
 .today .dots i.on{background:var(--acc);border-color:var(--acc)}
 .today .clock{font-size:20px}
-#shareAll,#medBtn{min-height:40px;font-size:15px}
-#medBtn{background:var(--panel);color:var(--ink);white-space:nowrap;padding:0 12px}
+.today .tb{display:flex;gap:8px}
+#recBtn,#medBtn{min-height:40px;font-size:15px}
+#medBtn,#recBtn:not(.pri){background:var(--panel);color:var(--ink);white-space:nowrap;padding:0 12px}
 .medals{background:var(--panel);color:var(--ink);border:0;border-radius:18px;padding:20px;width:min(1000px,calc(100vw - 20px));max-height:calc(100dvh - 24px);overflow:auto;box-shadow:0 20px 60px #000a}
 .medals::backdrop{background:#000a}
-#medX{min-width:44px;padding:0 12px}
+#medX,#recX{min-width:44px;padding:0 12px}
 .medals h2{font-size:28px;margin:0 0 14px;display:flex;justify-content:space-between;gap:10px;align-items:center}
 .medals h2 span{flex:1}
 .medals h2 small{font:700 15px Nunito,sans-serif;color:var(--mute)}
@@ -170,7 +198,21 @@ html[data-fest] .sc .solo{display:none} /* al suo posto c'è il Pokémon del tem
 .mg .pb i{display:block;height:100%;background:var(--acc)}
 .mg small{font-size:12px;font-weight:700;color:var(--mute)}
 @media(max-width:900px){.mg{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:700px){.medals{padding:14px}.mg{gap:8px}.mg li{padding:12px 8px}.today #shareAll,.today #medBtn{flex:1 1 40%}}
+@media(max-width:700px){.medals{padding:14px}.mg{gap:8px}.mg li{padding:12px 8px}.today .tb{flex:1 1 100%}.today .tb button{flex:1}}
+.recap{width:min(560px,calc(100vw - 20px))}
+.recap h2{margin-bottom:4px}
+.recap .rn{margin:0 0 12px;color:var(--mute);font-weight:700}
+.recap .rl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.recap .rl a{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 12px;border-radius:10px;background:var(--panel2);color:var(--ink);text-decoration:none}
+.recap .rl b{flex:1}.recap .rl small{font-weight:700;color:var(--mute);white-space:nowrap}
+.recap .rl em{font-style:normal;font-weight:700;color:var(--mute);text-align:right}
+.recap .rl i{font-style:normal;font-weight:800;width:18px;text-align:center}
+.recap .rl .ok em,.recap .rl .no em{color:var(--ink)}.recap .rl .ok i{color:var(--ok)}.recap .rl .no i{color:var(--bad)}
+.recap .rs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.recap .rs div{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:2px;text-align:center}
+.recap dd{margin:0;font-weight:800;font-size:18px}.recap dt{font-size:13px;color:var(--mute);line-height:1.3}
+.recap .rb{display:flex;gap:8px}.recap .rb button{flex:1}
+.recap .rf{margin:10px 0 0;font-size:14px;color:var(--mute);text-align:center}.recap .rf:empty{display:none}
 @media(prefers-reduced-motion:reduce){.sc *{animation:none!important}.sc .wv{opacity:.4}}
 </style>
 </head>
@@ -191,6 +233,7 @@ html[data-fest] .sc .solo{display:none} /* al suo posto c'è il Pokémon del tem
 </section>
 <div class="today" id="today"></div>
 <dialog class="medals" id="medals" aria-labelledby="medT"></dialog>
+<dialog class="medals recap" id="recap" aria-labelledby="recT"></dialog>
 <main>
   <div class="deck">
     <button class="arr" id="prev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button>
@@ -203,7 +246,7 @@ html[data-fest] .sc .solo{display:none} /* al suo posto c'è il Pokémon del tem
       <div class="arm l"><svg viewBox="0 0 72 92" width="100%" height="100%"><path d="M72 14L36 6L42 28L4 20L30 88L32 54L72 46z" class="bolt" stroke-width="6" stroke-linejoin="round"/></svg></div>
       <div class="arm r"><svg viewBox="0 0 72 92" width="100%" height="100%"><path d="M0 14L36 6L30 28L68 20L42 88L40 54L0 46z" class="bolt" stroke-width="6" stroke-linejoin="round"/></svg></div>
       <div class="fr"></div>
-      <div class="face"><svg viewBox="407 346 506 340"><g class="lid"><g transform="translate(512 516) rotate(-17)"><ellipse rx="84" ry="160" fill="#fbf8f5" stroke="#1d1a1c" stroke-width="13"/><path d="M-84 6H84" stroke="#1d1a1c" stroke-width="13"/><g transform="rotate(17)"><g class="iris"><g transform="rotate(-17)"><ellipse class="ir" rx="45" ry="104" stroke="#1d1a1c" stroke-width="13"/><path class="il" d="M-37 -32Q-33 -95 0 -96Q28 -90 34 -50Q0 -20 -37 -32z"/></g></g></g></g><g transform="translate(808 516) rotate(17)"><ellipse rx="84" ry="160" fill="#fbf8f5" stroke="#1d1a1c" stroke-width="13"/><path d="M-84 6H84" stroke="#1d1a1c" stroke-width="13"/><g transform="rotate(-17)"><g class="iris"><g transform="rotate(17)"><ellipse class="ir" rx="45" ry="104" stroke="#1d1a1c" stroke-width="13"/><path class="il" d="M-37 -32Q-33 -95 0 -96Q28 -90 34 -50Q0 -20 -37 -32z"/></g></g></g></g></g><path d="M606 652Q660 708 714 652" fill="none" stroke="#1d1a1c" stroke-width="32" stroke-linecap="round"/><path d="M606 652Q660 708 714 652" fill="none" stroke="#fbf8f5" stroke-width="14" stroke-linecap="round"/></svg></div>
+      <div class="face"><svg viewBox="407 346 506 340"><clipPath id="eyeC"><ellipse rx="78" ry="154"/></clipPath><g class="lid"><g transform="translate(512 516) rotate(-17)"><ellipse rx="84" ry="160" fill="#fbf8f5" stroke="#1d1a1c" stroke-width="13"/><path d="M-84 6H84" stroke="#1d1a1c" stroke-width="13"/><g transform="rotate(17)"><g class="iris"><g transform="rotate(-17)"><ellipse class="ir" rx="45" ry="104" stroke="#1d1a1c" stroke-width="13"/><path class="il" d="M-37 -32Q-33 -95 0 -96Q28 -90 34 -50Q0 -20 -37 -32z"/></g></g></g><g clip-path="url(#eyeC)"><path class="shut low" d="M-110 50Q0 120 110 50V260H-110z"/><path class="shut" d="M-110 -520H110V50Q0 120 -110 50z" stroke="#1d1a1c" stroke-width="13"/></g></g><g transform="translate(808 516) rotate(17)"><ellipse rx="84" ry="160" fill="#fbf8f5" stroke="#1d1a1c" stroke-width="13"/><path d="M-84 6H84" stroke="#1d1a1c" stroke-width="13"/><g transform="rotate(-17)"><g class="iris"><g transform="rotate(17)"><ellipse class="ir" rx="45" ry="104" stroke="#1d1a1c" stroke-width="13"/><path class="il" d="M-37 -32Q-33 -95 0 -96Q28 -90 34 -50Q0 -20 -37 -32z"/></g></g></g><g clip-path="url(#eyeC)"><path class="shut low" d="M-110 50Q0 120 110 50V260H-110z"/><path class="shut" d="M-110 -520H110V50Q0 120 -110 50z" stroke="#1d1a1c" stroke-width="13"/></g></g></g><g class="joy"><path d="M434 570Q512 400 590 570" fill="none" stroke="#1d1a1c" stroke-width="62" stroke-linecap="round" stroke-linejoin="round"/><path d="M434 570Q512 400 590 570" fill="none" stroke="#fbf8f5" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/><path d="M730 570Q808 400 886 570" fill="none" stroke="#1d1a1c" stroke-width="62" stroke-linecap="round" stroke-linejoin="round"/><path d="M730 570Q808 400 886 570" fill="none" stroke="#fbf8f5" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/></g><g class="m0"><path d="M606 652Q660 708 714 652" fill="none" stroke="#1d1a1c" stroke-width="32" stroke-linecap="round"/><path d="M606 652Q660 708 714 652" fill="none" stroke="#fbf8f5" stroke-width="14" stroke-linecap="round"/></g><g class="mj"><path d="M598 636Q660 660 722 636Q716 716 660 718Q604 716 598 636z" fill="#8c2233" stroke="#1d1a1c" stroke-width="13" stroke-linejoin="round"/><path d="M628 700Q660 672 692 700Q678 711 660 711Q642 711 628 700z" fill="#ff8d8d"/></g><ellipse class="ms" cx="660" cy="662" rx="20" ry="22" fill="#8c2233" stroke="#1d1a1c" stroke-width="13"/><g class="zz" font-family="Pixelify Sans" font-weight="700" fill="#fff" stroke="#1d1a1c" stroke-width="22" stroke-linejoin="round" paint-order="stroke"><text x="900" y="400" font-size="110">z</text><text x="900" y="400" font-size="110">z</text><text x="900" y="400" font-size="110">z</text></g></svg></div>
     </div>
   </div>
 </main>
@@ -216,11 +259,11 @@ const {store,$,esc}=PX;
 const D={
  it:{title:'Poké Giochi',heroT:'Una sfida nuova ogni giorno',heroP:'Indovina le musiche dei giochi Pokémon e i Pokémon di tutte le generazioni. Ogni gioco ha una sfida Giornaliera, uguale per tutti, e una modalità Infinita per giocare quanto vuoi.',
   credits:'Musiche da SoundCloud · dati e immagini da PokeAPI ·',fan:'fan project non ufficiale',daily:'Giornaliero',inf:'Infinito',done:'fatto',arch:'Archivio dei giorni passati',todayT:n=>'Sfide di oggi completate: '+n+' su 8',prevG:'Giochi precedenti',nextG:'Altri giochi',close:'Chiudi',medT:'Medaglie',medN:(a,b)=>a+' su '+b,medOn:d=>'Ottenuta il '+d,
-  share:'Copia risultato di oggi',copied:'Risultato copiato! Incollalo dove vuoi.',copyFail:'Non riesco a copiare: fai uno screenshot!',tries:n=>n+(n===1?' tentativo':' tentativi'),nextIn:'Nuove sfide tra',
+  recap:'Riepilogo',recT:'Il tuo riepilogo',copy:'Copia',send:'Condividi',todo:'da fare',mid:'iniziata',lost:'non indovinato',recN:n=>n+' su 8 completate',sStreak:'Serie più lunga in corso',sWon:'Vittorie in tutto',days:n=>n+(n===1?' giorno':' giorni'),recNone:'Gioca almeno una sfida di oggi e qui troverai il risultato da mandare agli amici.',recSafe:'Il messaggio non rivela le risposte.',copied:'Risultato copiato! Incollalo dove vuoi.',copyFail:'Non riesco a copiare: fai uno screenshot!',tries:n=>n+(n===1?' tentativo':' tentativi'),nextIn:'Nuove sfide tra',
   g:[["♪","Heardle","Ascolta l’inizio di una musica dei giochi Pokémon e indovina il brano. Più tentativi usi, più secondi senti."],["?","Classico","Indovina il Pokémon misterioso: ogni tentativo ti dice tipi, colore, fase evolutiva, generazione, altezza e peso in comune."],["“","Pokédex","Leggi la descrizione del Pokédex, con il nome nascosto, e scopri di quale Pokémon si tratta."],["◐","Sagoma","Una sagoma nera molto ingrandita: a ogni tentativo si vede un po’ di più."],["♬","Verso","Ascolta il verso e scopri quale Pokémon lo fa. Se sbagli arrivano generazione, tipo e sagoma."],["!","Identikit","Parti dalle statistiche base: a ogni errore si svelano mosse, abilità, tipo e altri indizi."],["▤","Palette","5 palette di fila: indovina i Pokémon solo dai loro colori. Una, a sorpresa, è shiny!"],["↕","Più o meno","Due Pokémon a confronto: chi è più veloce, più pesante, più alto? Sempre più difficile."]]},
  en:{title:'Poké Games',heroT:'A new challenge every day',heroP:'Guess the music of the Pokémon games and Pokémon from every generation. Each game has a Daily challenge, the same for everyone, and an Infinite mode to play as much as you like.',
   credits:'Music from SoundCloud · data and images from PokeAPI ·',fan:'unofficial fan project',daily:'Daily',inf:'Infinite',done:'done',arch:'Past days archive',todayT:n=>'Today’s challenges done: '+n+' of 8',prevG:'Previous games',nextG:'More games',close:'Close',medT:'Badges',medN:(a,b)=>a+' of '+b,medOn:d=>'Earned on '+d,
-  share:'Copy today’s result',copied:'Result copied! Paste it anywhere.',copyFail:'Could not copy: take a screenshot!',tries:n=>n+(n===1?' guess':' guesses'),nextIn:'New challenges in',
+  recap:'Summary',recT:'Your summary',copy:'Copy',send:'Share',todo:'to do',mid:'started',lost:'not guessed',recN:n=>n+' of 8 done',sStreak:'Longest current streak',sWon:'Total wins',days:n=>n+(n===1?' day':' days'),recNone:'Play at least one of today’s challenges to get a result you can send to your friends.',recSafe:'The message doesn’t give away the answers.',copied:'Result copied! Paste it anywhere.',copyFail:'Could not copy: take a screenshot!',tries:n=>n+(n===1?' guess':' guesses'),nextIn:'New challenges in',
   g:[["♪","Heardle","Listen to the start of a Pokémon game track and guess the song. The more guesses, the more seconds you hear."],["?","Classic","Guess the mystery Pokémon: each guess shows which types, color, evolution stage, generation, height and weight match."],["“","Pokédex","Read the Pokédex entry, with the name hidden, and find out which Pokémon it is."],["◐","Silhouette","A heavily zoomed black silhouette: every guess reveals a bit more."],["♬","Cry","Listen to the cry and work out which Pokémon makes it. Mistakes unlock generation, type and silhouette."],["!","Profile","Start from the base stats: every mistake reveals moves, abilities, type and more clues."],["▤","Palette","5 palettes in a row: guess the Pokémon from their colors alone. One, by surprise, is shiny!"],["↕","Higher or lower","Two Pokémon face to face: who is faster, heavier, taller? It keeps getting harder."]]}
 };
 const LINKS=PX.KINDS.map(k=>k==='heardle'?['heardle.html#daily','heardle.html#infinite','heardle.html#archive']:['daily','','archive'].map(m=>(k==='palette'||k==='duel'?'sfide':'pokemon')+'.html#'+k+(m?'-'+m:'')));
@@ -266,7 +309,7 @@ const ILL=[
   +mon(595,44,68,112,'solo')+mon(321,350,-6,236)
   +`<path d="M196 122l24 30h-14v26h-20v-26h-14z" transform="translate(4 14) rotate(180 196 150)" fill="#ff5a4a" stroke="#18181c" stroke-width="5" stroke-linejoin="round"/><path d="M400 12l24 30h-14v26h-20v-26h-14z" fill="#5fdc6a" stroke="#18181c" stroke-width="5" stroke-linejoin="round"/>`
   +[[146,22,'? kg'],[436,148,'? kg']].map(([x,y,v])=>rc(x,y,84,32,'#18181c',16)+tx(x+42,y+23,21,v)).join('')
-  +tx(300,114,66,'VS','#fff','stroke="#18181c" stroke-width="12" stroke-linejoin="round" paint-order="stroke"'))];
+  +tx(300,98,66,'VS','#fff','stroke="#18181c" stroke-width="12" stroke-linejoin="round" paint-order="stroke"'))];
 /* ---------- la scheda scelta diventa Rotom ---------- */
 let settle=()=>{}; // a scorrimento finito Rotom entra nella scheda sotto il mouse
 {
@@ -276,13 +319,14 @@ let settle=()=>{}; // a scorrimento finito Rotom entra nella scheda sotto il mou
     const a=deck.getBoundingClientRect(),b=cur.getBoundingClientRect(),v=C.getBoundingClientRect(),ty=parseFloat(getComputedStyle(cur).translate.split(' ')[1])||0; // ty: la scheda sta galleggiando
     const l=b.left-a.left,t=b.top-a.top-ty,m=b.left+b.width/2;
     if(m<v.left||m>v.right)return enter(null);
-    const g=document.createRange();g.selectNodeContents(cur.querySelector('h3')); // occhi al centro; se il nome è lungo, subito dopo il nome
-    const fx=Math.max(b.width/2,g.getBoundingClientRect().right-b.left+R.querySelector('.face').offsetWidth/2+6);
-    for(const [k,x] of [['left',l],['top',t],['width',cur.offsetWidth],['height',cur.offsetHeight],['--ih',cur.querySelector('.ill').offsetHeight],['--fx',fx]])R.style.setProperty(k,x+'px');
+    // la faccia sta sempre al centro; se il nome è lungo e ci finirebbe sotto, sale quanto basta per lasciarlo libero
+    const g=document.createRange();g.selectNodeContents(cur.querySelector('h3'));const n=g.getBoundingClientRect(),ih=cur.querySelector('.ill').offsetHeight,fh=FC.offsetHeight;
+    const low=ih+parseFloat(getComputedStyle(FC).marginTop)+fh*(cur.classList.contains('won')?1.1:1),fy=n.right>m-FC.offsetWidth/2-6?Math.min(0,n.top-b.top+n.height*.13-low):0;
+    for(const [k,x] of [['left',l],['top',t],['width',cur.offsetWidth],['height',cur.offsetHeight],['--ih',ih],['--fy',fy]])R.style.setProperty(k,x+'px');
   };
   function enter(c){
-    if(c===cur)return;clearTimeout(off);cur?.classList.remove('poss');R.classList.remove('on');cur=c;if(!c)return;
-    place();if(cur!==c)return;R.dataset.f=[...C.children].indexOf(c);void R.offsetWidth;c.classList.add('poss');R.classList.add('on');if(!eyeOn){eyeT=0;eyeOn=requestAnimationFrame(look)}
+    if(c===cur)return;clearTimeout(off);cur?.classList.remove('poss');R.classList.remove('on');cur=c;wake(true);if(!c)return;
+    place();if(cur!==c)return;R.dataset.f=[...C.children].indexOf(c);R.classList.toggle('happy',c.classList.contains('won'));void R.offsetWidth;c.classList.add('poss');R.classList.add('on');if(!eyeOn){eyeT=0;eyeOn=requestAnimationFrame(look)}
   }
   const card=e=>e.target.closest?.('.card')||null;
   C.addEventListener('pointerover',e=>{if(e.pointerType==='mouse'&&!moving)enter(card(e))});
@@ -290,7 +334,21 @@ let settle=()=>{}; // a scorrimento finito Rotom entra nella scheda sotto il mou
   C.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!moving)enter(card(e))});
   // gli occhi inseguono il mouse un po' a ogni fotogramma, così restano fluidi anche con movimenti veloci
   const FC=R.querySelector('.face'),IR=R.querySelectorAll('.iris');let mx=null,my=0,ex=0,ey=0,eyeT=0,eyeOn=0;
-  addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){mx=e.clientX;my=e.clientY}},{passive:true});
+  addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;if(e.clientX!==mx||e.clientY!==my)wake();mx=e.clientX;my=e.clientY},{passive:true});
+  // se non si tocca niente gli si chiudono gli occhi, poi dorme; al primo movimento si sveglia di colpo
+  let dozeT,sleepT,upT;const JOY=R.querySelector('.joy'),LID=R.querySelector('.lid');
+  function wake(quiet){
+    clearTimeout(dozeT);clearTimeout(sleepT);
+    if(R.classList.contains('sleep')&&!quiet){R.classList.add('up');clearTimeout(upT);upT=setTimeout(()=>R.classList.remove('up'),500)}
+    if(quiet)R.classList.remove('up');
+    R.classList.remove('doze','sleep');if(!cur)return;
+    const nod=()=>{ // comincia solo con gli occhi aperti, non a metà di un sorriso o di un battito
+      if(getComputedStyle(JOY).opacity>0||new DOMMatrix(getComputedStyle(LID).transform).d<.99){dozeT=setTimeout(nod,100);return}
+      R.classList.add('doze');sleepT=setTimeout(()=>R.classList.add('sleep'),5100);
+    };
+    dozeT=setTimeout(nod,15000);
+  }
+  for(const e of ['pointerdown','keydown','wheel'])addEventListener(e,()=>wake(),{passive:true});
   const look=t=>{
     if(!cur){eyeOn=0;return}
     const dt=Math.min(50,t-(eyeT||t));eyeT=t;let tx=0,ty=0;
@@ -343,7 +401,7 @@ addEventListener('resize',()=>go(page,true));
 const WAIT=6000;let idle=0;
 const rest=()=>{clearTimeout(idle);idle=setTimeout(auto,WAIT)};
 function auto(){
-  const busy=document.hidden||$('medals').open||$('cards').matches(':hover')&&matchMedia('(hover:hover)').matches||document.querySelector('.deck :focus-visible')||matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const busy=document.hidden||document.querySelector('dialog[open]')||$('cards').matches(':hover')&&matchMedia('(hover:hover)').matches||document.querySelector('.deck :focus-visible')||matchMedia('(prefers-reduced-motion:reduce)').matches;
   if(!busy)go(page+1);
   rest();
 }
@@ -354,29 +412,50 @@ function render(){
   const t=D[PX.lang],today=PX.dayKey();
   let done=0;
   $('cards').innerHTML=t.g.map(([ic,name,desc],i)=>{
-    const [d,inf,ar]=LINKS[i],did=PX.dayGet(PX.KINDS[i],today)?.over;
+    const [d,inf,ar]=LINKS[i],day=PX.dayGet(PX.KINDS[i],today),did=day?.over;
     if(did)done++;
-    return `<article class="card">${ILL[i]}<div class="body"><h3>${esc(name)}</h3><p>${esc(desc)}</p>
+    return `<article class="card${did&&day.won?' won':''}">${ILL[i]}<div class="body"><h3>${esc(name)}</h3><p>${esc(desc)}</p>
       <div class="btns"><a class="b pri${did?' did':''}" href="${d}">${esc(t.daily)}${did?` <span class="ok" aria-label="${esc(t.done)}">✔</span>`:''}</a><a class="b" href="${inf}">∞ ${esc(t.inf)}</a><a class="b ar" href="${ar}" title="${esc(t.arch)}" aria-label="${esc(name+': '+t.arch)}">📅</a></div></div></article>`;
   }).join('');
   $('prev').ariaLabel=t.prevG;$('nextG').ariaLabel=t.nextG;
   $('tabs').innerHTML=Array.from({length:PAGES},(_,p)=>`<button data-p="${p}" title="${esc(t.g[p*2][1]+' · '+t.g[p*2+1][1])}" aria-label="${esc(t.g[p*2][1]+', '+t.g[p*2+1][1])}"></button>`).join('');mark();
   const B=PX.badges(),got=B.filter(b=>b.on).length;
-  $('today').innerHTML=`<span>${esc(t.todayT(done))}</span><span class="dots">${PX.KINDS.map((k,i)=>i).map(i=>`<i class="${i<done?'on':''}"></i>`).join('')}</span><span>${esc(t.nextIn)} <span class="clock" id="clock"></span></span><button id="medBtn">🏅 ${esc(t.medT)} ${got}/${B.length}</button>${done?`<button id="shareAll" class="pri">${esc(t.share)}</button>`:''}`;
-  if(done)$('shareAll').onclick=()=>PX.copy(shareText(),t.copied,t.copyFail);
+  $('today').innerHTML=`<span>${esc(t.todayT(done))}</span><span class="dots">${PX.KINDS.map((k,i)=>i).map(i=>`<i class="${i<done?'on':''}"></i>`).join('')}</span><span>${esc(t.nextIn)} <span class="clock" id="clock"></span></span><span class="tb"><button id="medBtn">🏅 ${esc(t.medT)} ${got}/${B.length}</button><button id="recBtn" class="${done?'pri':''}">📋 ${esc(t.recap)}</button></span>`;
+  $('recBtn').onclick=()=>{recap();$('recap').showModal()};if($('recap').open)recap();
   $('medBtn').onclick=()=>$('medals').showModal();
   $('medals').innerHTML=`<h2><span id="medT">🏅 ${esc(t.medT)}</span><small>${esc(t.medN(got,B.length))}</small><button id="medX" aria-label="${esc(t.close)}">✕</button></h2><ul class="mg">${B.map(b=>`<li class="${b.on?'on':''}" style="--c:${b.c}"><span class="md" aria-hidden="true">${b.ic}</span><b>${esc(b.name)}</b><p>${esc(b.desc)}</p>${b.on?`<small>${esc(t.medOn(PX.fmtDay(b.on,{day:'numeric',month:'short',year:'numeric'})))}</small>`:`<span class="pb"><i style="width:${b.v/b.max*100}%"></i></span><small>${b.v}/${b.max}</small>`}</li>`).join('')}</ul>`;
   if(typeof FEST!=='undefined')FEST.cards(); // Pokémon a tema sulle schede
   $('medX').onclick=()=>$('medals').close();$('medals').onclick=e=>{if(e.target===$('medals'))$('medals').close()};
   clearInterval(clockT);const tick=()=>{$('clock').textContent=PX.untilMidnight()};tick();clockT=setInterval(tick,1000);
 }
-function shareText(){
-  const t=D[PX.lang],today=PX.dayKey();let n=0;
-  const rows=PX.KINDS.map((k,i)=>{
-    const s=PX.dayGet(k,today);if(!s||!s.over)return EMO[i]+' '+t.g[i][1]+': –';
-    n++;return EMO[i]+' '+t.g[i][1]+': '+(k==='heardle'?(s.won?s.guesses.length:'X')+'/6':k==='palette'?s.score+'/5':k==='duel'?s.score+'/10':t.tries(s.guesses.length));
+// risultato di oggi per ogni gioco, senza svelare le risposte
+const stat=(k,m)=>store.get(k==='heardle'?(m==='d'?'h-daily':'h-inf'):'p-'+k+'-'+m,{});
+const alive=st=>{const y=new Date();y.setDate(y.getDate()-1);return st.last===PX.dayKey()||st.last===PX.dayKey(y)?st.streak||0:0}; // la serie vale solo se si è giocato oggi o ieri
+function results(){
+  const t=D[PX.lang],today=PX.dayKey();
+  return PX.KINDS.map((k,i)=>{
+    const s=PX.dayGet(k,today),over=!!s?.over,n=s?.guesses?.length||0;
+    const txt=!over?(n?t.mid:t.todo):k==='heardle'?(s.won?n:'X')+'/6':k==='palette'?s.score+'/5':k==='duel'?s.score+'/10':s.won?t.tries(n):t.lost;
+    return {emo:EMO[i],name:t.g[i][1],over,won:over&&s.won,txt,streak:alive(stat(k,'d')),href:LINKS[i][0]};
   });
-  return t.title+' '+PX.fmtDay(today)+' · '+n+'/8\n'+rows.join('\n')+'\n'+location.origin+location.pathname.replace(/index\.html$/,'');
+}
+function recap(){
+  const t=D[PX.lang],r=results(),n=r.filter(x=>x.over).length,B=PX.badges(true);
+  const wins=PX.KINDS.reduce((a,k)=>a+(stat(k,'d').won||0)+(stat(k,'i').won||0),0),best=Math.max(...r.map(x=>x.streak));
+  $('recap').innerHTML=`<h2><span id="recT">${esc(t.recT)}</span><small>${esc(PX.fmtDay(PX.dayKey(),{day:'numeric',month:'long'}))}</small><button id="recX" aria-label="${esc(t.close)}">✕</button></h2>
+    <p class="rn">${esc(t.recN(n))}</p>
+    <ul class="rl">${r.map(x=>`<li><a href="${x.href}" class="${x.over?x.won?'ok':'no':''}"><span aria-hidden="true">${x.emo}</span><b>${esc(x.name)}</b>${x.streak>1?`<small>🔥 ${x.streak}</small>`:''}<em>${esc(x.txt)}</em><i aria-hidden="true">${x.over?x.won?'✔':'✘':''}</i></a></li>`).join('')}</ul>
+    <dl class="rs"><div><dt>${esc(t.sStreak)}</dt><dd>🔥 ${esc(t.days(best))}</dd></div><div><dt>${esc(t.sWon)}</dt><dd>⭐ ${wins}</dd></div><div><dt>${esc(t.medT)}</dt><dd>🏅 ${B.filter(b=>b.on).length}/${B.length}</dd></div></dl>
+    ${n?`<div class="rb">${navigator.share?`<button id="recSend" class="pri">${esc(t.send)}</button>`:''}<button id="recCopy" class="${navigator.share?'':'pri'}">${esc(t.copy)}</button></div><p class="rf">${esc(t.recSafe)}</p>`:`<p class="rf">${esc(t.recNone)}</p>`}<p class="rf" id="recMsg" role="status"></p>`;
+  const say=m=>{$('recMsg').textContent=m};
+  const copy=async()=>{try{await navigator.clipboard.writeText(shareText());say(t.copied)}catch{say(t.copyFail)}};
+  $('recX').onclick=()=>$('recap').close();$('recap').onclick=e=>{if(e.target===$('recap'))$('recap').close()};
+  if($('recCopy'))$('recCopy').onclick=copy;
+  if($('recSend'))$('recSend').onclick=async()=>{try{await navigator.share({text:shareText()})}catch(e){if(e.name!=='AbortError')copy()}}; // se il telefono non può condividere, copia
+}
+function shareText(){
+  const t=D[PX.lang],r=results(),best=Math.max(...r.map(x=>x.streak));
+  return t.title+' '+PX.fmtDay(PX.dayKey())+' · '+r.filter(x=>x.over).length+'/8\n'+r.map(x=>x.emo+' '+x.name+': '+(x.over?x.txt+(x.won?' ✅':' ❌'):'–')).join('\n')+(best>1?'\n🔥 '+t.sStreak+': '+t.days(best):'')+'\n'+location.origin+location.pathname.replace(/index\.html$/,'');
 }
 PX.setupLang(D,render);render();go(page,true);
 addEventListener('pageshow',e=>{if(e.persisted)render()}); // tornando indietro col browser aggiorna i risultati
