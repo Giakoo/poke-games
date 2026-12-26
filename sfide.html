@@ -21,7 +21,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600;700&family=Nunito:wght@400;600;800&display=swap">
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=13">
 <script src="themes.js?v=13"></script>
 <script src="anim.js?v=10"></script>
 <style>
@@ -29,10 +29,12 @@
 @media(max-width:900px){#game{grid-template-columns:minmax(0,1fr)}}
 .screen{background:#18181c;color:#f3f3f5;border-radius:16px;padding:20px;border:6px solid var(--panel2)}
 .gens{font-size:14px;color:#a3a5b0;margin:0 0 6px}
-.prompt{font-family:"Pixelify Sans",sans-serif;font-size:24px;margin:0 0 14px;color:#fff}
+.prompt{font-family:Cifre,"Pixelify Sans",sans-serif;font-size:24px;margin:0 0 14px;color:#fff}
 .steps{display:flex;gap:6px;margin:0 0 14px;padding:0;list-style:none;flex-wrap:wrap}
 .steps li{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;background:#33333c;color:#c9cad1;border:3px solid #0000}
 .steps li.ok{background:var(--ok);color:#fff}.steps li.no{background:var(--bad);color:#fff}.steps li.now{border-color:var(--acc);color:#fff}
+.steps li.sh:not(.ok):not(.no){background:linear-gradient(135deg,#ffe066,#ffb3d9,#9be7ff);color:#18181c}
+.shNow{margin:0 0 10px;font-size:15px;padding:5px 14px}
 /* palette */
 .pal{display:flex;height:150px;border-radius:14px;overflow:hidden;border:5px solid var(--acc)}
 .pal i{min-width:14px}
@@ -73,14 +75,14 @@
 .duo button{background:radial-gradient(circle at 50% 40%,#454552,#26262d 70%);color:#fff;border:4px solid #3b3b45;border-radius:18px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:18px;opacity:1}
 .duo button:not(:disabled):hover{border-color:var(--acc);transform:translateY(-3px)}
 .duo img{width:100%;max-width:230px;aspect-ratio:1;object-fit:contain}
-.duo .val{font-family:"Pixelify Sans",sans-serif;font-size:30px;min-height:36px;line-height:36px;color:var(--acc)}
+.duo .val{font-family:Cifre,"Pixelify Sans",sans-serif;font-size:30px;min-height:36px;line-height:36px;color:var(--acc)}
 .duo button.ok{border-color:var(--ok);background:radial-gradient(circle at 50% 40%,#3c8f55,#1f3a28 75%)}
 .duo button.no{border-color:var(--bad);background:radial-gradient(circle at 50% 40%,#8f3c34,#3a1f1d 75%)}
-.duo .vs{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);background:var(--acc);color:#18181c;border-radius:50%;width:54px;height:54px;display:grid;place-items:center;font:700 22px "Pixelify Sans",sans-serif;border:4px solid #18181c;pointer-events:none}
+.duo .vs{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);background:var(--acc);color:#18181c;border-radius:50%;width:54px;height:54px;display:grid;place-items:center;font:700 22px Cifre,"Pixelify Sans",sans-serif;border:4px solid #18181c;pointer-events:none}
 .after{display:flex;gap:12px;align-items:center;justify-content:space-between;min-height:48px;margin-top:14px;font-weight:800;font-size:18px;flex-wrap:wrap}
 .lnk{display:flex;align-items:center;padding:0 16px;border-radius:10px;text-decoration:none;font-weight:800;min-height:44px}
 .done{margin-top:0}
-.score{font:700 54px/1 "Pixelify Sans",sans-serif;color:var(--acc);margin:0 0 6px!important}
+.score{font:700 54px/1 Cifre,"Pixelify Sans",sans-serif;color:var(--acc);margin:0 0 6px!important}
 @media(prefers-reduced-motion:reduce){.pal.new i,.reveal img{animation:none}}
 @media(max-width:700px){
   .screen{padding:12px;border-width:4px}.prompt{font-size:20px;margin-bottom:10px}
@@ -147,8 +149,8 @@ const {store,$,esc,norm,toast}=PX;
 const D={
  it:{title:'Sfide Pokémon',palette:'Palette',duel:'Più o meno',daily:'Giornaliero',infinite:'Infinito',archive:'Archivio',send:'Indovina',skip:'Salta',ph:'Scrivi il nome di un Pokémon…',
   filters:'⚙ Filtri: generazioni',save:'Salva e nuova partita',howT:'Come si gioca',credits:'Dati e immagini da',fan:'fan project non ufficiale',gen:'Generazione',
-  pPalette:'Di chi sono questi colori?',iPalette:'5 palette, una è shiny ✨',iDuel:n=>n?'Punti di fila: '+n:'Un errore e la partita finisce',iDuelD:'10 confronti',
-  howPalette:'Ogni partita ha 5 palette: i colori di un Pokémon, più larghi quelli che si vedono di più. Una delle 5, a sorpresa, è nei colori shiny. Hai 5 tentativi per palette e a ogni errore arriva un aiuto: generazione, tipo, iniziale del nome e infine la sagoma. Se non hai idee premi Salta: conta come un errore. Per vincere ne servono almeno 3 su 5.',
+  pPalette:'Di chi sono questi colori?',iPalette:'5 palette, l’ultima è shiny',shNow:'Ultima palette: è uno shiny!',pShiny:'Di chi sono questi colori shiny?',iDuel:n=>n?'Punti di fila: '+n:'Un errore e la partita finisce',iDuelD:'10 confronti',
+  howPalette:'Ogni partita ha 5 palette: i colori di un Pokémon, più larghi quelli che si vedono di più. L’ultima è sempre nei colori shiny. Hai 5 tentativi per palette e a ogni errore arriva un aiuto: generazione, tipo, iniziale del nome e infine la sagoma. Se non hai idee premi Salta: conta come un errore. Per vincere ne servono almeno 3 su 5.',
   howDuel:'Guarda i due Pokémon e tocca quello che risponde alla domanda: chi è più veloce, più pesante, più alto… Attenzione, a volte si chiede il contrario! Più vai avanti, più i valori sono vicini. Nel Giornaliero ci sono 10 confronti uguali per tutti e si vince con almeno 7. Nell’Infinito vai avanti finché non sbagli: prova a battere il tuo record.',
   hGen:'Generazione',hType:'Tipo',hLet:'Inizia con',hSil:'Sagoma',inErr:n=>n===1?'al prossimo errore':'tra '+n+' errori',left:n=>n===1?'Ultimo tentativo!':'Tentativi rimasti: '+n,skipped:'Saltato',
   got:'Trovato!',was:'Era lui!',next:'Prossima palette →',end:'Vedi il risultato →',again:'Nuova partita →',go:'Avanti →',right:'Giusto!',wrong:'Sbagliato!',
@@ -159,8 +161,8 @@ const D={
   noRes:'Nessun risultato',already:'Lo hai già provato',pickList:'Scegli un Pokémon dall’elenco',noPool:'Scegli almeno una generazione',loading:'Caricamento…',loadErr:'Impossibile caricare i dati dei Pokémon. Ricarica la pagina.'},
  en:{title:'Pokémon Challenges',palette:'Palette',duel:'Higher or lower',daily:'Daily',infinite:'Infinite',archive:'Archive',send:'Guess',skip:'Skip',ph:'Type a Pokémon name…',
   filters:'⚙ Filters: generations',save:'Save and new game',howT:'How to play',credits:'Data and images from',fan:'unofficial fan project',gen:'Generation',
-  pPalette:'Whose colors are these?',iPalette:'5 palettes, one is shiny ✨',iDuel:n=>n?'In a row: '+n:'One mistake and it’s over',iDuelD:'10 match-ups',
-  howPalette:'Each game has 5 palettes: the colors of a Pokémon, wider when they cover more of it. One of the 5, by surprise, uses its shiny colors. You get 5 guesses per palette and every mistake gives you a clue: generation, type, first letter and finally the silhouette. No idea? Press Skip: it counts as a mistake. You need at least 3 out of 5 to win.',
+  pPalette:'Whose colors are these?',iPalette:'5 palettes, the last one is shiny',shNow:'Last palette: it’s a shiny!',pShiny:'Whose shiny colors are these?',iDuel:n=>n?'In a row: '+n:'One mistake and it’s over',iDuelD:'10 match-ups',
+  howPalette:'Each game has 5 palettes: the colors of a Pokémon, wider when they cover more of it. The last one always uses its shiny colors. You get 5 guesses per palette and every mistake gives you a clue: generation, type, first letter and finally the silhouette. No idea? Press Skip: it counts as a mistake. You need at least 3 out of 5 to win.',
   howDuel:'Look at the two Pokémon and tap the one that answers the question: who is faster, heavier, taller… Careful, sometimes it asks the opposite! The further you go, the closer the values. Daily has the same 10 match-ups for everyone and you win with at least 7. In Infinite you go on until you miss: try to beat your best.',
   hGen:'Generation',hType:'Type',hLet:'Starts with',hSil:'Silhouette',inErr:n=>n===1?'at the next mistake':'in '+n+' mistakes',left:n=>n===1?'Last guess!':'Guesses left: '+n,skipped:'Skipped',
   got:'Got it!',was:'It was this one!',next:'Next palette →',end:'See the result →',again:'New game →',go:'Next →',right:'Right!',wrong:'Wrong!',
@@ -182,7 +184,7 @@ const statKey=()=>'p-'+kind+(daily?'-d':'-i');
 
 PX.setupLang(D,()=>{if(P.length){if(showCal)drawCal();renderGens();render()}});
 $('prompt').textContent=L().loading;
-Promise.all(['data/pokemon.json?v=4','data/extra.json?v=2','data/palette.json?v=1'].map(u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()}))).then(([d,x,pl])=>{
+Promise.all(['data/pokemon.json?v=4','data/extra.json?v=2','data/palette.json?v=2'].map(u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()}))).then(([d,x,pl])=>{
   P=d;X=x;PAL=pl;P.forEach(p=>{BY[p.id]=p;p.n=norm(p.en+' '+p.it)});renderGens();route();
 }).catch(()=>{$('prompt').textContent=L().loadErr});
 
@@ -206,7 +208,7 @@ function drawCal(){PX.calendar($('cal'),kind,(d,now)=>'#'+kind+'-'+(now?'daily':
 const nCol=(id,s)=>PAL[id][s].split(' ').length;
 function makePalettes(r,list){
   // almeno 3 colori, altrimenti è impossibile; shiny solo se si distingue bene dal normale
-  const ok=list.filter(p=>nCol(p.id,0)>2),sh=list.filter(p=>nCol(p.id,1)>2&&PAL[p.id][2]>=18),qs=[],si=r()*N5|0;
+  const ok=list.filter(p=>nCol(p.id,0)>2),sh=list.filter(p=>nCol(p.id,1)>2&&PAL[p.id][2]>=18),qs=[],si=N5-1; // lo shiny è sempre l'ultimo
   for(let i=0;i<N5;i++){const pool=i===si&&sh.length?sh:ok.length?ok:list;let p,k=0;do p=pool[r()*pool.length|0];while(++k<200&&(qs.some(q=>q.id===p.id)||(k<100&&!daily&&recent.includes(p.id))));qs.push({id:p.id,sh:i===si&&sh.length>0})}
   return qs;
 }
@@ -328,13 +330,14 @@ function wire(){if($('share'))$('share').onclick=()=>PX.copy(shareText(),L().cop
 function drawPalette(fin){
   const i=fin?-1:nowP();
   $('info').textContent=(cur.late?L().archDay(PX.fmtDay(cur.date))+' · ':'')+L().iPalette;$('prompt').textContent=L().pPalette;
-  $('steps').innerHTML=cur.qs.map((q,k)=>`<li class="${closed(k)?solved(k)?'ok':'no':''}${k===i?' now':''}">${closed(k)?solved(k)?'✔':'✘':k+1}</li>`).join('');
+  $('steps').innerHTML=cur.qs.map((q,k)=>`<li class="${closed(k)?solved(k)?'ok':'no':''}${k===i?' now':''}${q.sh?' sh':''}">${closed(k)?solved(k)?'✔':'✘':k+1}</li>`).join('');
   if(fin){
     $('clue').innerHTML=`<div class="done"><p class="score">${cur.score}/5</p><h3>${esc(L().resP(cur.score))}</h3><ul class="sum">${cur.qs.map((q,k)=>`<li><img src="${ART(q.id,q.sh)}" alt=""><b>${esc(pName(BY[q.id]))}${q.sh?' <span class="shiny">✨ Shiny</span>':''}</b>${bar(PAL[q.id][q.sh?1:0],'strip')}<em>${solved(k)?'✔ '+tried(k).length+'/'+TRY:'✘'}</em></li>`).join('')}</ul>${tail()}</div>`;
     wire();return;
   }
   const q=cur.qs[i],a=BY[q.id],t=tried(i),w=t.filter(x=>x!==q.id).length,shown=cur.show>=0;
-  let h=bar(PAL[q.id][q.sh?1:0],'pal'+(cur.fresh?' new':''));
+  if(q.sh)$('prompt').textContent=L().pShiny;
+  let h=(q.sh&&!shown?`<div class="shiny shNow" role="status">✨ ${esc(L().shNow)}</div>`:'')+bar(PAL[q.id][q.sh?1:0],'pal'+(cur.fresh?' new':''));
   if(shown)h+=`<div class="reveal"><img src="${ART(q.id,q.sh)}" alt=""><div><h3>${esc(solved(i)?L().got:L().was)} ${esc(pName(a))}</h3><p>${q.sh?'<span class="shiny">✨ Shiny</span> ':''}${a.t.map(x=>`<span class="ty" style="background:${TYPES[x][2]}">${esc(TYPES[x][li()])}</span>`).join(' ')}</p><button id="nx" class="pri">${esc(cur.over?L().end:L().next)}</button></div></div>`;
   else{
     const H=[[L().hGen,`<span class="pill">${a.g}</span>`],[L().hType,a.t.map(x=>`<span class="ty" style="background:${TYPES[x][2]}">${esc(TYPES[x][li()])}</span>`).join('')],[L().hLet,`<span class="pill">${esc(pName(a)[0])}</span>`],[L().hSil,`<span class="sil"><img src="${ART(q.id)}" alt="" draggable="false"></span>`]];
@@ -342,7 +345,7 @@ function drawPalette(fin){
     $('guessRow').hidden=false;$('tries').textContent=L().left(TRY-t.length);
   }
   $('clue').innerHTML=h;if($('nx'))$('nx').onclick=nextP;
-  $('out').innerHTML=`<ul class="wl">${t.slice().reverse().map(id=>id?`<li class="${id===q.id?'win':''}"><img src="${SPR(id,id===q.id&&q.sh)}" alt=""><span>${esc(pName(BY[id]))}</span>${bar(PAL[id][id===q.id&&q.sh?1:0],'strip')}</li>`:`<li class="skip">⏭ ${esc(L().skipped)}</li>`).join('')}</ul>`;
+  $('out').innerHTML=`<ul class="wl">${t.slice().reverse().map(id=>id?`<li class="${id===q.id?'win':''}"><img src="${SPR(id,q.sh)}" alt=""><span>${esc(pName(BY[id]))}</span>${bar(PAL[id][q.sh&&PAL[id][1]?1:0],'strip')}</li>`:`<li class="skip">⏭ ${esc(L().skipped)}</li>`).join('')}</ul>`;
 }
 function drawDuel(fin){
   const i=cur.show>=0?cur.show:cur.g.length;
