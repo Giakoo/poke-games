@@ -55,5 +55,23 @@ const ONLINE = (() => {
     const d = await ask(DB + '/lb/' + board(b) + '.json?orderBy=%22s%22&limitToLast=100'), me = store.get('on-auth', null)?.uid;
     return Object.entries(d || {}).filter(([, x]) => x && typeof x.n === 'string' && x.s > 0).map(([u, x]) => ({ n: x.n.slice(0, 16), s: +x.s || 0, a: String(x.a), t: String(x.t), f: String(x.f), me: u === me })).sort((x, y) => y.s - x.s);
   }
-  return { on, joined, join, leave, push, top, mine: b => PRO.score(pre(b)) };
+  /* contatore anonimo: solo numeri per giorno (visite, partite, provenienza), niente nomi né codici delle persone */
+  const local = /^(localhost|127\.|\[?::1)/.test(location.hostname);
+  const quiet = () => !on || local || navigator.webdriver || navigator.globalPrivacyControl || navigator.doNotTrack === '1' || store.get('no-count', false);
+  async function count(keys) {
+    if (quiet()) return false;
+    try { return !!await ask(DB + '/st/' + PX.dayKey() + '.json', { method: 'PATCH', keepalive: true, body: JSON.stringify(Object.fromEntries(keys.map(k => [k, { '.sv': { increment: 1 } }]))) }) }
+    catch (e) { console.warn('contatore:', e.message); return false }
+  }
+  // una visita al giorno per browser
+  async function visit() {
+    const day = PX.dayKey(), last = store.get('seen', ''); if (last === day || quiet()) return;
+    let h = ''; try { h = new URL(document.referrer).hostname } catch {}
+    const from = !h || h === location.hostname ? 'direct' : /(^|\.)reddit\.com$|^com\.reddit/.test(h) ? 'reddit' : /(^|\.)(google|bing|duckduckgo|yahoo|ecosia)\./.test(h) ? 'search' : 'other';
+    store.set('seen', day);
+    if (!await count(['v', 's_' + from, 'l_' + PX.lang, ...(last ? [] : ['n'])])) store.set('seen', last);
+  }
+  const stats = () => ask(DB + '/st.json');
+  if (!/visite\.html$/.test(location.pathname)) visit();
+  return { on, joined, join, leave, push, top, count, stats, mine: b => PRO.score(pre(b)) };
 })();

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="dark">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Visite · Poké Giochi</title>
+<link rel="icon" type="image/png" sizes="96x96" href="favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600;700&family=Nunito:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="style.css?v=15">
+<style>
+main{max-width:820px;margin:24px auto;padding:0 16px;box-sizing:border-box}.view{border-radius:18px}
+h2{font-size:24px;margin:26px 0 10px}.stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.r{display:grid;grid-template-columns:130px minmax(0,1fr) 170px;gap:12px;align-items:center;margin:6px 0}.r i{display:block;height:16px;border-radius:5px;background:var(--acc);min-width:2px}.r b{text-align:left;line-height:1.2}.r small{font-weight:400;color:var(--mute)}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.r{grid-template-columns:90px minmax(0,1fr) 128px}}
+</style>
+</head>
+<body>
+<header><h1><a href="index.html"><span class="ball" aria-hidden="true"></span>Visite</a></h1></header>
+<main><div class="view" id="v"><p>Carico i numeri…</p></div></main>
+<script src="common.js?v=18"></script>
+<script src="online.js?v=2"></script>
+<script>
+document.title='Visite · Poké Giochi';document.documentElement.lang='it';
+const V=PX.$('v'),G={classic:'Classico',dex:'Pokédex',shadow:'Sagoma',cry:'Verso',ident:'Identikit',palette:'Palette',duel:'Più o meno',heardle:'Heardle'},S={direct:'Link diretto',reddit:'Reddit',search:'Motori di ricerca',other:'Altri siti'};
+const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return PX.dayKey(d)};
+const rows=l=>{const m=Math.max(1,...l.map(x=>x[1]));return l.map(([a,n,e])=>`<div class="r"><span>${PX.esc(a)}</span><i style="width:${n/m*100}%"></i><b>${n}${e?' <small>'+PX.esc(e)+'</small>':''}</b></div>`).join('')};
+(async()=>{
+  let d;try{d=await ONLINE.stats()||{}}catch{V.innerHTML='<p><b>Non riesco a leggere i numeri.</b></p><p>Controlla di aver pubblicato le regole nuove su Firebase.</p>';return}
+  const sum=(k,from='')=>Object.entries(d).reduce((s,[g,x])=>s+(g>=from?+x[k]||0:0),0),pl=k=>['d','i','a'].map(m=>sum('g_'+k+'_'+m)),tot=Object.keys(G).reduce((s,k)=>s+pl(k).reduce((a,b)=>a+b),0);
+  V.innerHTML=`<div class="stats">${[[sum('v',ago(0)),'Visite oggi'],[sum('v',ago(6)),'Ultimi 7 giorni'],[sum('v'),'Visite totali'],[tot,'Partite finite']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('')}</div>
+  <h2>Ultimi 14 giorni</h2>${rows(Array.from({length:14},(_,i)=>{const g=ago(i),x=d[g]||{};return[i?g.slice(8)+'/'+g.slice(5,7):'Oggi',+x.v||0,x.n?x.n+' nuovi':'']}))}
+  <h2>Giochi più giocati</h2>${rows(Object.keys(G).map(k=>{const[a,b,c]=pl(k);return[G[k],a+b+c,a+b+c?a+' giorn. · '+b+' inf.':'']}).sort((a,b)=>b[1]-a[1]))}
+  <h2>Da dove arrivano</h2>${rows(Object.keys(S).map(k=>[S[k],sum('s_'+k)]).sort((a,b)=>b[1]-a[1]))}
+  <h2>Lingua del sito</h2>${rows([['Italiano',sum('l_it')],['Inglese',sum('l_en')]])}
+  <p style="margin-top:24px"><button id="nc" class="pri"></button></p><p>Una visita vale un browser al giorno. Si contano solo i numeri, nessun dato sulle persone.</p>`;
+  const b=PX.$('nc'),t=()=>b.textContent=PX.store.get('no-count',false)?'Questo browser non viene contato: ricomincia':'Non contare questo browser';t();b.onclick=()=>{PX.store.set('no-count',!PX.store.get('no-count',false));t()};
+})();
+</script>
+</body>
+</html>

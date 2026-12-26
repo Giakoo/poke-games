@@ -101,7 +101,7 @@ const PRO = (() => {
       if (todayN() === 8 && S.day.full !== 1) { S.day.full = 1; inc(c, 'full'); give(50); rows.push(['i:star-piece', t.full, 50]); if (PX.KINDS.every(k => PX.dayGet(k, PX.dayKey())?.won)) c.perfect = 1 }
     }
     save(); sweep(rows, lv0);
-    if (o.m === 'd' && typeof ONLINE !== 'undefined') ONLINE.push();
+    if (typeof ONLINE !== 'undefined') { ONLINE.count(['g_' + o.k + '_' + o.m]); if (o.m === 'd') ONLINE.push() }
   }
   // premia tutto quello che è stato raggiunto e non ancora premiato
   function sweep(rows = [], lv0) {
