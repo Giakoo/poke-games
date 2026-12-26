@@ -1,8 +1,8 @@
 // Classifica online (Firebase Realtime Database). Finché i due valori qui sotto sono vuoti, la classifica resta spenta.
 // Come riempirli: vedi GUIDA-CLASSIFICA.txt. Non sono segreti: chi può scrivere lo decidono le regole del database.
 const ONLINE_CFG = {
-  apiKey: '',
-  databaseURL: ''
+  apiKey: 'AIzaSyAwz6DAkJBI_ouxB23XVZPgWkfoyAvClT8',
+  databaseURL: 'https://poke-games-e9c0b-default-rtdb.europe-west1.firebasedatabase.app'
 };
 
 const ONLINE = (() => {

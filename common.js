@@ -25,11 +25,15 @@ const PX = (() => {
   addEventListener('resize', placeSugg); addEventListener('scroll', placeSugg, { passive: true });
   if (window.visualViewport) visualViewport.addEventListener('resize', placeSugg);
   let msgT;
-  function toast(t) { let m = $('msg'); if (!m) { m = document.createElement('div'); m.id = 'msg'; document.body.appendChild(m) } m.textContent = t; m.hidden = false; clearTimeout(msgT); msgT = setTimeout(() => m.hidden = true, 3500) }
-  let lang = store.get('lang', 'it');
+  function toast(t, ms = 3500) { let m = $('msg'); if (!m) { m = document.createElement('div'); m.id = 'msg'; document.body.appendChild(m) } m.textContent = t; m.hidden = false; clearTimeout(msgT); msgT = setTimeout(() => m.hidden = true, ms) }
+  // prima visita: italiano a chi ha l'italiano tra le lingue del browser, inglese a tutti gli altri; poi vale la scelta fatta con IT/EN
+  const mine = () => (navigator.languages?.length ? navigator.languages : [navigator.language || '']).some(l => /^it\b/i.test(l)) ? 'it' : 'en';
+  let lang = store.get('lang', '') || mine();
+  if (lang !== 'it' && lang !== 'en') lang = 'en';
   const listeners = [];
   function applyStatic(D) {
     document.documentElement.lang = lang;
+    if (D[lang].title) document.title = D[lang].title;
     document.querySelectorAll('[data-t]').forEach(e => { const v = D[lang][e.dataset.t]; if (v != null) e.textContent = v });
     document.querySelectorAll('[data-tp]').forEach(e => { const v = D[lang][e.dataset.tp]; if (v != null) e.placeholder = v });
     document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === lang));
@@ -322,4 +326,17 @@ const PX = (() => {
   const sfxActive = () => sOn && sVol > 0;
 
   return { store, $, esc, norm, dayKey, hash, rng, untilMidnight, toast, placeSugg, setupLang, copy, addResult, sfx, sfxActive, musicHold, KINDS, validDay, dayGet, daySet, fmtDay, calendar, badges, level, finished, setSong, onLang: f => listeners.push(f), get lang() { return lang } };
+})();
+
+// pulsante per installare il sito come app: compare solo dove si può fare davvero
+(() => {
+  const foot = document.querySelector('footer'); if (!foot || matchMedia('(display-mode: standalone)').matches || navigator.standalone) return;
+  const T = { it: ['Installa come app', 'Tocca il pulsante Condividi del browser, poi "Aggiungi alla schermata Home".'], en: ['Install as an app', 'Tap your browser’s Share button, then "Add to Home Screen".'] };
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  const b = document.createElement('button'); b.type = 'button'; b.id = 'appBtn'; b.className = 'ftb'; b.hidden = !ios; foot.append(b);
+  const text = () => b.textContent = T[PX.lang][0]; text(); PX.onLang(text);
+  let ev = null;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; b.hidden = false });
+  addEventListener('appinstalled', () => { ev = null; b.hidden = true });
+  b.onclick = async () => { if (!ev) return PX.toast(T[PX.lang][1], 8000); const e = ev; ev = null; e.prompt(); const r = await e.userChoice; if (r.outcome !== 'accepted') b.hidden = true };
 })();

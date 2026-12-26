@@ -137,7 +137,8 @@ footer{color:#fff;opacity:.85;text-align:center;font-size:13px;padding:0 16px 24
 footer a{color:#fff}
 
 /* segnalazioni */
-#feedBtn{display:block;margin:10px auto 0;background:none;color:#fff;font-size:13px;font-weight:800;text-decoration:underline;padding:6px 12px;min-height:0}
+.ftb{display:block;margin:10px auto 0;background:none;color:#fff;font-size:13px;font-weight:800;text-decoration:underline;padding:6px 12px;min-height:0}
+.ftb[hidden]{display:none}.ftb+.ftb{margin-top:2px}
 #feed{width:min(480px,calc(100vw - 24px));box-sizing:border-box;border:5px solid var(--acc);border-radius:18px;background:var(--panel);color:var(--ink);padding:20px;max-height:calc(100dvh - 24px);overflow:auto}
 #feed::backdrop{background:#000a}
 #feed h2{margin:0 0 8px;font-size:24px}#feed p{margin:0 0 12px}#feed small{display:block;color:var(--mute);line-height:1.4}

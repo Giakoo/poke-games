@@ -19,9 +19,12 @@
 <link rel="icon" type="image/png" sizes="96x96" href="favicon.png">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#18181c">
+<meta name="apple-mobile-web-app-title" content="Poké Games">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600;700&family=Nunito:wght@400;600;800&display=swap">
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=15">
 <script src="themes.js?v=13"></script>
 <script src="anim.js?v=10"></script>
 <style>
@@ -105,11 +108,11 @@ body{--house:light-dark(#34506b,#1b2b3b);--house2:light-dark(#22384e,#101c28)}
 <footer><span id="cred"></span> <a href="https://pokeapi.co">PokeAPI</a> · <span id="fan"></span></footer>
 <div id="msg" hidden></div>
 
-<script src="common.js?v=17"></script>
+<script src="common.js?v=18"></script>
 <script src="loghi.js?v=2"></script>
 <script src="progress.js?v=4"></script>
 <script src="online.js?v=1"></script>
-<script src="feedback.js?v=1"></script>
+<script src="feedback.js?v=2"></script>
 <script>
 {
 const {store,$,esc,toast}=PX,V=$('view');
@@ -205,7 +208,7 @@ V.addEventListener('click',ev=>{
   }
 });
 function head(){
-  const t=L();document.title=t.ttl+' · Poké Giochi';$('ttl').textContent=t.ttl;$('cred').textContent=t.cred;$('fan').textContent=t.fan;$('wallet').textContent=t.wallet(PRO.load().coins);
+  const t=L();document.title=t.ttl+(PX.lang==='it'?' · Poké Giochi':' · Poké Games');$('ttl').textContent=t.ttl;$('cred').textContent=t.cred;$('fan').textContent=t.fan;$('wallet').textContent=t.wallet(PRO.load().coins);
   $('tabs').innerHTML=KEYS.map(k=>`<a href="#${k}" role="tab" aria-selected="${k===tab}">${esc(t.tab[k])}</a>`).join('');
 }
 function draw(){head();VIEW[tab]()}
