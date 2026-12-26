@@ -1,7 +1,7 @@
 // Pulsante "Segnala un problema" in fondo a ogni pagina.
 // form: indirizzo del modulo Google che finisce con /formResponse; campo: nome della domanda (entry.123456).
 // Finché sono vuoti si può segnalare solo tramite GitHub.
-const FEED = { form: '', campo: '', github: 'https://github.com/Giakoo/poke-games/issues/new' };
+const FEED = { form: 'https://docs.google.com/forms/d/e/1FAIpQLSdK5RQJeBnUXvQJDwyPtEKHR3dy_hedqOi7PdZ1K-tmM1uPCQ/formResponse', campo: 'entry.1014019912', github: 'https://github.com/Giakoo/poke-games/issues/new' };
 (() => {
   const T = {
     it: { open: 'Segnala un problema', h: 'Hai trovato un problema?', p: 'Racconta cosa è successo e cosa ti aspettavi. Vanno bene anche idee e consigli.', kind: 'Tipo', kinds: ['Qualcosa non funziona', 'Dato sbagliato su un Pokémon o un brano', 'Idea o consiglio'], ph: 'Es: nella Palette il pulsante Salta non risponde', msg: 'Messaggio', send: 'Invia', gh: 'Scrivi su GitHub', gh2: 'oppure scrivi su GitHub', close: 'Chiudi', note: 'Insieme al messaggio inviamo la pagina, la lingua, il browser e la misura dello schermo. Non scrivere dati personali.', pub: 'Su GitHub serve un account e il messaggio è visibile a tutti.', short: 'Scrivi qualche parola in più.', wait: 'Hai appena inviato un messaggio: riprova tra un minuto.', ok: 'Inviato, grazie!', ko: 'Invio non riuscito. Controlla la connessione e riprova.', going: 'Invio…' },
