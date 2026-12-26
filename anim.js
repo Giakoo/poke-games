@@ -107,7 +107,9 @@ html.entra .arr,html.entra .tabs{animation:eFade .5s calc(var(--e) + .95s) both}
   /* ---------- arrivo sulla pagina ---------- */
   const want = new URLSearchParams(location.search).get('intro'); // ?intro=palla | pezzi | tutto per rivederle
   const tr = (ses.get('phx-trans') || '').split('|'); ses.set('phx-trans', null);
-  const first = !ses.get('phx-intro'); ses.set('phx-intro', '1');
+  // parte alla prima apertura del sito e ogni volta che si ricarica la home; nei giochi la ricarica non la fa ripartire
+  const again = performance.getEntriesByType('navigation')[0]?.type === 'reload' && kindOf(location) === 'home';
+  const first = !ses.get('phx-intro') || again; ses.set('phx-intro', '1');
   if (!calm) {
     if (!want && tr[1] && Date.now() - tr[1] < 8000) {
       const b = strips(tr[0], ''); let done = false;
