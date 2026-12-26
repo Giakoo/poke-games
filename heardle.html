@@ -22,8 +22,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600;700&family=Nunito:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="style.css?v=11">
-<script src="themes.js?v=11"></script>
-<script src="anim.js?v=5"></script>
+<script src="themes.js?v=12"></script>
+<script src="anim.js?v=9"></script>
 <style>
 #game{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px}
 @media(max-width:860px){#game{grid-template-columns:minmax(0,1fr)}}
@@ -187,7 +187,9 @@
 <iframe id="gameFrame" allow="autoplay" title="audio" tabindex="-1" aria-hidden="true"></iframe>
 <div id="msg" hidden></div>
 
-<script src="common.js?v=15"></script>
+<script src="common.js?v=16"></script>
+<script src="progress.js?v=4"></script>
+<script src="online.js?v=1"></script>
 <script src="https://w.soundcloud.com/player/api.js"></script>
 <script>
 {
@@ -572,7 +574,7 @@ function end(won){
   cur.over=true;cur.won=won;
   const n=cur.guesses.length;
   if(!arch)PX.addResult(statKey(),won,won?n-1:6,daily);PX.sfx(won?'win':'lose');
-  saveDaily();renderStats();PX.finished(won,n);
+  saveDaily();renderStats();PX.finished(won,n,{k:'heardle',m:arch?'a':daily?'d':'i'});
   if(gw&&playing)gw.pause();
   full=true;
   history.unshift({s:cur.s,url:cur.url,won});renderHistory();

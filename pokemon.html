@@ -22,8 +22,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600;700&family=Nunito:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="style.css?v=11">
-<script src="themes.js?v=11"></script>
-<script src="anim.js?v=5"></script>
+<script src="themes.js?v=12"></script>
+<script src="anim.js?v=9"></script>
 <style>
 #game{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px}
 @media(max-width:900px){#game{grid-template-columns:minmax(0,1fr)}}
@@ -209,7 +209,9 @@
 <footer><span data-t="credits">Dati e immagini da</span> <a href="https://pokeapi.co">PokeAPI</a> · <span data-t="fan">fan project non ufficiale</span></footer>
 <div id="msg" hidden></div>
 
-<script src="common.js?v=15"></script>
+<script src="common.js?v=16"></script>
+<script src="progress.js?v=4"></script>
+<script src="online.js?v=1"></script>
 <script>
 {
 const {store,$,esc,norm,toast}=PX;
@@ -379,7 +381,7 @@ function submit(){
   const same=(p.sp||p.id)===(cur.ans.sp||cur.ans.id);
   if(p.id===cur.ans.id||(same&&kind==='classic'&&cells(p).every(x=>x[0]==='ok')))finish(true);
   else{PX.sfx(same?'ok':'bad');if(same)toast(L().wrongForm)}
-  saveDaily();render();if(cur.over){const w=cur.won,k=cur.guesses.length;setTimeout(()=>PX.finished(w,k),kind==='classic'?1200:0)}
+  saveDaily();render();if(cur.over){const w=cur.won,k=cur.guesses.length,o={k:kind,m:cur.late?'a':daily?'d':'i'};setTimeout(()=>PX.finished(w,k,o),kind==='classic'?1200:0)}
   $('guess').focus();
 }
 $('skip').onclick=()=>{

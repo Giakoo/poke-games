@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="dark">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Profilo · Poké Giochi</title>
+<meta name="description" content="Livello, missioni del giorno, medaglie, negozio e classifica.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Poké Giochi">
+<meta property="og:title" content="Poké Giochi · Profilo">
+<meta property="og:description" content="Livello, missioni del giorno, medaglie, negozio e classifica.">
+<meta property="og:url" content="https://giakoo.github.io/poke-games/profilo.html">
+<meta property="og:image" content="https://giakoo.github.io/poke-games/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="it_IT">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="96x96" href="favicon.png">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600;700&family=Nunito:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="style.css?v=11">
+<script src="themes.js?v=12"></script>
+<script src="anim.js?v=9"></script>
+<style>
+body{--house:light-dark(#34506b,#1b2b3b);--house2:light-dark(#22384e,#101c28)}
+.view{border-radius:0 18px 18px 18px}
+.sec{margin:26px 0 12px;font-size:26px}.sec:first-child{margin-top:0}
+.sec small{font:700 15px Nunito,sans-serif;color:var(--mute);margin-left:8px}
+.wallet{align-self:center;background:var(--house2);border-radius:12px;min-height:44px;padding:0 14px;display:flex;align-items:center;font-weight:800;font-size:18px;color:#fff}
+/* tessera */
+.tess{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center;border-radius:18px;padding:22px;color:#fff;background:var(--bg);image-rendering:pixelated;box-shadow:inset 0 0 0 4px #18181c,inset 0 0 0 7px #fff;--ov:linear-gradient(90deg,#0d0f16e6 0,#0d0f16b3 50%,#0000 74%);--gp:calc(100% - 26px) calc(100% - 7px);--gs:86%;position:relative}
+.lg{position:absolute;background:50%/contain no-repeat;image-rendering:auto;filter:drop-shadow(0 2px 2px #0006)}.sw{position:relative}.sw .lg{left:12px;top:14%;width:62px;height:72%}.tess .lg{right:168px;top:20%;width:130px;height:60%}
+.tess h2{margin:0;font-size:38px;overflow-wrap:anywhere;text-shadow:0 2px 0 #0006}
+.tess .ti{margin:4px 0 14px;font-weight:800;font-size:17px;text-shadow:0 1px 2px #000a}
+.tess .lvl{display:flex;align-items:center;gap:12px;font-weight:800;text-shadow:0 1px 2px #000a}
+.tess .bar{flex:1;max-width:clamp(120px,26vw,300px);height:14px;background:#0008}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;display:block}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:99px}
+.nm{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 0}
+.nm input{flex:1 1 200px;max-width:320px;min-height:46px;border-radius:10px;border:2px solid var(--line);background:var(--panel2);padding:0 14px}
+.nm+.note{margin-top:6px}
+.stats.four{margin-top:18px}
+/* missioni e obiettivi */
+.ml{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ml li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:var(--panel2);border-radius:14px;padding:12px 14px}
+.ml .ic{grid-row:span 2;display:grid;place-items:center;height:44px}.ml .ic img{width:60px;height:60px;margin:-8px}
+.ml b{line-height:1.25}.ml em{font-style:normal;font-weight:800;white-space:nowrap}
+.ml .pr{display:flex;align-items:center;gap:10px;grid-column:2/-1;font-size:14px;font-weight:700;color:var(--mute)}.ml .pr .bar{flex:1}
+.ml .ok{box-shadow:inset 0 0 0 2px var(--ok)}.ml .ok em{color:var(--ok)}
+.gl{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tr{display:flex;gap:4px}.tr .disc{filter:grayscale(1);opacity:.25}.tr .disc.on{filter:none;opacity:1}.disc.big{width:32px;height:32px;display:inline-grid;place-items:center;font:700 17px Nunito,sans-serif;color:#18181c}
+/* medaglie */
+.mg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;list-style:none;margin:0;padding:0}
+.mg li{background:var(--panel2);border-radius:14px;padding:14px 10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.mg .md{height:76px;display:grid;place-items:center;filter:grayscale(1) brightness(.75);opacity:.4}.mg .md img{width:72px;height:72px}
+.mg .on .md{filter:drop-shadow(0 3px 0 #0005);opacity:1}
+.mg b{line-height:1.2}.mg p{margin:0;font-size:13px;color:var(--mute);line-height:1.35}
+.mg .bar{width:100%;max-width:130px;height:8px;margin-top:auto}
+.mg small{font-size:12px;font-weight:700;color:var(--mute)}
+/* negozio */
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;list-style:none;margin:0;padding:0}
+.shop li{background:var(--panel2);border-radius:14px;padding:14px 10px 10px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;border:3px solid #0000}
+.shop li.use{border-color:var(--ok)}
+.shop b{line-height:1.2;flex:1;display:grid;place-items:center}
+.shop .pv{height:92px;width:100%;display:grid;place-items:center}
+.shop .trio{display:flex;align-items:center;justify-content:center}.shop .trio{height:92px}.shop .trio img{flex:none}.shop .trio img+img{margin-left:-28px}
+.shop .pv .sw{width:100%;height:84px;border-radius:8px;image-rendering:pixelated;box-shadow:0 0 0 2px #18181c}
+.shop.txt,.shop.wide{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.shop .pv svg.rt{width:100%;max-width:200px;height:132px;overflow:visible}.shop.wide .pv{height:auto}.shop.wide .sw{height:100px}
+@media(prefers-reduced-motion:no-preference){.rt.rainbow{animation:avH 5s linear infinite}.shop li:hover .rt{scale:1.05}.rt{transition:scale .2s}}
+.shop .bt{display:flex;gap:6px;width:100%}.shop .bt button{flex:1;padding:0 8px;min-height:42px;background:var(--panel);border:2px solid var(--line)}
+.shop .bt button.pri{background:var(--acc);border-color:var(--acc)}.shop .bt button:disabled{opacity:1;color:var(--mute)}.shop .use .bt button:disabled{color:var(--ok);border-color:var(--ok)}
+.shop .bt .try{flex:0 0 44px}
+/* classifica */
+.lb{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.lb li{display:grid;grid-template-columns:44px 44px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--panel2);border-radius:12px;padding:7px 14px 7px 8px}
+.lb .p{font:700 22px "Pixelify Sans",sans-serif;text-align:center}.lb b{display:block;line-height:1.2;overflow-wrap:anywhere}.lb small{color:var(--mute);line-height:1.2;display:block}
+.lb em{font:700 22px "Pixelify Sans",sans-serif}
+.lb .me{box-shadow:inset 0 0 0 3px var(--acc)}
+.box{background:var(--panel2);border-radius:14px;padding:16px;margin-bottom:16px}.box p{margin:0 0 12px}.box p:last-child{margin:0}
+.empty{padding:26px 10px;text-align:center;color:var(--mute);font-weight:700}
+@media(max-width:900px){.mg{grid-template-columns:repeat(3,minmax(0,1fr))}.gl{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){
+  .view{border-radius:0 0 14px 14px}.wallet{margin:0;min-height:36px;font-size:16px;justify-content:center;grid-column:1/-1}
+  nav a{font-size:12.5px;padding:0 4px}
+  .tess{--ov:linear-gradient(#0d0f1659 0,#0d0f16d9 60%);--gp:calc(100% + 8px) 40px;--gs:112px;grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:10px;padding:16px 12px}.tess>div{width:100%}.tess .bar{max-width:none}.tess .lg{right:auto;left:14px;top:16px;width:64px;height:64px}.tess h2{font-size:28px}
+  .mg{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mg li{padding:12px 8px}
+  .shop .pv svg.rt{height:104px}.shop,.shop.txt,.shop.wide{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.modebar a,.modebar button{flex:1 1 30%}
+  .ml li{padding:10px;grid-template-columns:34px minmax(0,1fr) auto;gap:4px 8px}.ml .ic{font-size:24px}
+  .lb li{grid-template-columns:32px 40px minmax(0,1fr) auto;gap:8px}
+}
+</style>
+</head>
+<body data-g="profile">
+<header>
+  <h1><a href="index.html"><span class="ball" aria-hidden="true"></span><span id="ttl"></span></a></h1>
+  <div class="lang" role="group" aria-label="Lingua / Language"><button data-l="it">IT</button><button data-l="en">EN</button></div>
+  <div class="wallet" id="wallet"></div>
+  <nav role="tablist" id="tabs"></nav>
+</header>
+<main><section class="view" id="view"></section></main>
+<footer><span id="cred"></span> <a href="https://pokeapi.co">PokeAPI</a> · <span id="fan"></span></footer>
+<div id="msg" hidden></div>
+
+<script src="common.js?v=16"></script>
+<script src="loghi.js?v=2"></script>
+<script src="progress.js?v=4"></script>
+<script src="online.js?v=1"></script>
+<script>
+{
+const {store,$,esc,toast}=PX,V=$('view');
+const D={
+ it:{ttl:'Profilo',cred:'Immagini da Pokémon Showdown e',fan:'fan project non ufficiale',wallet:n=>n+' ₽',
+  tab:{profilo:'Profilo',missioni:'Missioni',medaglie:'Medaglie',negozio:'Negozio',classifica:'Classifica'},
+  lv:'Livello ',next:n=>'Ancora '+n+' punti al prossimo',name:'Il tuo nome',save:'Salva nome',saved:'Nome salvato!',nameErr:'Usa da 3 a 16 lettere senza accenti, numeri, spazi, punti o trattini. Niente parolacce.',nameNote:'Meglio un soprannome: non usare il tuo nome vero.',
+  st:['Sfide giornaliere fatte','Vittorie','Serie migliore','Medaglie'],custom:'Personalizza nel negozio →',
+  misT:'Missioni di oggi',misN:'Cambiano a mezzanotte e sono uguali per tutti.',all3:n=>'Completandole tutte e 3: +'+n+' ₽ in più',done:'Fatta',goalT:'Obiettivi',goalN:'Ognuno ha tre tappe: bronzo, argento e oro.',max:'Completato!',
+  earnT:'Come si guadagnano i punti ₽',earn:c=>'Ogni sfida giornaliera ne dà fino a 40, di più se indovini in fretta, e c’è un premio di 50 se le fai tutte e 8. Contano anche l’archivio e l’Infinito, che dà al massimo '+c+' ₽ al giorno. I punti fanno salire di livello, e spenderli non fa scendere.',
+  medT:'Medaglie',medN:(a,b)=>a+' su '+b,medOn:d=>'Ottenuta il '+d,
+  cat:{av:'Avatar',ti:'Titoli',fr:'Cornici',bg:'Sfondi',fx:'Vittoria',ball:'Ball',rot:'Rotom'},
+  catN:{av:'Il Pokémon che ti rappresenta nel profilo e in classifica.',ti:'La scritta sotto il tuo nome.',fr:'Il bordo intorno al tuo avatar.',bg:'Lo sfondo della tua tessera.',fx:'Quello che vola sullo schermo quando vinci. Premi ▶ per provarlo.',ball:'La ball che si apre quando entri nel sito. Premi ▶ per provarla.',rot:'Il colore di Rotom sulle schede della home.'},
+  use:'Usa',using:'In uso',sure:'Confermi?',no:n=>'Ti mancano '+n+' ₽',bought:n=>'Preso: '+n+'!',tryIt:'Prova',
+  bd:{day:'Oggi',month:'Questo mese',all:'Di sempre'},off:'La classifica online non è ancora attiva. Torna presto!',
+  offMine:'Il tuo punteggio intanto viene contato:',join:'Partecipa alla classifica',joinN:'Tutti vedranno il tuo soprannome, l’avatar, il titolo e i punteggi. Non servono email o password. Puoi toglierti quando vuoi.',noName:'Prima scegli il tuo nome nella scheda Profilo.',leave:'Togli il mio nome dalla classifica',left:'Fatto: non sei più in classifica.',joined:'Sei in classifica!',fail:'Non riesco a collegarmi. Controlla la connessione e riprova.',
+  load:'Caricamento…',none:'Ancora nessuno: puoi essere tu il primo!',mine:'Il tuo punteggio',you:'tu',out:'Non sei ancora tra i primi 100.',zero:'Gioca una sfida giornaliera per comparire qui.',
+  scoreN:'Ogni sfida giornaliera vale da 0 a 100 punti: meno tentativi usi, più ne prendi. In un giorno si arriva a 800. L’Infinito e l’archivio non contano.'},
+ en:{ttl:'Profile',cred:'Images from Pokémon Showdown and',fan:'unofficial fan project',wallet:n=>n+' ₽',
+  tab:{profilo:'Profile',missioni:'Missions',medaglie:'Badges',negozio:'Shop',classifica:'Ranking'},
+  lv:'Level ',next:n=>n+' points to the next one',name:'Your name',save:'Save name',saved:'Name saved!',nameErr:'Use 3 to 16 unaccented letters, numbers, spaces, dots or dashes. No bad words.',nameNote:'Pick a nickname: don’t use your real name.',
+  st:['Daily challenges played','Wins','Best streak','Badges'],custom:'Customize in the shop →',
+  misT:'Today’s missions',misN:'They change at midnight and are the same for everyone.',all3:n=>'Complete all 3 for an extra +'+n+' ₽',done:'Done',goalT:'Goals',goalN:'Each one has three steps: bronze, silver and gold.',max:'Completed!',
+  earnT:'How to earn ₽ points',earn:c=>'Each daily challenge gives up to 40, more if you guess quickly, and there is a bonus of 50 for finishing all 8. The archive and Infinite mode count too; Infinite gives at most '+c+' ₽ a day. Points raise your level, and spending them never lowers it.',
+  medT:'Badges',medN:(a,b)=>a+' of '+b,medOn:d=>'Earned on '+d,
+  cat:{av:'Avatars',ti:'Titles',fr:'Frames',bg:'Cards',fx:'Victory',ball:'Balls',rot:'Rotom'},
+  catN:{av:'The Pokémon that represents you in your profile and in the ranking.',ti:'The line under your name.',fr:'The border around your avatar.',bg:'The background of your card.',fx:'What flies across the screen when you win. Press ▶ to try it.',ball:'The ball that opens when you enter the site. Press ▶ to try it.',rot:'Rotom’s color on the home page cards.'},
+  use:'Use',using:'In use',sure:'Confirm?',no:n=>'You need '+n+' more ₽',bought:n=>'Got it: '+n+'!',tryIt:'Try',
+  bd:{day:'Today',month:'This month',all:'All time'},off:'The online ranking isn’t active yet. Come back soon!',
+  offMine:'Your score is already being counted:',join:'Join the ranking',joinN:'Everyone will see your nickname, avatar, title and scores. No email or password needed. You can leave at any time.',noName:'First choose your name in the Profile tab.',leave:'Remove me from the ranking',left:'Done: you’re no longer in the ranking.',joined:'You’re in the ranking!',fail:'Could not connect. Check your connection and try again.',
+  load:'Loading…',none:'Nobody yet: you could be the first!',mine:'Your score',you:'you',out:'You’re not in the top 100 yet.',zero:'Play a daily challenge to appear here.',
+  scoreN:'Each daily challenge is worth 0 to 100 points: the fewer guesses, the more you get. The daily maximum is 800. Infinite and archive don’t count.'}
+};
+const L=()=>D[PX.lang],nm=i=>i.n[PX.lang==='it'?0:1];
+const bar=(v,m)=>'<span class="bar"><i style="width:'+Math.min(100,v/m*100)+'%"></i></span>';
+const KEYS=['profilo','missioni','medaglie','negozio','classifica'],CATS=['av','ti','fr','bg','fx','ball','rot'];
+// Rotom in piccolo, come appare sulle schede della home
+const ROT=i=>{const c="url(#rg"+i.id+")",id=i.id,st={r0:['#e8544a','#e8544a','#3a8ff0','#3a8ff0','#9ccb3b','#9ccb3b','#f57fc0','#f57fc0'],shade:['#7a63a8','#3a2c58'],gold:['#fff1a8','#ffd75a','#d99a00'],rainbow:['#ff5a5a','#ffb03b','#e8e23b','#3bd56f','#3aa8ff','#a05aff']}[id],off=id==='r0'?[0,25,25,50,50,75,75,100]:st.map((_,k)=>k/(st.length-1)*100);return `<svg class="rt ${id}" viewBox="0 0 170 116" style="--ir:${{r0:'#12998a',shade:'#7b4fd0',gold:'#c98a00',rainbow:'#e0245e'}[id]}"><defs><linearGradient id="rg${id}" gradientUnits="userSpaceOnUse" x1="14" y1="${id==='r0'?60:10}" x2="156" y2="${id==='r0'?60:112}">${st.map((k,n)=>`<stop offset="${off[n]}%" stop-color="${k}"/>`).join('')}</linearGradient></defs><g stroke-linejoin="round"><path d="M36 58L18 52L21 64L3 60L16 95L17 77L36 74zM134 58L152 52L149 64L167 60L154 95L153 77L134 74z" fill="#fff" stroke="${c}" stroke-width="4"/><path d="M66 25Q78 20 85 4Q92 20 104 25zM74 101Q81 104 85 112Q89 104 96 101z" fill="#f5855a" stroke="${c}" stroke-width="8"/></g><rect x="35" y="21" width="100" height="82" rx="11" fill="#1d1d22" stroke="${c}" stroke-width="9"/><path d="M68 27Q79 20 85 8Q91 20 102 27z" fill="#f5855a"/><rect x="41" y="27" width="88" height="70" rx="7" fill="#1d1d22" stroke="#f5855a" stroke-width="6"/><path d="M44 30H126V56H44z" fill="#35353f"/><path d="M52 76H100M52 85H86" stroke="#4a4a56" stroke-width="4" stroke-linecap="round"/><g transform="translate(68 47) rotate(-17) scale(.115)"><ellipse rx="84" ry="160" fill="#fbf8f5" stroke="#1d1a1c" stroke-width="16"/><ellipse rx="45" ry="104" style="fill:var(--ir)" stroke="#1d1a1c" stroke-width="13"/><path d="M-37 -32Q-33 -95 0 -96Q28 -90 34 -50Q0 -20 -37 -32z" style="fill:color-mix(in srgb,var(--ir) 52%,#fff)"/></g><g transform="translate(102 47) rotate(17) scale(.115)"><ellipse rx="84" ry="160" fill="#fbf8f5" stroke="#1d1a1c" stroke-width="16"/><ellipse rx="45" ry="104" style="fill:var(--ir)" stroke="#1d1a1c" stroke-width="13"/><path d="M-37 -32Q-33 -95 0 -96Q28 -90 34 -50Q0 -20 -37 -32z" style="fill:color-mix(in srgb,var(--ir) 52%,#fff)"/></g><path d="M79 64Q85 70 91 64" fill="none" stroke="#fbf8f5" stroke-width="2.5" stroke-linecap="round"/></svg>`};
+const LGO=i=>i.m?`<i class="lg" style="background-image:${i.m}"></i>`:'';
+let tab='profilo',cat='av',bd='day',sure='',seq=0;
+
+const VIEW={
+ profilo(){
+  const S=PRO.load(),e=PRO.eq(),l=PRO.level(S.xp),a=PRO.need(l),b=PRO.need(l+1),t=L(),B=PX.badges(true);
+  V.innerHTML=`<div class="tess" style="--bg:${PRO.item('bg',e.bg).x}">${LGO(PRO.item('bg',e.bg))}${PRO.avatar(e.av,e.fr,150,true)}<div><h2>${esc(PRO.name())}</h2><p class="ti">${esc(nm(PRO.item('ti',e.ti)))}</p><div class="lvl"><span>${esc(t.lv+l)}</span>${bar(S.xp-a,b-a)}</div><p style="margin:4px 0 0;font-size:14px;text-shadow:0 1px 2px #000a">${esc(t.next(b-S.xp))}</p></div></div>
+   <form class="nm" id="nf"><input id="nn" maxlength="16" autocomplete="off" aria-label="${esc(t.name)}" placeholder="${esc(t.name)}" value="${esc(store.get('name',''))}"><button class="pri">${esc(t.save)}</button></form><p class="note">${esc(t.nameNote)}</p>
+   <div class="stats four">${[S.cnt.d||0,PRO.wins(),PRO.bestDaily(),B.filter(x=>x.on).length+'/'+B.length].map((v,i)=>`<div><b>${v}</b><span>${esc(t.st[i])}</span></div>`).join('')}</div>
+   <p style="margin:18px 0 0"><a href="#negozio" class="pri" style="display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border-radius:10px;text-decoration:none;font-weight:800">${esc(t.custom)}</a></p>`;
+  $('nf').onsubmit=ev=>{ev.preventDefault();if(PRO.setName($('nn').value)){toast(t.saved);ONLINE.push();draw()}else toast(t.nameErr)};
+ },
+ missioni(){
+  const t=L();
+  V.innerHTML=`<h2 class="sec">${esc(t.misT)}</h2><p class="note">${esc(t.misN)} ${esc(t.all3(PRO.ALL3))}</p><ul class="ml">${PRO.missions().map(m=>`<li class="${m.done?'ok':''}"><span class="ic" aria-hidden="true">${PRO.pic(m.ic)}</span><b>${esc(m.name)}</b><em>${m.done?'✔ '+esc(t.done):'+'+m.r+' ₽'}</em><span class="pr">${bar(m.v,m.max)}${m.v}/${m.max}</span></li>`).join('')}</ul>
+   <h2 class="sec">${esc(t.goalT)}</h2><p class="note">${esc(t.goalN)}</p><ul class="ml gl">${PRO.goals().map(g=>`<li class="${g.tier===3?'ok':''}"><span class="ic" aria-hidden="true">${PRO.pic(g.ic)}</span><b>${esc(g.name)}</b><span class="tr" aria-label="${g.tier}/3">${[0,1,2].map(i=>`<i class="disc d${i} ${i<g.tier?'on':''}"></i>`).join('')}</span><span class="pr">${bar(g.v,g.max)}${g.tier===3?esc(t.max):g.v+'/'+g.max+' · +'+g.r+' ₽'}</span></li>`).join('')}</ul>
+   <h2 class="sec">${esc(t.earnT)}</h2><p class="note" style="margin:0">${esc(t.earn(PRO.CAP))}</p>`;
+ },
+ medaglie(){
+  const t=L(),B=PX.badges(true);
+  V.innerHTML=`<h2 class="sec">${esc(t.medT)}<small>${esc(t.medN(B.filter(b=>b.on).length,B.length))}</small></h2><ul class="mg">${B.map(b=>`<li class="${b.on?'on':''}" style="--c:${b.c}"><span class="md" aria-hidden="true">${PRO.pic('b:'+b.id)}</span><b>${esc(b.name)}</b><p>${esc(b.desc)}</p>${b.on?`<small>${esc(t.medOn(PX.fmtDay(b.on,{day:'numeric',month:'short',year:'numeric'})))}</small>`:`${bar(b.v,b.max)}<small>${b.v}/${b.max}</small>`}</li>`).join('')}</ul>`;
+ },
+ negozio(){
+  const t=L(),e=PRO.eq(),S=PRO.load();
+  const pv=i=>({av:()=>PRO.avatar(i.id,e.fr,84),ti:()=>'',fr:()=>PRO.avatar(e.av,i.id,84),bg:()=>`<span class="sw" style="background:${i.x}">${LGO(i)}</span>`,fx:()=>`<span class="trio">${ANIM.fxPic(i.id)}</span>`,ball:()=>`<span class="trio">${ANIM.mini(i.id)}</span>`,rot:()=>ROT(i)})[i.c]();
+  V.innerHTML=`<div class="modebar">${CATS.map(c=>`<button data-cat="${c}" aria-current="${c===cat}">${esc(t.cat[c])}</button>`).join('')}</div><p class="note">${esc(t.catN[cat])}</p>
+   <ul class="shop${cat==='ti'?' txt':cat==='rot'||cat==='bg'?' wide':''}">${PRO.ITEMS.filter(i=>i.c===cat).map(i=>{const own=PRO.owned(i),on=e[cat]===i.id,ask=sure===i.id;return `<li class="${on?'use':''}">${cat==='ti'?'':`<div class="pv">${pv(i)}</div>`}<b>${esc(nm(i))}</b><div class="bt">${(cat==='fx'||cat==='ball')?`<button class="try" data-try="${i.id}" aria-label="${esc(t.tryIt+': '+nm(i))}">▶</button>`:''}<button data-id="${i.id}" ${on?'disabled':''} class="${!own&&S.coins>=i.p?'pri':''}" aria-label="${esc(nm(i)+': '+(on?t.using:own?t.use:i.p+' ₽'))}">${on?'✔ '+esc(t.using):own?esc(t.use):ask?esc(t.sure):i.p+' ₽'}</button></div></li>`}).join('')}</ul>`;
+ },
+ async classifica(){
+  const t=L(),my=++seq,e=PRO.eq(),pts=ONLINE.mine(bd),named=PRO.NAME.test(store.get('name',''));
+  const row=(x,p)=>`<li class="${x.me?'me':''}"><span class="p">${p&&p<4?`<i class="disc big d${3-p}">${p}</i>`:p||''}</span>${PRO.avatar(x.a,x.f,44)}<span><b>${esc(PRO.clean(x.n)?x.n:'???')}${x.me?' ('+esc(t.you)+')':''}</b><small>${esc(nm(PRO.item('ti',x.t)))}</small></span><em>${x.s}</em></li>`;
+  const tabs=`<div class="modebar">${['day','month','all'].map(b=>`<button data-bd="${b}" aria-current="${b===bd}">${esc(t.bd[b])}</button>`).join('')}</div>`;
+  if(!ONLINE.on){V.innerHTML=`<div class="box"><p><b>${esc(t.off)}</b></p><p>${esc(t.offMine)}</p></div>${tabs}<ul class="lb">${row({n:PRO.name(),s:pts,a:e.av,t:e.ti,f:e.fr,me:true},0).replace('<span class="p"></span>','<span class="p">–</span>').replace('undefined','–')}</ul><p class="note" style="margin:16px 0 0">${esc(t.scoreN)}</p>`;return}
+  const j=ONLINE.joined();
+  V.innerHTML=`${j?'':`<div class="box"><p>${esc(t.joinN)}</p>${named?`<button id="join" class="pri">${esc(t.join)}</button>`:`<p><a href="#profilo" style="color:inherit;font-weight:800">${esc(t.noName)}</a></p>`}</div>`}${tabs}<div id="lst" aria-live="polite"><p class="empty">${esc(t.load)}</p></div><p class="note" style="margin:16px 0 0">${esc(t.scoreN)}</p>${j?`<p style="margin:14px 0 0"><button id="leave">${esc(t.leave)}</button></p>`:''}`;
+  if($('join'))$('join').onclick=async()=>{$('join').disabled=true;const ok=await ONLINE.join();toast(ok?t.joined:t.fail);if(tab==='classifica')draw()};
+  if($('leave'))$('leave').onclick=async()=>{$('leave').disabled=true;const ok=await ONLINE.leave();toast(ok?t.left:t.fail);if(tab==='classifica')draw()};
+  let r;try{if(j)await ONLINE.push();r=await ONLINE.top(bd)}catch{r=null}
+  if(my!==seq||tab!=='classifica'||!$('lst'))return;
+  $('lst').innerHTML=!r?`<p class="empty">${esc(t.fail)}</p>`:(r.length?`<ol class="lb">${r.map((x,i)=>row(x,i+1)).join('')}</ol>`:`<p class="empty">${esc(t.none)}</p>`)+(j&&!r.some(x=>x.me)?`<p class="note" style="margin:12px 0 0"><b>${esc(t.mine)}: ${pts}</b> · ${esc(pts?t.out:t.zero)}</p>`:'');
+ }
+};
+V.addEventListener('click',ev=>{
+  const b=ev.target.closest('button');if(!b)return;const t=L(),d=b.dataset;
+  if(d.cat){cat=d.cat;sure='';draw()}
+  else if(d.bd){bd=d.bd;draw()}
+  else if(d.try){cat==='ball'?ANIM.ball(d.try):ANIM.party(90,false,d.try)}
+  else if(d.id&&tab==='negozio'){
+    const i=PRO.item(cat,d.id),S=PRO.load();
+    if(PRO.owned(i)){PRO.use(cat,i.id);sure='';ONLINE.push()}
+    else if(S.coins<i.p){toast(t.no(i.p-S.coins));return}
+    else if(sure!==i.id)sure=i.id;
+    else{sure='';if(PRO.buy(cat,i.id)){PX.sfx('win');toast(t.bought(nm(i)));setTimeout(()=>{PRO.sweep();head()},400);ONLINE.push()}}
+    const id=d.id;draw();V.querySelector('[data-id="'+id+'"]')?.focus({preventScroll:true});
+  }
+});
+function head(){
+  const t=L();document.title=t.ttl+' · Poké Giochi';$('ttl').textContent=t.ttl;$('cred').textContent=t.cred;$('fan').textContent=t.fan;$('wallet').textContent=t.wallet(PRO.load().coins);
+  $('tabs').innerHTML=KEYS.map(k=>`<a href="#${k}" role="tab" aria-selected="${k===tab}">${esc(t.tab[k])}</a>`).join('');
+}
+function draw(){head();VIEW[tab]()}
+function route(){tab=KEYS.includes(location.hash.slice(1))?location.hash.slice(1):'profilo';sure='';draw()}
+addEventListener('hashchange',route);PX.setupLang({it:{},en:{}},draw);PRO.sweep();route();
+}
+</script>
+</body>
+</html>

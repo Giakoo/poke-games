@@ -104,6 +104,8 @@ const PX = (() => {
   const todayN = () => KINDS.filter(k => dayGet(k, dayKey())?.over).length;
   const bestDaily = () => Math.max(0, ...['h-daily', ...PK.map(k => 'p-' + k + '-d')].map(k => store.get(k, {}).best || 0));
   const pkmnWon = () => PK.filter(k => k !== 'duel').reduce((t, k) => t + wonOf('p-' + k + '-d') + wonOf('p-' + k + '-i'), 0);
+  const level = xp => Math.floor((1 + Math.sqrt(1 + (xp || 0) / 12.5)) / 2); // il livello l richiede 50*l*(l-1) punti
+  const pr = k => store.get('prog', {}).cnt?.[k] || 0; // contatori di progress.js
   const BADGES = [
     { id: 'first', ic: '🌱', c: '#3fa129', max: 1, v: () => wonOf('h-daily') + wonOf('h-inf') + pkmnWon(), it: ['Primo passo', 'Vinci la tua prima partita'], en: ['First step', 'Win your first game'] },
     { id: 'one', ic: '🎯', c: '#e62829', max: 1, v: () => store.get('one-shot', 0), it: ['Al primo colpo', 'Indovina al primo tentativo'], en: ['One shot', 'Guess right on the first try'] },
@@ -114,7 +116,17 @@ const PX = (() => {
     { id: 'prof', ic: '📘', c: '#9141cb', max: 50, v: pkmnWon, it: ['Professore', 'Indovina 50 Pokémon'], en: ['Professor', 'Guess 50 Pokémon'] },
     { id: 'time', ic: '⏳', c: '#1f8f86', max: 5, v: archN, it: ['Viaggio nel tempo', 'Completa 5 sfide dell’archivio'], en: ['Time travel', 'Finish 5 archive challenges'] },
     { id: 'paint', ic: '🎨', c: '#c2257a', max: 1, v: () => store.get('pal-perfect', 0), it: ['Occhio d’artista', 'Indovina 5 palette su 5 in una partita'], en: ['Artist’s eye', 'Guess 5 palettes out of 5 in one game'] },
-    { id: 'duel', ic: '⚔️', c: '#5a7a16', max: 15, v: () => store.get('p-duel-i', {}).best || 0, it: ['Imbattibile', 'Fai 15 di fila in Più o meno'], en: ['Unbeatable', 'Get 15 in a row in Higher or lower'] }
+    { id: 'duel', ic: '⚔️', c: '#5a7a16', max: 15, v: () => store.get('p-duel-i', {}).best || 0, it: ['Imbattibile', 'Fai 15 di fila in Più o meno'], en: ['Unbeatable', 'Get 15 in a row in Higher or lower'] },
+    { id: 'legend', ic: '🐉', c: '#1f7a4d', max: 100, v: bestDaily, it: ['Leggendario', 'Vinci 100 giorni di fila in una sfida giornaliera'], en: ['Legendary', 'Win a daily challenge 100 days in a row'] },
+    { id: 'perfect', ic: '💎', c: '#1aa3c4', max: 1, v: () => pr('perfect'), it: ['Giornata perfetta', 'Vinci tutte e 8 le sfide dello stesso giorno'], en: ['Perfect day', 'Win all 8 challenges on the same day'] },
+    { id: 'sniper', ic: '🏹', c: '#b0322a', max: 10, v: () => pr('one'), it: ['Cecchino', 'Indovina al primo tentativo 10 volte'], en: ['Sharpshooter', 'Guess on the first try 10 times'] },
+    { id: 'ten', ic: '💯', c: '#d0602a', max: 1, v: () => pr('ten'), it: ['Dieci e lode', 'Fai 10 su 10 nel Più o meno giornaliero'], en: ['Top marks', 'Get 10 out of 10 in the daily Higher or lower'] },
+    { id: 'shiny', ic: '✨', c: '#c79a00', max: 10, v: () => pr('shiny'), it: ['Occhio allo shiny', 'Indovina 10 palette shiny'], en: ['Shiny eye', 'Guess 10 shiny palettes'] },
+    { id: 'fest', ic: '🎉', c: '#a03fb8', max: 3, v: () => (pr('fests') || []).length, it: ['Festaiolo', 'Fai una sfida del giorno durante 3 festività diverse'], en: ['Party animal', 'Play a daily challenge during 3 different holidays'] },
+    { id: 'owl', ic: '🦉', c: '#5b4636', max: 1, v: () => pr('owl'), it: ['Nottambulo', 'Finisci una partita tra mezzanotte e le 5'], en: ['Night owl', 'Finish a game between midnight and 5 am'] },
+    { id: 'mis3', ic: '🎖️', c: '#3f6fb5', max: 1, v: () => pr('mis3'), it: ['Missione compiuta', 'Completa le 3 missioni dello stesso giorno'], en: ['Mission accomplished', 'Complete all 3 missions on the same day'] },
+    { id: 'shop', ic: '🛍️', c: '#d1487f', max: 5, v: () => pr('shop'), it: ['Cliente fisso', 'Compra 5 cose nel negozio'], en: ['Regular customer', 'Buy 5 things in the shop'] },
+    { id: 'lv10', ic: '⭐', c: '#7a52c7', max: 10, v: () => level(store.get('prog', {}).xp), it: ['Veterano', 'Arriva al livello 10'], en: ['Veteran', 'Reach level 10'] }
   ];
   function badges(quiet) {
     const got = store.get('badges', {}), fresh = [];
@@ -127,10 +139,10 @@ const PX = (() => {
       store.set('badges', got);
       if (!quiet) setTimeout(() => toast((lang === 'it' ? '🏅 Nuova medaglia: ' : '🏅 New badge: ') + fresh.map(b => b.ic + ' ' + b[lang][0]).join(', ')), 900);
     }
-    return list;
+    list.fresh = fresh; return list;
   }
-  // da chiamare a fine partita, dopo aver salvato
-  function finished(won, tries) { if (won && tries === 1) store.set('one-shot', 1); badges() }
+  // da chiamare a fine partita, dopo aver salvato; o = { k, m, score, shiny } (vedi progress.js)
+  function finished(won, tries, o) { if (won && tries === 1) store.set('one-shot', 1); if (typeof PRO !== 'undefined' && o) PRO.end(won, tries, o); else badges() }
   /* ---------- effetti sonori 8-bit (Web Audio, nessun file) ---------- */
   let ctx = null, sOn = store.get('sfx-on', true), sVol = store.get('sfx-vol', 50);
   const SOUNDS = {
@@ -298,5 +310,5 @@ const PX = (() => {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountSfx); else mountSfx();
   const sfxActive = () => sOn && sVol > 0;
 
-  return { store, $, esc, norm, dayKey, hash, rng, untilMidnight, toast, placeSugg, setupLang, copy, addResult, sfx, sfxActive, musicHold, KINDS, validDay, dayGet, daySet, fmtDay, calendar, badges, finished, setSong, onLang: f => listeners.push(f), get lang() { return lang } };
+  return { store, $, esc, norm, dayKey, hash, rng, untilMidnight, toast, placeSugg, setupLang, copy, addResult, sfx, sfxActive, musicHold, KINDS, validDay, dayGet, daySet, fmtDay, calendar, badges, level, finished, setSong, onLang: f => listeners.push(f), get lang() { return lang } };
 })();

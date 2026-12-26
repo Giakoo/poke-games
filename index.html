@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600;700&family=Nunito:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="style.css?v=11">
 <script src="themes.js?v=12"></script>
-<script src="anim.js?v=5"></script>
+<script src="anim.js?v=9"></script>
 <style>
 .hero{max-width:1240px;margin:auto;padding:28px 16px 8px;color:#fff;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:center}
 @media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.hero .pics{display:none}}
@@ -54,6 +54,12 @@ main{overflow-x:clip}
 #rotom[data-f="5"]{--pl:#f7d463;--ir:#d99a12}     /* Identikit: Vortice */
 #rotom[data-f="6"]{--pl:#f57fc0;--ir:#d8358c}     /* Palette: rosa */
 #rotom[data-f="7"]{--pl:#e3e9f2;--ir:#5d6b80}     /* Più o meno: argento */
+/* colori speciali presi nel negozio */
+#rotom[data-skin=gold]{--pl:#ffd75a;--ir:#c98a00}#rotom[data-skin=shade]{--pl:#5a4a7a;--ir:#7b4fd0}
+#rotom[data-skin=rainbow]{--pl:#ff6a6a;--ir:#e0245e}
+#rotom[data-skin=rainbow] .fr{--pl:#fffc}#rotom[data-skin=rainbow] .fr::before{content:'';position:absolute;inset:-18px;border-radius:27px;padding:9px;background:conic-gradient(#ff5a5a,#ffb03b,#e8e23b,#3bd56f,#3aa8ff,#a05aff,#ff5a5a);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+@media(prefers-reduced-motion:no-preference){#rotom[data-skin=rainbow].on .fr::before,#rotom[data-skin=rainbow].on :is(.arm,.pl,.pe,.ir,.il){animation:hue 5s linear infinite}}
+@keyframes hue{to{filter:hue-rotate(360deg)}}
 #rotom .pe{stroke:color-mix(in srgb,var(--pl),#223 28%)}
 #rotom .pl{stroke:var(--pl)}
 #rotom .bolt{fill:color-mix(in srgb,var(--pl) 22%,#fff);stroke:var(--pl)}
@@ -115,7 +121,7 @@ main{overflow-x:clip}
 @keyframes blink{0%,91%,100%{transform:none}95%{transform:scaleY(.08)}}
 @keyframes wave{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
 @keyframes glitch{0%{transform:translateX(-5px);filter:hue-rotate(35deg)}25%{transform:translateX(5px)}50%{transform:translateX(-3px);filter:hue-rotate(-25deg)}75%{transform:translateX(2px)}100%{transform:none;filter:none}}
-@media(max-width:700px){#rotom{--in:18px}#rotom .arm{width:32px;height:41px;top:calc(var(--ih)*.16);z-index:1}#rotom .tip{width:78px;height:57px;margin-left:-39px;bottom:calc(100% - 7px)}#rotom .toe{top:calc(100% - 7px)}#rotom .fr{border-width:7px}#rotom .face{width:88px;height:59px;margin-top:-29px}}
+@media(max-width:700px){#rotom{--in:18px}#rotom .arm{width:32px;height:41px;top:calc(var(--ih)*.16);z-index:1}#rotom .tip{width:78px;height:57px;margin-left:-39px;bottom:calc(100% - 7px)}#rotom .toe{top:calc(100% - 7px)}#rotom .fr{border-width:7px}#rotom[data-skin=rainbow] .fr::before{inset:-16px}#rotom .face{width:88px;height:59px;margin-top:-29px}}
 .arr{width:56px;height:56px;padding:0;border-radius:50%;background:var(--acc);color:#18181c;display:grid;place-items:center;box-shadow:0 5px 0 #0005}
 .arr svg{width:26px;height:26px}
 .arr:active{transform:translateY(3px);box-shadow:0 2px 0 #0005}
@@ -180,25 +186,17 @@ html[data-fest] .sc .solo{display:none} /* al suo posto c'è il Pokémon del tem
 .today .dots i.on{background:var(--acc);border-color:var(--acc)}
 .today .clock{font-size:20px}
 .today .tb{display:flex;gap:8px}
-#recBtn,#medBtn{min-height:40px;font-size:15px}
-#medBtn,#recBtn:not(.pri){background:var(--panel);color:var(--ink);white-space:nowrap;padding:0 12px}
+#recBtn,#proBtn{min-height:40px;font-size:15px}
+#proBtn,#recBtn:not(.pri){background:var(--panel);color:var(--ink);white-space:nowrap;padding:0 12px}
+#proBtn{display:flex;align-items:center;gap:10px;border-radius:10px;text-decoration:none;font-weight:800;padding-left:6px}
+#proBtn:hover{box-shadow:0 0 0 2px var(--acc)}
 .medals{background:var(--panel);color:var(--ink);border:0;border-radius:18px;padding:20px;width:min(1000px,calc(100vw - 20px));max-height:calc(100dvh - 24px);overflow:auto;box-shadow:0 20px 60px #000a}
 .medals::backdrop{background:#000a}
-#medX,#recX{min-width:44px;padding:0 12px}
+#recX{min-width:44px;padding:0 12px}
 .medals h2{font-size:28px;margin:0 0 14px;display:flex;justify-content:space-between;gap:10px;align-items:center}
 .medals h2 span{flex:1}
 .medals h2 small{font:700 15px Nunito,sans-serif;color:var(--mute)}
-.mg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;list-style:none;margin:0;padding:0}
-.mg li{background:var(--panel2);border-radius:14px;padding:14px 10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
-.mg .md{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;font-size:32px;background:var(--line);filter:grayscale(1);opacity:.55;margin-bottom:4px}
-.mg .on .md{background:var(--c);filter:none;opacity:1;box-shadow:inset 0 0 0 4px #fff9,0 4px 0 #0003}
-.mg b{line-height:1.2}
-.mg p{margin:0;font-size:13px;color:var(--mute);line-height:1.35}
-.mg .pb{width:100%;max-width:130px;height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:auto}
-.mg .pb i{display:block;height:100%;background:var(--acc)}
-.mg small{font-size:12px;font-weight:700;color:var(--mute)}
-@media(max-width:900px){.mg{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:700px){.medals{padding:14px}.mg{gap:8px}.mg li{padding:12px 8px}.today .tb{flex:1 1 100%}.today .tb button{flex:1}}
+@media(max-width:700px){.medals{padding:14px}.today .tb{flex:1 1 100%}.today .tb>*{flex:1 1 auto;justify-content:center}.today #proBtn{gap:7px;padding-right:8px}}
 .recap{width:min(560px,calc(100vw - 20px))}
 .recap h2{margin-bottom:4px}
 .recap .rn{margin:0 0 12px;color:var(--mute);font-weight:700}
@@ -232,7 +230,6 @@ html[data-fest] .sc .solo{display:none} /* al suo posto c'è il Pokémon del tem
   </div>
 </section>
 <div class="today" id="today"></div>
-<dialog class="medals" id="medals" aria-labelledby="medT"></dialog>
 <dialog class="medals recap" id="recap" aria-labelledby="recT"></dialog>
 <main>
   <div class="deck">
@@ -252,17 +249,19 @@ html[data-fest] .sc .solo{display:none} /* al suo posto c'è il Pokémon del tem
 </main>
 <footer><span data-t="credits">Musiche da SoundCloud · dati e immagini da PokeAPI ·</span> <span data-t="fan">fan project non ufficiale</span></footer>
 
-<script src="common.js?v=15"></script>
+<script src="common.js?v=16"></script>
+<script src="progress.js?v=4"></script>
+<script src="online.js?v=1"></script>
 <script>
 {
 const {store,$,esc}=PX;
 const D={
  it:{title:'Poké Giochi',heroT:'Una sfida nuova ogni giorno',heroP:'Indovina le musiche dei giochi Pokémon e i Pokémon di tutte le generazioni. Ogni gioco ha una sfida Giornaliera, uguale per tutti, e una modalità Infinita per giocare quanto vuoi.',
-  credits:'Musiche da SoundCloud · dati e immagini da PokeAPI ·',fan:'fan project non ufficiale',daily:'Giornaliero',inf:'Infinito',done:'fatto',arch:'Archivio dei giorni passati',todayT:n=>'Sfide di oggi completate: '+n+' su 8',prevG:'Giochi precedenti',nextG:'Altri giochi',close:'Chiudi',medT:'Medaglie',medN:(a,b)=>a+' su '+b,medOn:d=>'Ottenuta il '+d,
+  credits:'Musiche da SoundCloud · dati e immagini da PokeAPI ·',fan:'fan project non ufficiale',daily:'Giornaliero',inf:'Infinito',done:'fatto',arch:'Archivio dei giorni passati',todayT:n=>'Sfide di oggi completate: '+n+' su 8',prevG:'Giochi precedenti',nextG:'Altri giochi',close:'Chiudi',medT:'Medaglie',proT:'Il tuo profilo',lv:'Liv.',misT:'missioni di oggi',
   recap:'Riepilogo',recT:'Il tuo riepilogo',copy:'Copia',send:'Condividi',todo:'da fare',mid:'iniziata',lost:'non indovinato',recN:n=>n+' su 8 completate',sStreak:'Serie più lunga in corso',sWon:'Vittorie in tutto',days:n=>n+(n===1?' giorno':' giorni'),recNone:'Gioca almeno una sfida di oggi e qui troverai il risultato da mandare agli amici.',recSafe:'Il messaggio non rivela le risposte.',copied:'Risultato copiato! Incollalo dove vuoi.',copyFail:'Non riesco a copiare: fai uno screenshot!',tries:n=>n+(n===1?' tentativo':' tentativi'),nextIn:'Nuove sfide tra',
   g:[["♪","Heardle","Ascolta l’inizio di una musica dei giochi Pokémon e indovina il brano. Più tentativi usi, più secondi senti."],["?","Classico","Indovina il Pokémon misterioso: ogni tentativo ti dice tipi, colore, fase evolutiva, generazione, altezza e peso in comune."],["“","Pokédex","Leggi la descrizione del Pokédex, con il nome nascosto, e scopri di quale Pokémon si tratta."],["◐","Sagoma","Una sagoma nera molto ingrandita: a ogni tentativo si vede un po’ di più."],["♬","Verso","Ascolta il verso e scopri quale Pokémon lo fa. Se sbagli arrivano generazione, tipo e sagoma."],["!","Identikit","Parti dalle statistiche base: a ogni errore si svelano mosse, abilità, tipo e altri indizi."],["▤","Palette","5 palette di fila: indovina i Pokémon solo dai loro colori. Una, a sorpresa, è shiny!"],["↕","Più o meno","Due Pokémon a confronto: chi è più veloce, più pesante, più alto? Sempre più difficile."]]},
  en:{title:'Poké Games',heroT:'A new challenge every day',heroP:'Guess the music of the Pokémon games and Pokémon from every generation. Each game has a Daily challenge, the same for everyone, and an Infinite mode to play as much as you like.',
-  credits:'Music from SoundCloud · data and images from PokeAPI ·',fan:'unofficial fan project',daily:'Daily',inf:'Infinite',done:'done',arch:'Past days archive',todayT:n=>'Today’s challenges done: '+n+' of 8',prevG:'Previous games',nextG:'More games',close:'Close',medT:'Badges',medN:(a,b)=>a+' of '+b,medOn:d=>'Earned on '+d,
+  credits:'Music from SoundCloud · data and images from PokeAPI ·',fan:'unofficial fan project',daily:'Daily',inf:'Infinite',done:'done',arch:'Past days archive',todayT:n=>'Today’s challenges done: '+n+' of 8',prevG:'Previous games',nextG:'More games',close:'Close',medT:'Badges',proT:'Your profile',lv:'Lv.',misT:'today’s missions',
   recap:'Summary',recT:'Your summary',copy:'Copy',send:'Share',todo:'to do',mid:'started',lost:'not guessed',recN:n=>n+' of 8 done',sStreak:'Longest current streak',sWon:'Total wins',days:n=>n+(n===1?' day':' days'),recNone:'Play at least one of today’s challenges to get a result you can send to your friends.',recSafe:'The message doesn’t give away the answers.',copied:'Result copied! Paste it anywhere.',copyFail:'Could not copy: take a screenshot!',tries:n=>n+(n===1?' guess':' guesses'),nextIn:'New challenges in',
   g:[["♪","Heardle","Listen to the start of a Pokémon game track and guess the song. The more guesses, the more seconds you hear."],["?","Classic","Guess the mystery Pokémon: each guess shows which types, color, evolution stage, generation, height and weight match."],["“","Pokédex","Read the Pokédex entry, with the name hidden, and find out which Pokémon it is."],["◐","Silhouette","A heavily zoomed black silhouette: every guess reveals a bit more."],["♬","Cry","Listen to the cry and work out which Pokémon makes it. Mistakes unlock generation, type and silhouette."],["!","Profile","Start from the base stats: every mistake reveals moves, abilities, type and more clues."],["▤","Palette","5 palettes in a row: guess the Pokémon from their colors alone. One, by surprise, is shiny!"],["↕","Higher or lower","Two Pokémon face to face: who is faster, heavier, taller? It keeps getting harder."]]}
 };
@@ -326,7 +325,7 @@ let settle=()=>{}; // a scorrimento finito Rotom entra nella scheda sotto il mou
   };
   function enter(c){
     if(c===cur)return;clearTimeout(off);cur?.classList.remove('poss');R.classList.remove('on');cur=c;wake(true);if(!c)return;
-    place();if(cur!==c)return;R.dataset.f=[...C.children].indexOf(c);R.classList.toggle('happy',c.classList.contains('won'));void R.offsetWidth;c.classList.add('poss');R.classList.add('on');if(!eyeOn){eyeT=0;eyeOn=requestAnimationFrame(look)}
+    place();if(cur!==c)return;R.dataset.skin=PRO.eq().rot;R.dataset.f=[...C.children].indexOf(c);R.classList.toggle('happy',c.classList.contains('won'));void R.offsetWidth;c.classList.add('poss');R.classList.add('on');if(!eyeOn){eyeT=0;eyeOn=requestAnimationFrame(look)}
   }
   const card=e=>e.target.closest?.('.card')||null;
   C.addEventListener('pointerover',e=>{if(e.pointerType==='mouse'&&!moving)enter(card(e))});
@@ -419,13 +418,10 @@ function render(){
   }).join('');
   $('prev').ariaLabel=t.prevG;$('nextG').ariaLabel=t.nextG;
   $('tabs').innerHTML=Array.from({length:PAGES},(_,p)=>`<button data-p="${p}" title="${esc(t.g[p*2][1]+' · '+t.g[p*2+1][1])}" aria-label="${esc(t.g[p*2][1]+', '+t.g[p*2+1][1])}"></button>`).join('');mark();
-  const B=PX.badges(),got=B.filter(b=>b.on).length;
-  $('today').innerHTML=`<span>${esc(t.todayT(done))}</span><span class="dots">${PX.KINDS.map((k,i)=>i).map(i=>`<i class="${i<done?'on':''}"></i>`).join('')}</span><span>${esc(t.nextIn)} <span class="clock" id="clock"></span></span><span class="tb"><button id="medBtn">🏅 ${esc(t.medT)} ${got}/${B.length}</button><button id="recBtn" class="${done?'pri':''}">📋 ${esc(t.recap)}</button></span>`;
+  const pro=PRO.load(),eq=PRO.eq(),mis=PRO.missions().filter(m=>m.done).length;
+  $('today').innerHTML=`<span>${esc(t.todayT(done))}</span><span class="dots">${PX.KINDS.map((k,i)=>i).map(i=>`<i class="${i<done?'on':''}"></i>`).join('')}</span><span>${esc(t.nextIn)} <span class="clock" id="clock"></span></span><span class="tb"><a id="proBtn" href="profilo.html" aria-label="${esc(t.proT+': '+t.lv+' '+PRO.level(pro.xp)+', '+pro.coins+' ₽, '+mis+'/3 '+t.misT)}">${PRO.avatar(eq.av,eq.fr,30)}<b>${esc(t.lv)} ${PRO.level(pro.xp)}</b><span>${pro.coins} ₽</span><span>${PRO.pic('i:vs-seeker')} ${mis}/3</span></a><button id="recBtn" class="${done?'pri':''}">📋 ${esc(t.recap)}</button></span>`;
   $('recBtn').onclick=()=>{recap();$('recap').showModal()};if($('recap').open)recap();
-  $('medBtn').onclick=()=>$('medals').showModal();
-  $('medals').innerHTML=`<h2><span id="medT">🏅 ${esc(t.medT)}</span><small>${esc(t.medN(got,B.length))}</small><button id="medX" aria-label="${esc(t.close)}">✕</button></h2><ul class="mg">${B.map(b=>`<li class="${b.on?'on':''}" style="--c:${b.c}"><span class="md" aria-hidden="true">${b.ic}</span><b>${esc(b.name)}</b><p>${esc(b.desc)}</p>${b.on?`<small>${esc(t.medOn(PX.fmtDay(b.on,{day:'numeric',month:'short',year:'numeric'})))}</small>`:`<span class="pb"><i style="width:${b.v/b.max*100}%"></i></span><small>${b.v}/${b.max}</small>`}</li>`).join('')}</ul>`;
   if(typeof FEST!=='undefined')FEST.cards(); // Pokémon a tema sulle schede
-  $('medX').onclick=()=>$('medals').close();$('medals').onclick=e=>{if(e.target===$('medals'))$('medals').close()};
   clearInterval(clockT);const tick=()=>{$('clock').textContent=PX.untilMidnight()};tick();clockT=setInterval(tick,1000);
 }
 // risultato di oggi per ogni gioco, senza svelare le risposte
@@ -457,8 +453,8 @@ function shareText(){
   const t=D[PX.lang],r=results(),best=Math.max(...r.map(x=>x.streak));
   return t.title+' '+PX.fmtDay(PX.dayKey())+' · '+r.filter(x=>x.over).length+'/8\n'+r.map(x=>x.emo+' '+x.name+': '+(x.over?x.txt+(x.won?' ✅':' ❌'):'–')).join('\n')+(best>1?'\n🔥 '+t.sStreak+': '+t.days(best):'')+'\n'+location.origin+location.pathname.replace(/index\.html$/,'');
 }
-PX.setupLang(D,render);render();go(page,true);
-addEventListener('pageshow',e=>{if(e.persisted)render()}); // tornando indietro col browser aggiorna i risultati
+PRO.sweep();PX.setupLang(D,render);render();go(page,true);
+addEventListener('pageshow',e=>{if(e.persisted){PRO.sweep();render()}}); // tornando indietro col browser aggiorna i risultati
 const pics=()=>{const [a,b]=(typeof FEST!=='undefined'&&FEST.pics())||[384,637]; // Pokémon della festa, altrimenti Rayquaza e Volcarona
 $('pic1').src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/'+a+'.png';
 $('pic2').src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/'+b+'.png'};

@@ -4,7 +4,8 @@ const ANIM = (() => {
   const SI = { palla: true, pezzi: true, cambio: true };
   const R = document.documentElement, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const ses = { get(k) { try { return sessionStorage.getItem(k) } catch { return '1' } }, set(k, v) { try { v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v) } catch {} } };
-  const COL = { home: ['#e3350d', '#b8290a'], heardle: ['#e3350d', '#8f1d06'], classic: ['#2563c9', '#14305c'], dex: ['#c8202f', '#7a0f1b'], shadow: ['#6d3bbd', '#35176a'], cry: ['#12806f', '#0a4a40'], ident: ['#d06a08', '#7a3c00'], palette: ['#c2257a', '#6d1044'], duel: ['#6b8f22', '#34480f'] };
+  const COL = { home: ['#e3350d', '#b8290a'], heardle: ['#e3350d', '#8f1d06'], classic: ['#2563c9', '#14305c'], dex: ['#c8202f', '#7a0f1b'], shadow: ['#6d3bbd', '#35176a'], cry: ['#12806f', '#0a4a40'], ident: ['#d06a08', '#7a3c00'], palette: ['#c2257a', '#6d1044'], duel: ['#6b8f22', '#34480f'], profile: ['#34506b', '#1b2b3b'] };
+  const EQ = () => { try { return JSON.parse(localStorage.getItem('phx-eq')) || {} } catch { return {} } }; // cose scelte nel negozio
   const N = 9;
   // Ball d'entrata. Quelle vere dei giochi: top/bot = colori, art/artB = disegni sopra e sotto, band/edge = fascia e bordo, btn/mid = pulsante, light = luce
   // Le altre: [colore sopra, luce], col sotto bianco. Disegni 1600x500 col pulsante al centro della fascia; sul telefono si vede solo la parte centrale
@@ -24,11 +25,15 @@ const ANIM = (() => {
     halloween: { top: '#33323c', bot: '#2a2932', band: '#f0641e', edge: '#18181c', btn: '#f0641e', mid: '#f0641e', light: '#ffd23f', art: c(800, 500, 330, '#3f9447') + c(800, 500, 235, '#7ccb5c') + el(1, 0, 0, 270, 105, 0, '#3f9447') + el(1, 0, -10, 200, 70, 0, '#7ccb5c') + two(s => el(s, 590, 230, 130, 220, 6, '#3f9447') + el(s, 600, 230, 80, 165, 6, '#7ccb5c')), artB: c(800, 0, 330, '#34803d') + c(800, 0, 235, '#5fb04a') + two(s => el(s, 590, 300, 130, 190, -6, '#34803d')) }, // Scuro Ball
     primavera: { top: '#ff74d4', bot: '#ea55bd', band: '#6496dc', edge: '#4a78bd', btn: '#a9c4f2', mid: '#c9bdf5', light: '#fff', art: two(s => el(s, 270, 250, 105, 190, 32, '#ffe9c9') + el(s, 660, 230, 110, 230, 14, '#ffd3a8')), artB: two(s => el(s, 300, 210, 110, 170, -32, '#ffd3a8')) }, // Cura Ball
     lunare: { top: '#f23a2c', bot: '#c92a1e', band: '#e2382a', edge: '#18181c', btn: '#f23a2c', mid: '#ff5a4a', light: '#ffe066', art: two(s => el(s, 760, 330, 230, 460, 12, '#c92a1e')) + el(1, 0, -30, 420, 110, 0, '#ff7468'), artB: two(s => el(s, 740, 150, 230, 400, -12, '#a32016')) + el(1, 0, 520, 420, 100, 0, '#e2382a') }, // Cherish Ball
+    ultra: { top: '#3a3a44', light: '#ffd23f', art: two(s => `<path d='M${800 + s * 250} 0L${800 + s * 330} 500H${800 + s * 480}L${800 + s * 380} 0z' fill='#ffc91f'/>`) + "<path d='M420 0H1180V60Q800 150 420 60z' fill='#ffc91f'/>" },
+    poke: ['#e3350d', '#ff9a8a'],
+    mega: { top: '#2f6fe0', light: '#9cc4ff', art: two(s => `<path d='M${800 + s * 170} 330L${800 + s * 330} 60L${800 + s * 470} 200L${800 + s * 330} 400z' fill='#e3350d'/>`) },
+    premier: { top: '#f4f5f8', band: '#e0322a', edge: '#a81f18', btn: '#fff', mid: '#fff', light: '#ff8a80' },
     carnevale: ['#7b2fbf', '#35d0a5'], estate: ['#ffae1a', '#ff6a3c'], autunno: ['#b04c18', '#ffde59'], inverno: ['#4f9fd6', '#9be7ff']
   };
   // giorni normali: città, bosco, mare, montagna, stelle, deserto
   const LAND = [['#e3350d', '#ffcb05'], ['#2f7a45', '#c9f08a'], ['#1273b5', '#7fe3ff'], ['#5a63a8', '#9fd0ff'], ['#2a2f7a', '#ffe89a'], ['#c9651f', '#8fd05c']];
-  const ballCol = () => { const f = typeof FEST !== 'undefined' && FEST.on ? FEST : null; return f && (BALL[f.id] || LAND[f.land]) || LAND[0] };
+  const ballCol = () => { const my = BALL[EQ().ball]; if (my) return my; const f = typeof FEST !== 'undefined' && FEST.on ? FEST : null; return f && (BALL[f.id] || LAND[f.land]) || LAND[0] };
 
   const st = document.createElement('style');
   st.textContent = `
@@ -71,7 +76,7 @@ html.entra .arr,html.entra .tabs{animation:eFade .5s calc(var(--e) + .95s) both}
     for (let i = 0; i < N; i++) { const e = document.createElement('i'); e.style.cssText = `top:${i * 100 / N}%;background:${c[i % 2]};--d:${i % 2 ? '' : '-'}101%;animation-delay:${i * 14}ms`; b.appendChild(e) }
     R.appendChild(b); return b;
   }
-  const kindOf = u => /heardle\.html$/.test(u.pathname) ? 'heardle' : /(pokemon|sfide)\.html$/.test(u.pathname) ? (/^#([a-z]+)/.exec(u.hash) || [0, 'classic'])[1] : 'home';
+  const kindOf = u => /heardle\.html$/.test(u.pathname) ? 'heardle' : /(pokemon|sfide)\.html$/.test(u.pathname) ? (/^#([a-z]+)/.exec(u.hash) || [0, 'classic'])[1] : /profilo\.html$/.test(u.pathname) ? 'profile' : 'home';
   let going = false;
   function go(href) {
     const u = new URL(href, location.href);
@@ -84,6 +89,21 @@ html.entra .arr,html.entra .tabs{animation:eFade .5s calc(var(--e) + .95s) both}
   function clean() { going = false; document.querySelector('.phxT')?.remove() }
   addEventListener('pageshow', e => { if (e.persisted) { clean(); ses.set('phx-trans', null) } }); // tasto Indietro
 
+  const full = B => { const o = Array.isArray(B) ? { top: B[0], light: B[1] } : B; return { ...o, bot: o.bot || '#fff', band: o.band || '#18181c', edge: o.edge || o.band || '#18181c', btn: o.btn || '#fff', mid: o.mid || '#fff', col: !!o.band } };
+  function showBall(B) {
+    document.querySelector('.phxB')?.remove();
+    const b = document.createElement('div'), o = full(B); b.className = 'phxB' + (o.col ? ' col' : ''); b.setAttribute('aria-hidden', 'true'); b.innerHTML = '<i></i><i></i><b></b>';
+    for (const k of ['top', 'bot', 'band', 'edge', 'btn', 'mid', 'light']) b.style.setProperty('--' + k, o[k]);
+    const pic = (e, s, y) => { if (s) e.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 500' preserveAspectRatio='xMid${y} slice'>${s}</svg>`)}")` };
+    pic(b.children[0], o.art, 'YMax'); pic(b.children[1], o.artB, 'YMin');
+    b.addEventListener('pointerdown', () => b.remove()); R.appendChild(b); setTimeout(() => b.remove(), 1300); // un tocco la salta
+  }
+  // sprite originali delle ball, per il negozio
+  const SPR = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/', SDFX = 'https://raw.githubusercontent.com/smogon/pokemon-showdown-client/master/play.pokemonshowdown.com/fx/';
+  const ITEM = { poke: 'poke', mega: 'great', premier: 'premier', ultra: 'ultra', natale: 'friend', valentino: 'love', epifania: 'moon', ferragosto: 'dive', aprile: 'lure', primavera: 'heal', halloween: 'dusk', capodanno: 'luxury', lunare: 'cherish', pokemonday: 'master' };
+  const img = (u, w) => `<img src="${u}" alt="" style="width:${w}px;height:${w}px;object-fit:contain;image-rendering:pixelated">`;
+  const mini = k => ITEM[k] ? img(SPR + 'items/' + ITEM[k] + '-ball.png', 120) : ['friend', 'dusk', 'love'].map(n => img(SPR + 'items/' + n + '-ball.png', 90).replace('style="', 'style="margin:0 -24px;')).join('');
+
   /* ---------- arrivo sulla pagina ---------- */
   const want = new URLSearchParams(location.search).get('intro'); // ?intro=palla | pezzi | tutto per rivederle
   const tr = (ses.get('phx-trans') || '').split('|'); ses.set('phx-trans', null);
@@ -95,14 +115,7 @@ html.entra .arr,html.entra .tabs{animation:eFade .5s calc(var(--e) + .95s) both}
       document.addEventListener('DOMContentLoaded', () => setTimeout(open, 60)); setTimeout(open, 1200);
     } else if (want || first) {
       const ball = want ? want !== 'pezzi' : SI.palla, bits = want ? want !== 'palla' : SI.pezzi;
-      if (ball) {
-        const b = document.createElement('div'); b.className = 'phxB';  b.setAttribute('aria-hidden', 'true'); b.innerHTML = '<i></i><i></i><b></b>';
-        const B = ballCol(), o = Array.isArray(B) ? { top: B[0], light: B[1] } : B, V = { top: o.top, bot: o.bot || '#fff', band: o.band || '#18181c', edge: o.edge || o.band || '#18181c', btn: o.btn || '#fff', mid: o.mid || '#fff', light: o.light };
-        for (const k in V) b.style.setProperty('--' + k, V[k]);
-        const pic = (e, s, y) => { if (s) e.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 500' preserveAspectRatio='xMid${y} slice'>${s}</svg>`)}")` };
-        pic(b.children[0], o.art, 'YMax'); pic(b.children[1], o.artB, 'YMin'); if (o.band) b.classList.add('col');
-        b.addEventListener('pointerdown', () => b.remove()); R.appendChild(b); setTimeout(() => b.remove(), 1300); // un tocco la salta
-      }
+      if (ball) showBall(ballCol());
       if (bits) { R.style.setProperty('--e', ball ? '.85s' : '.1s'); R.classList.add('entra'); setTimeout(() => R.classList.remove('entra'), 3200) }
     }
   }
@@ -111,13 +124,23 @@ html.entra .arr,html.entra .tabs{animation:eFade .5s calc(var(--e) + .95s) both}
 
   /* ---------- coriandoli (o stelline per gli shiny) ---------- */
   let raf = 0;
-  function party(n, star) {
+  // immagini originali: effetti delle mosse, strumenti e medaglie
+  const FX = {
+    star: ['i/star-piece', 'i/stardust', 'i/comet-shard'], heart: ['f/heart'], leaf: ['f/leaf1', 'f/leaf2'], bubble: ['f/petal', 'i/pink-petal'], flame: ['f/bluefireball', 'f/fireball'],
+    ball: ['i/poke-ball', 'i/great-ball', 'i/ultra-ball', 'i/master-ball'], coin: ['i/relic-gold', 'i/relic-silver', 'i/relic-copper'], badge: [1, 2, 3, 4, 5, 6, 7, 8].map(n => 'b/' + n)
+  };
+  const url = k => (k[0] === 'f' ? SDFX : SPR + (k[0] === 'i' ? 'items/' : 'badges/')) + k.slice(2) + '.png', cache = {};
+  const load = k => cache[k] || (cache[k] = Object.assign(new Image(), { src: url(k) }));
+  const fxPic = k => k === 'x0' ? img(SDFX + 'rainbow.png', 84) : FX[k].slice(0, 2).map((u, i, a) => img(url(u), a.length > 1 ? 60 : 66)).join('');
+  if (FX[EQ().fx]) FX[EQ().fx].forEach(load); // pronte prima della vittoria
+  function party(n, star, pick) { // pick = effetto da provare nel negozio
     if (calm) return;
+    const k = pick || (star ? 'star' : EQ().fx), fx = FX[k] ? k : '';
     cancelAnimationFrame(raf); document.getElementById('phxC')?.remove();
     const c = document.createElement('canvas'); c.id = 'phxC'; c.setAttribute('aria-hidden', 'true'); document.body.appendChild(c);
     const W = c.width = innerWidth, H = c.height = innerHeight, x = c.getContext('2d'), r = Math.random, t0 = performance.now(), DUR = 2800;
-    const cs = star ? ['#ffe066', '#fff', '#9be7ff', '#ffb3d9'] : ['#ffcb05', '#e3350d', '#2f8bff', '#2fa84f', '#ef4179', '#fff'];
-    const P = Array.from({ length: n }, (_, i) => { const l = i % 2, a = (l ? -1 : 1) * (.25 + r() * .75), v = H * (.75 + r() * .6); return { x: l ? W : 0, y: H * .75, vx: Math.sin(a) * v * Math.min(1, W / H + .1), vy: -Math.cos(a) * v, s: 6 + r() * 8, c: cs[i % cs.length], a: r() * 6, w: r() * 12 - 6 } });
+    const im = fx ? FX[fx].map(load) : [], cs = ['#ffcb05', '#e3350d', '#2f8bff', '#2fa84f', '#ef4179', '#fff'];
+    const P = Array.from({ length: n }, (_, i) => { const l = i % 2, a = (l ? -1 : 1) * (.25 + r() * .75), v = H * (.75 + r() * .6); return { x: l ? W : 0, y: H * .75, vx: Math.sin(a) * v * Math.min(1, W / H + .1), vy: -Math.cos(a) * v, s: 6 + r() * 8, i, c: cs[i % cs.length], a: r() * 6, w: r() * 12 - 6 } });
     let last = t0;
     const f = t => {
       const d = Math.min(.04, (t - last) / 1000), k = (t - t0) / DUR; last = t; x.clearRect(0, 0, W, H);
@@ -125,9 +148,10 @@ html.entra .arr,html.entra .tabs{animation:eFade .5s calc(var(--e) + .95s) both}
       x.globalAlpha = Math.min(1, (1 - k) * 3);
       for (const p of P) {
         p.vy += H * 1.5 * d; p.vx *= 1 - d; p.x += p.vx * d; p.y += p.vy * d; p.a += p.w * d;
-        x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillStyle = p.c;
-        if (star) { x.beginPath(); for (let i = 0; i < 8; i++) { const q = i % 2 ? p.s * .38 : p.s * 1.25; x.lineTo(Math.cos(i * Math.PI / 4) * q, Math.sin(i * Math.PI / 4) * q) } x.fill() }
-        else { x.scale(1, Math.cos(p.a * 2)); x.fillRect(-p.s / 2, -p.s / 3, p.s, p.s * .66) }
+        x.save(); x.translate(p.x, p.y); x.rotate(fx === 'flame' ? 0 : p.a); x.fillStyle = p.c;
+        const g = im[p.i % im.length];
+        if (g?.complete && g.naturalWidth) { const z = p.s < 10 ? 30 : 45, q = z / Math.max(g.naturalWidth, g.naturalHeight); x.imageSmoothingEnabled = g.naturalWidth > 60; if (fx === 'coin') x.scale(Math.cos(p.a * 2) || .1, 1); x.drawImage(g, -g.naturalWidth * q / 2, -g.naturalHeight * q / 2, g.naturalWidth * q, g.naturalHeight * q) }
+        else if (!fx) { x.scale(1, Math.cos(p.a * 2)); x.fillRect(-p.s / 2, -p.s / 3, p.s, p.s * .66) }
         x.restore();
       }
       raf = requestAnimationFrame(f);
@@ -147,5 +171,5 @@ html.entra .arr,html.entra .tabs{animation:eFade .5s calc(var(--e) + .95s) both}
       else if (n === 'bad') shake();
     }, 60);
   });
-  return { go };
+  return { go, party, mini, fxPic, ball: k => showBall(k === 'auto' ? LAND[0] : BALL[k] || LAND[0]) };
 })();

@@ -22,8 +22,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600;700&family=Nunito:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="style.css?v=11">
-<script src="themes.js?v=11"></script>
-<script src="anim.js?v=5"></script>
+<script src="themes.js?v=12"></script>
+<script src="anim.js?v=9"></script>
 <style>
 #game{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px}
 @media(max-width:900px){#game{grid-template-columns:minmax(0,1fr)}}
@@ -141,7 +141,9 @@
 <footer><span data-t="credits">Dati e immagini da</span> <a href="https://pokeapi.co">PokeAPI</a> · <span data-t="fan">fan project non ufficiale</span></footer>
 <div id="msg" hidden></div>
 
-<script src="common.js?v=15"></script>
+<script src="common.js?v=16"></script>
+<script src="progress.js?v=4"></script>
+<script src="online.js?v=1"></script>
 <script>
 {
 const {store,$,esc,norm,toast}=PX;
@@ -243,6 +245,7 @@ const solved=i=>tried(i).includes(cur.qs[i].id),closed=i=>solved(i)||tried(i).le
 const hit=i=>cur.g[i]===pairAt(cur.seed,i).right;
 function count(){cur.score=kind==='palette'?cur.qs.filter((q,i)=>solved(i)).length:cur.g.filter((x,i)=>hit(i)).length}
 function save(){if(daily)PX.daySet(kind,{date:cur.date,guesses:cur.g,over:cur.over,won:cur.won,score:cur.score,...(cur.late?{late:true}:{})})}
+const info=()=>({k:kind,m:cur.late?'a':daily?'d':'i',score:cur.score,shiny:kind==='palette'?cur.qs.filter((q,i)=>q.sh&&solved(i)).length:0});
 function finish(){
   cur.over=true;cur.won=kind==='palette'?cur.score>=3:daily?cur.score>=7:cur.score>0;
   if(cur.late)return;
@@ -290,7 +293,7 @@ function answer(id){
   const ok=id===cur.qs[i].id;
   if(closed(i)){cur.show=i;if(cur.qs.every((q,k)=>closed(k)))finish()}
   PX.sfx(ok?'ok':id?'bad':'skip');save();render();
-  if(cur.over)PX.finished(cur.won,0);
+  if(cur.over)PX.finished(cur.won,0,info());
   if(cur.show>=0)$('nx')?.focus({preventScroll:true});else if(id)$('guess').focus();
 }
 function nextP(){cur.show=-1;cur.fresh=true;if(cur.over)PX.sfx(cur.won?'win':'lose');render();if(!cur.over&&matchMedia('(hover:hover)').matches)$('guess').focus()}
@@ -301,7 +304,7 @@ function choose(c){
   const i=cur.g.length;cur.g.push(c);count();cur.show=i;
   const ok=hit(i);PX.sfx(ok?'ok':'bad');
   if(daily?cur.g.length>=N10:!ok)finish();
-  save();render();if(cur.over)PX.finished(cur.won,0);
+  save();render();if(cur.over)PX.finished(cur.won,0,info());
   $('nx')?.focus({preventScroll:true});timer=setTimeout(nextD,ok?1800:2800);
 }
 function nextD(){clearTimeout(timer);if(!cur||kind!=='duel'||cur.show<0)return;cur.show=-1;if(cur.over)PX.sfx(cur.won?'win':'lose');render()}
