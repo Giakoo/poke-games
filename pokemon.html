@@ -21,8 +21,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600;700&family=Nunito:wght@400;600;800&display=swap">
-<link rel="stylesheet" href="style.css?v=11">
-<script src="themes.js?v=12"></script>
+<link rel="stylesheet" href="style.css?v=12">
+<script src="themes.js?v=13"></script>
 <script src="anim.js?v=10"></script>
 <style>
 #game{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px}
@@ -152,13 +152,7 @@
 <header>
   <h1><a href="index.html"><span class="ball" aria-hidden="true"></span><span data-t="title">Indovina il Pokémon</span></a></h1>
   <div class="lang" role="group" aria-label="Lingua / Language"><button data-l="it">IT</button><button data-l="en">EN</button></div>
-  <nav role="tablist">
-    <a href="#classic-daily" id="tClassic" role="tab" data-t="classic">Classico</a>
-    <a href="#dex-daily" id="tDex" role="tab" data-t="dex">Pokédex</a>
-    <a href="#shadow-daily" id="tShadow" role="tab" data-t="shadow">Sagoma</a>
-    <a href="#cry-daily" id="tCry" role="tab" data-t="cry">Verso</a>
-    <a href="#ident-daily" id="tIdent" role="tab" data-t="ident">Identikit</a>
-  </nav>
+  <nav role="tablist" id="gnav"></nav>
 </header>
 <main>
   <section class="view" id="game">
@@ -209,7 +203,7 @@
 <footer><span data-t="credits">Dati e immagini da</span> <a href="https://pokeapi.co">PokeAPI</a> · <span data-t="fan">fan project non ufficiale</span></footer>
 <div id="msg" hidden></div>
 
-<script src="common.js?v=16"></script>
+<script src="common.js?v=17"></script>
 <script src="progress.js?v=4"></script>
 <script src="online.js?v=1"></script>
 <script>
@@ -307,8 +301,6 @@ function route(){
   const m=/^#(classic|dex|shadow|cry|ident)(?:-(daily|archive|\d{4}-\d\d-\d\d))?$/.exec(location.hash)||[null,'classic','daily'];
   kind=m[1];daily=!!m[2];showCal=m[2]==='archive';document.body.dataset.g=kind;
   arch=daily&&PX.validDay(m[2])&&m[2]!==PX.dayKey()?m[2]:null;
-  const suf=!daily?'':showCal?'-archive':'-'+(arch||'daily');
-  for(const k of KS){const t=$('t'+cap(k));t.setAttribute('aria-selected',kind===k);t.href='#'+k+suf}
   $('mDaily').href='#'+kind+'-daily';$('mInf').href='#'+kind;$('mArch').href='#'+kind+'-archive';
   $('mDaily').setAttribute('aria-current',daily&&!arch&&!showCal);$('mInf').setAttribute('aria-current',!daily);$('mArch').setAttribute('aria-current',!!arch||showCal);
   $('setup').hidden=daily;$('dailyNote').hidden=!daily||showCal;$('give').hidden=daily;

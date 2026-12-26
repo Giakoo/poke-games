@@ -97,6 +97,17 @@ const PX = (() => {
     el.querySelector('.cp').onclick = () => go(-1); el.querySelector('.cn').onclick = () => go(1);
   }
 
+  /* ---------- barra in alto con tutti i giochi (heardle, pokemon, sfide) ---------- */
+  const NAMES = { classic: ['Classico', 'Classic'], dex: ['Pokédex', 'Pokédex'], shadow: ['Sagoma', 'Silhouette'], cry: ['Verso', 'Cry'], ident: ['Identikit', 'Profile'], palette: ['Palette', 'Palette'], duel: ['Più o meno', 'Higher or lower'], heardle: ['Heardle', 'Heardle'] };
+  function gameNav() {
+    const n = $('gnav'); if (!n) return;
+    const file = location.pathname.split('/').pop().replace('.html', ''), h = location.hash.slice(1), m = /^([a-z]+)(?:-(.+))?$/.exec(h);
+    const [here, mode] = file === 'heardle' ? ['heardle', h || 'daily'] : m && NAMES[m[1]] ? [m[1], m[2] || 'infinite'] : [file === 'sfide' ? 'palette' : 'classic', 'daily'];
+    // si resta nella stessa modalità (giornaliero, infinito, archivio) passando da un gioco all'altro
+    n.innerHTML = Object.keys(NAMES).map(k => `<a role="tab" data-g="${k}" aria-selected="${k === here}" href="${k === 'heardle' ? 'heardle.html#' + mode : (k === 'palette' || k === 'duel' ? 'sfide' : 'pokemon') + '.html#' + k + (mode === 'infinite' ? '' : '-' + mode)}">${NAMES[k][lang === 'it' ? 0 : 1]}</a>`).join('');
+  }
+  gameNav(); addEventListener('hashchange', gameNav); listeners.push(gameNav);
+
   /* ---------- medaglie ---------- */
   const PK = KINDS.slice(1);
   const wonOf = k => { const s = store.get(k, null); return s ? s.won ?? s.best ?? 0 : 0 };

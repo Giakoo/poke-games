@@ -321,7 +321,7 @@ ${t.pc ? 'html[data-fest] ' + t.pc.replace('}#', '}html[data-fest] #') : ''}`;
   api.cards = () => {
     document.querySelectorAll('.festmon').forEach(e => e.remove());
     const q = document.querySelector('.ill.s img'); if (q) q.src = on ? IMG + 'other/official-artwork/' + t.mon[3] + '.png' : GENGAR;
-    if (on) document.querySelectorAll('.card .ill').forEach((e, i) => { if (i === 3) return; const m = new Image(); m.className = 'festmon'; m.alt = ''; m.loading = 'lazy'; setSprite(m, t.mon[i]); e.appendChild(m) });
+    if (on) document.querySelectorAll('.card .ill').forEach(e => { const i = +e.closest('.card').dataset.i; if (i === 3) return; const m = new Image(); m.className = 'festmon'; m.alt = ''; m.loading = 'lazy'; setSprite(m, t.mon[i]); e.appendChild(m) });
   };
   const TX = { it: ['Tema e decorazioni', 'Spegni tema e decorazioni', 'Accendi tema e decorazioni'], en: ['Theme and decorations', 'Turn off theme and decorations', 'Turn on theme and decorations'] };
   function text() {
@@ -360,7 +360,7 @@ ${t.pc ? 'html[data-fest] ' + t.pc.replace('}#', '}html[data-fest] #') : ''}`;
     document.body.appendChild(d);
   }
   function prank(e) {
-    const a = e.target.closest?.('.card a.b, header nav a[data-t]');
+    const a = e.target.closest?.('.card a.b, #gnav a');
     if (!a || !on || e.button || e.ctrlKey || e.metaKey || e.shiftKey) return;
     const h = new URL(a.href, location.href), tab = !a.closest('.card'), here = tab ? document.body.dataset.g : '';
     const m = h.pathname.endsWith('heardle.html') ? [0, 'heardle', h.hash.slice(1)] : /^#(\w+?)(?:-(.+))?$/.exec(h.hash); if (!m) return;
@@ -371,7 +371,7 @@ ${t.pc ? 'html[data-fest] ' + t.pc.replace('}#', '}html[data-fest] #') : ''}`;
     e.preventDefault(); e.stopImmediatePropagation(); PX.sfx('click');
     const name = (tab ? a : a.closest('.card').querySelector('h3')).textContent.trim();
     try { sessionStorage.setItem('phx-pesce', JSON.stringify({ name, href: new URL(a.href, location.href).href })) } catch {}
-    if (!tab && typeof ANIM !== 'undefined') return ANIM.go(to);
+    if ((!tab || page(k) !== page(here)) && typeof ANIM !== 'undefined') return ANIM.go(to);
     setTimeout(() => { location.href = to; if (tab) setTimeout(fishNote, 60) }, 140);
   }
   function set(v) { on = v; PX.store.set('fest', on); draw(); dispatchEvent(new Event('fest')) }

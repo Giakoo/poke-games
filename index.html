@@ -21,8 +21,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600;700&family=Nunito:wght@400;600;800&display=swap">
-<link rel="stylesheet" href="style.css?v=11">
-<script src="themes.js?v=12"></script>
+<link rel="stylesheet" href="style.css?v=12">
+<script src="themes.js?v=13"></script>
 <script src="anim.js?v=10"></script>
 <style>
 .hero{max-width:1240px;margin:auto;padding:28px 16px 8px;color:#fff;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:center}
@@ -249,7 +249,7 @@ html[data-fest] .sc .solo{display:none} /* al suo posto c'è il Pokémon del tem
 </main>
 <footer><span data-t="credits">Musiche da SoundCloud · dati e immagini da PokeAPI ·</span> <span data-t="fan">fan project non ufficiale</span></footer>
 
-<script src="common.js?v=16"></script>
+<script src="common.js?v=17"></script>
 <script src="progress.js?v=4"></script>
 <script src="online.js?v=1"></script>
 <script>
@@ -266,6 +266,7 @@ const D={
   g:[["♪","Heardle","Listen to the start of a Pokémon game track and guess the song. The more guesses, the more seconds you hear."],["?","Classic","Guess the mystery Pokémon: each guess shows which types, color, evolution stage, generation, height and weight match."],["“","Pokédex","Read the Pokédex entry, with the name hidden, and find out which Pokémon it is."],["◐","Silhouette","A heavily zoomed black silhouette: every guess reveals a bit more."],["♬","Cry","Listen to the cry and work out which Pokémon makes it. Mistakes unlock generation, type and silhouette."],["!","Profile","Start from the base stats: every mistake reveals moves, abilities, type and more clues."],["▤","Palette","5 palettes in a row: guess the Pokémon from their colors alone. One, by surprise, is shiny!"],["↕","Higher or lower","Two Pokémon face to face: who is faster, heavier, taller? It keeps getting harder."]]}
 };
 const LINKS=PX.KINDS.map(k=>k==='heardle'?['heardle.html#daily','heardle.html#infinite','heardle.html#archive']:['daily','','archive'].map(m=>(k==='palette'||k==='duel'?'sfide':'pokemon')+'.html#'+k+(m?'-'+m:'')));
+const ORD=[1,2,3,4,5,6,7,0]; // ordine sullo schermo: Classico, Pokédex, Sagoma, Verso, Identikit, Palette, Più o meno, Heardle
 const EMO=['🎵','❓','📕','👤','🔊','📊','🎨','⚔️'];
 const ART='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/';
 const mon=(n,x,y,w,c='')=>`<image class="mon ${c}" href="${ART}other/official-artwork/${n}.png" x="${x}" y="${y}" width="${w}" height="${w}"/>`;
@@ -325,7 +326,7 @@ let settle=()=>{}; // a scorrimento finito Rotom entra nella scheda sotto il mou
   };
   function enter(c){
     if(c===cur)return;clearTimeout(off);cur?.classList.remove('poss');R.classList.remove('on');cur=c;wake(true);if(!c)return;
-    place();if(cur!==c)return;R.dataset.skin=PRO.eq().rot;R.dataset.f=[...C.children].indexOf(c);R.classList.toggle('happy',c.classList.contains('won'));void R.offsetWidth;c.classList.add('poss');R.classList.add('on');if(!eyeOn){eyeT=0;eyeOn=requestAnimationFrame(look)}
+    place();if(cur!==c)return;R.dataset.skin=PRO.eq().rot;R.dataset.f=c.dataset.i;R.classList.toggle('happy',c.classList.contains('won'));void R.offsetWidth;c.classList.add('poss');R.classList.add('on');if(!eyeOn){eyeT=0;eyeOn=requestAnimationFrame(look)}
   }
   const card=e=>e.target.closest?.('.card')||null;
   C.addEventListener('pointerover',e=>{if(e.pointerType==='mouse'&&!moving)enter(card(e))});
@@ -410,14 +411,14 @@ rest();
 function render(){
   const t=D[PX.lang],today=PX.dayKey();
   let done=0;
-  $('cards').innerHTML=t.g.map(([ic,name,desc],i)=>{
-    const [d,inf,ar]=LINKS[i],day=PX.dayGet(PX.KINDS[i],today),did=day?.over;
+  $('cards').innerHTML=ORD.map(i=>{
+    const [,name,desc]=t.g[i],[d,inf,ar]=LINKS[i],day=PX.dayGet(PX.KINDS[i],today),did=day?.over;
     if(did)done++;
-    return `<article class="card${did&&day.won?' won':''}">${ILL[i]}<div class="body"><h3>${esc(name)}</h3><p>${esc(desc)}</p>
+    return `<article class="card${did&&day.won?' won':''}" data-i="${i}">${ILL[i]}<div class="body"><h3>${esc(name)}</h3><p>${esc(desc)}</p>
       <div class="btns"><a class="b pri${did?' did':''}" href="${d}">${esc(t.daily)}${did?` <span class="ok" aria-label="${esc(t.done)}">✔</span>`:''}</a><a class="b" href="${inf}">∞ ${esc(t.inf)}</a><a class="b ar" href="${ar}" title="${esc(t.arch)}" aria-label="${esc(name+': '+t.arch)}">📅</a></div></div></article>`;
   }).join('');
   $('prev').ariaLabel=t.prevG;$('nextG').ariaLabel=t.nextG;
-  $('tabs').innerHTML=Array.from({length:PAGES},(_,p)=>`<button data-p="${p}" title="${esc(t.g[p*2][1]+' · '+t.g[p*2+1][1])}" aria-label="${esc(t.g[p*2][1]+', '+t.g[p*2+1][1])}"></button>`).join('');mark();
+  $('tabs').innerHTML=Array.from({length:PAGES},(_,p)=>`<button data-p="${p}" title="${esc(t.g[ORD[p*2]][1]+' · '+t.g[ORD[p*2+1]][1])}" aria-label="${esc(t.g[ORD[p*2]][1]+', '+t.g[ORD[p*2+1]][1])}"></button>`).join('');mark();
   const pro=PRO.load(),eq=PRO.eq(),mis=PRO.missions().filter(m=>m.done).length;
   $('today').innerHTML=`<span>${esc(t.todayT(done))}</span><span class="dots">${PX.KINDS.map((k,i)=>i).map(i=>`<i class="${i<done?'on':''}"></i>`).join('')}</span><span>${esc(t.nextIn)} <span class="clock" id="clock"></span></span><span class="tb"><a id="proBtn" href="profilo.html" aria-label="${esc(t.proT+': '+t.lv+' '+PRO.level(pro.xp)+', '+pro.coins+' ₽, '+mis+'/3 '+t.misT)}">${PRO.avatar(eq.av,eq.fr,30)}<b>${esc(t.lv)} ${PRO.level(pro.xp)}</b><span>${pro.coins} ₽</span><span>${PRO.pic('i:vs-seeker')} ${mis}/3</span></a><button id="recBtn" class="${done?'pri':''}">📋 ${esc(t.recap)}</button></span>`;
   $('recBtn').onclick=()=>{recap();$('recap').showModal()};if($('recap').open)recap();
@@ -429,8 +430,8 @@ const stat=(k,m)=>store.get(k==='heardle'?(m==='d'?'h-daily':'h-inf'):'p-'+k+'-'
 const alive=st=>{const y=new Date();y.setDate(y.getDate()-1);return st.last===PX.dayKey()||st.last===PX.dayKey(y)?st.streak||0:0}; // la serie vale solo se si è giocato oggi o ieri
 function results(){
   const t=D[PX.lang],today=PX.dayKey();
-  return PX.KINDS.map((k,i)=>{
-    const s=PX.dayGet(k,today),over=!!s?.over,n=s?.guesses?.length||0;
+  return ORD.map(i=>{
+    const k=PX.KINDS[i],s=PX.dayGet(k,today),over=!!s?.over,n=s?.guesses?.length||0;
     const txt=!over?(n?t.mid:t.todo):k==='heardle'?(s.won?n:'X')+'/6':k==='palette'?s.score+'/5':k==='duel'?s.score+'/10':s.won?t.tries(n):t.lost;
     return {emo:EMO[i],name:t.g[i][1],over,won:over&&s.won,txt,streak:alive(stat(k,'d')),href:LINKS[i][0]};
   });

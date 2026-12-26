@@ -21,8 +21,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600;700&family=Nunito:wght@400;600;800&display=swap">
-<link rel="stylesheet" href="style.css?v=11">
-<script src="themes.js?v=12"></script>
+<link rel="stylesheet" href="style.css?v=12">
+<script src="themes.js?v=13"></script>
 <script src="anim.js?v=10"></script>
 <style>
 #game{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px}
@@ -108,18 +108,16 @@
 <header>
   <h1><a href="index.html"><span class="ball" aria-hidden="true"></span>Heardle Pokémon</a></h1>
   <div class="lang" role="group" aria-label="Lingua / Language"><button data-l="it">IT</button><button data-l="en">EN</button></div>
-  <nav role="tablist">
-    <button role="tab" id="tabGame" aria-selected="true" data-t="tabGame">Gioca</button>
-    <button role="tab" id="tabLib" aria-selected="false" data-t="tabLib">Tutti i brani</button>
-  </nav>
+  <nav role="tablist" id="gnav"></nav>
 </header>
 <main>
   <section class="view" id="game">
     <div>
-      <div class="modebar">
+      <div class="modebar" id="mbar">
         <a href="#daily" id="mDaily" data-t="daily">Giornaliero</a>
         <a href="#infinite" id="mInf" data-t="infinite">Infinito</a>
         <a href="#archive" id="mArch" data-t="archive">Archivio</a>
+        <button id="tabLib" data-t="tabLib">Tutti i brani</button>
       </div>
       <div class="cal" id="cal" hidden></div>
       <p class="note" id="archDay" hidden style="font-weight:800"></p>
@@ -187,7 +185,7 @@
 <iframe id="gameFrame" allow="autoplay" title="audio" tabindex="-1" aria-hidden="true"></iframe>
 <div id="msg" hidden></div>
 
-<script src="common.js?v=16"></script>
+<script src="common.js?v=17"></script>
 <script src="progress.js?v=4"></script>
 <script src="online.js?v=1"></script>
 <script src="https://w.soundcloud.com/player/api.js"></script>
@@ -196,7 +194,7 @@
 const {store,$,esc,norm,toast}=PX;
 PX.musicHold(true); // niente musica di sottofondo nell'Heardle: disturberebbe i brani
 const D={
- it:{tabGame:'Gioca',tabLib:'Tutti i brani',daily:'Giornaliero',infinite:'Infinito',archive:'Archivio',archNote:'Sfida dell’archivio: non cambia le statistiche né la serie.',archDay:d=>'📅 Archivio · '+d,backArch:'← Torna all’archivio',skip:'Salta',send:'Indovina',
+ it:{tabLib:'Tutti i brani',daily:'Giornaliero',infinite:'Infinito',archive:'Archivio',archNote:'Sfida dell’archivio: non cambia le statistiche né la serie.',archDay:d=>'📅 Archivio · '+d,backArch:'← Torna all’archivio',skip:'Salta',send:'Indovina',
   filters:'⚙ Filtri: giochi e categorie',modeTrack:'Indovina il brano',modeGame:'Indovina solo il gioco',
   filtersNote:'I brani usciranno solo dai giochi e dalle categorie selezionati. Ricordati di premere Salva.',games:'Giochi',cats:'Categorie',
   selAll:'Seleziona tutti',selNone:'Deseleziona tutti',save:'Salva e nuovo brano',dailyNote:'Sfida del giorno: lo stesso brano per tutti, da tutti i giochi. Torna domani per un nuovo brano!',
@@ -215,7 +213,7 @@ const D={
   pickList:'Scegli una voce dall’elenco dei suggerimenti',noPool:'Nessun brano con questi filtri: seleziona più giochi o categorie',chooseGame:'Scegli almeno un gioco',
   noRes:'Nessun risultato',share:'Copia risultato',copied:'Risultato copiato! Incollalo dove vuoi.',copyFail:'Non riesco a copiare: fai uno screenshot!',
   nextIn:'Prossima sfida tra',goInf:'Gioca in modalità Infinita →',dailyDone:'Hai già fatto la sfida di oggi.',gen:'Gen'},
- en:{tabGame:'Play',tabLib:'All songs',daily:'Daily',infinite:'Infinite',archive:'Archive',archNote:'Archive challenge: it doesn’t change your statistics or streak.',archDay:d=>'📅 Archive · '+d,backArch:'← Back to the archive',skip:'Skip',send:'Guess',
+ en:{tabLib:'All songs',daily:'Daily',infinite:'Infinite',archive:'Archive',archNote:'Archive challenge: it doesn’t change your statistics or streak.',archDay:d=>'📅 Archive · '+d,backArch:'← Back to the archive',skip:'Skip',send:'Guess',
   filters:'⚙ Filters: games and categories',modeTrack:'Guess the song',modeGame:'Guess the game only',
   filtersNote:'Songs will only come from the selected games and categories. Remember to press Save.',games:'Games',cats:'Categories',
   selAll:'Select all',selNone:'Unselect all',save:'Save and new song',dailyNote:'Daily challenge: the same song for everyone, from every game. Come back tomorrow for a new one!',
@@ -354,7 +352,7 @@ function archUI(){
   $('dailyNote').hidden=!daily||showCal;$('dailyNote').textContent=arch?L().archNote:L().dailyNote;
 }
 function startMode(){
-  $('mDaily').setAttribute('aria-current',daily&&!arch&&!showCal);$('mInf').setAttribute('aria-current',!daily);$('mArch').setAttribute('aria-current',!!arch||showCal);
+  marks();
   $('setup').hidden=daily;archUI();
   if(gw&&playing)gw.pause();
   renderStats();
@@ -650,9 +648,13 @@ function playLib(s,url){
 }
 function showTab(t){
   $('game').hidden=t!=='game';$('lib').hidden=t!=='lib';
-  $('tabGame').setAttribute('aria-selected',t==='game');$('tabLib').setAttribute('aria-selected',t==='lib');
+  (t==='lib'?$('lib'):$('game').firstElementChild).prepend($('mbar'));marks(); // la riga dei pulsanti segue la schermata aperta
 }
-$('tabGame').onclick=()=>showTab('game');
+function marks(){
+  const g=$('lib').hidden;
+  $('mDaily').setAttribute('aria-current',g&&daily&&!arch&&!showCal);$('mInf').setAttribute('aria-current',g&&!daily);$('mArch').setAttribute('aria-current',g&&(!!arch||showCal));$('tabLib').setAttribute('aria-current',!g);
+}
+for(const k of ['mDaily','mInf','mArch'])$(k).addEventListener('click',()=>showTab('game'));
 $('tabLib').onclick=()=>showTab('lib');
 renderBar();
 }
