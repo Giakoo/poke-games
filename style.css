@@ -135,3 +135,14 @@ input[type=checkbox],input[type=radio]{width:18px;height:18px;accent-color:var(-
 #msg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#18181c;color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;z-index:20;max-width:92vw}
 footer{color:#fff;opacity:.85;text-align:center;font-size:13px;padding:0 16px 24px}
 footer a{color:#fff}
+
+/* segnalazioni */
+#feedBtn{display:block;margin:10px auto 0;background:none;color:#fff;font-size:13px;font-weight:800;text-decoration:underline;padding:6px 12px;min-height:0}
+#feed{width:min(480px,calc(100vw - 24px));box-sizing:border-box;border:5px solid var(--acc);border-radius:18px;background:var(--panel);color:var(--ink);padding:20px;max-height:calc(100dvh - 24px);overflow:auto}
+#feed::backdrop{background:#000a}
+#feed h2{margin:0 0 8px;font-size:24px}#feed p{margin:0 0 12px}#feed small{display:block;color:var(--mute);line-height:1.4}
+#feed label{display:block;font-weight:800;margin:0 0 12px}
+#feed select,#feed textarea{display:block;width:100%;box-sizing:border-box;margin-top:6px;font:inherit;font-weight:400;font-size:16px;color:var(--ink);background:var(--panel2);border:2px solid var(--line);border-radius:10px;padding:10px 12px}
+#feed textarea{resize:vertical;min-height:110px}
+#feed .fs{min-height:20px;margin:8px 0;font-weight:800}#feed .fs.bad{color:var(--bad)}
+#feed .fb{display:flex;gap:10px;flex-wrap:wrap;align-items:center}#feed .cl{margin-left:auto}#feed .lk{background:none;text-decoration:underline;color:var(--ink);padding:8px 4px}
