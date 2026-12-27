@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600;700&family=Nunito:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="style.css?v=15">
-<script src="themes.js?v=13"></script>
+<script src="themes.js?v=19"></script>
 <script src="anim.js?v=10"></script>
 <style>
 .hero{max-width:1240px;margin:auto;padding:28px 16px 8px;color:#fff;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:center}
@@ -33,8 +33,10 @@
 .hero p{font-size:18px;max-width:52ch;margin:10px 0 0;opacity:.95}
 .hero h2{font-size:clamp(34px,6vw,56px);margin:0}
 .pics{display:flex;justify-content:center;align-items:flex-end;height:220px}
-.pics img{width:44%;max-width:220px;filter:drop-shadow(0 8px 0 #0003)}
-.pics img:nth-child(2){width:34%;margin-left:-8%}
+.pics{gap:6px;margin-inline:-12px;padding-inline:12px;overflow-x:clip}.pics span{position:relative;flex:none;opacity:0}.pics span.ok{opacity:1;transition:opacity .25s}
+.pics span::before{content:"";display:none;position:absolute;left:var(--fx);width:var(--fw);bottom:-5px;height:11px;border-radius:50%;background:#0005}
+.pics img{position:absolute;max-width:none}
+html.entra .pics span:nth-child(2) img{animation-delay:calc(var(--e) + .5s)}
 /* giochi: 2 alla volta, si scorre con le frecce o col dito */
 .deck{display:grid;grid-template:"l c r" auto ". t ." auto / auto minmax(0,1fr) auto;gap:10px 14px;align-items:center}
 .cards{--g:18px;grid-area:c;display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - var(--g))/2);gap:var(--g);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;padding:9px 0;margin-top:-9px}
@@ -228,8 +230,8 @@ html[data-fest] .sc .solo{display:none} /* al suo posto c'è il Pokémon del tem
     <p data-t="heroP">Indovina le musiche dei giochi Pokémon e i Pokémon di tutte le generazioni. Ogni gioco ha una sfida Giornaliera, uguale per tutti, e una modalità Infinita per giocare quanto vuoi.</p>
   </div>
   <div class="pics" aria-hidden="true">
-    <img id="pic1" alt="">
-    <img id="pic2" alt="">
+    <span><img id="pic1" alt=""></span>
+    <span><img id="pic2" alt=""></span>
   </div>
 </section>
 <div class="today" id="today"></div>
@@ -263,11 +265,11 @@ const D={
  it:{title:'Poké Giochi',heroT:'Una sfida nuova ogni giorno',heroP:'Indovina le musiche dei giochi Pokémon e i Pokémon di tutte le generazioni. Ogni gioco ha una sfida Giornaliera, uguale per tutti, e una modalità Infinita per giocare quanto vuoi.',
   credits:'Musiche da SoundCloud · dati e immagini da PokeAPI ·',fan:'fan project non ufficiale',daily:'Giornaliero',inf:'Infinito',done:'fatto',arch:'Archivio dei giorni passati',todayT:n=>'Sfide di oggi completate: '+n+' su 8',prevG:'Giochi precedenti',nextG:'Altri giochi',close:'Chiudi',medT:'Medaglie',proT:'Il tuo profilo',lv:'Liv.',misT:'missioni di oggi',
   recap:'Riepilogo',recT:'Il tuo riepilogo',copy:'Copia',send:'Condividi',todo:'da fare',mid:'iniziata',lost:'non indovinato',recN:n=>n+' su 8 completate',sStreak:'Serie più lunga in corso',sWon:'Vittorie in tutto',days:n=>n+(n===1?' giorno':' giorni'),recNone:'Gioca almeno una sfida di oggi e qui troverai il risultato da mandare agli amici.',recSafe:'Il messaggio non rivela le risposte.',copied:'Risultato copiato! Incollalo dove vuoi.',copyFail:'Non riesco a copiare: fai uno screenshot!',tries:n=>n+(n===1?' tentativo':' tentativi'),nextIn:'Nuove sfide tra',
-  g:[["♪","Heardle","Ascolta l’inizio di una musica dei giochi Pokémon e indovina il brano. Più tentativi usi, più secondi senti."],["?","Classico","Indovina il Pokémon misterioso: ogni tentativo ti dice tipi, colore, fase evolutiva, generazione, altezza e peso in comune."],["“","Pokédex","Leggi la descrizione del Pokédex, con il nome nascosto, e scopri di quale Pokémon si tratta."],["◐","Sagoma","Una sagoma nera molto ingrandita: a ogni tentativo si vede un po’ di più."],["♬","Verso","Ascolta il verso e scopri quale Pokémon lo fa. Se sbagli arrivano generazione, tipo e sagoma."],["!","Identikit","Parti dalle statistiche base: a ogni errore si svelano mosse, abilità, tipo e altri indizi."],["▤","Palette","5 palette di fila: indovina i Pokémon solo dai loro colori. Una, a sorpresa, è shiny!"],["↕","Più o meno","Due Pokémon a confronto: chi è più veloce, più pesante, più alto? Sempre più difficile."]]},
+  g:[["♪","Heardle","Ascolta l’inizio di una musica dei giochi Pokémon e indovina il brano. Più tentativi usi, più secondi senti."],["?","Classico","Indovina il Pokémon misterioso: ogni tentativo ti dice tipi, colore, fase evolutiva, generazione, altezza e peso in comune."],["“","Pokédex","Leggi la descrizione del Pokédex, con il nome nascosto, e scopri di quale Pokémon si tratta."],["◐","Sagoma","Una sagoma nera molto ingrandita: a ogni tentativo si vede un po’ di più."],["♬","Verso","Ascolta il verso e scopri quale Pokémon lo fa. Se sbagli arrivano generazione, tipo e sagoma."],["!","Identikit","Parti dalle statistiche base: a ogni errore si svelano mosse, abilità, tipo e altri indizi."],["▤","Palette","5 palette di fila: indovina i Pokémon solo dai loro colori. L’ultima è sempre shiny!"],["↕","Più o meno","Due Pokémon a confronto: chi è più veloce, più pesante, più alto? Sempre più difficile."]]},
  en:{title:'Poké Games',heroT:'A new challenge every day',heroP:'Guess the music of the Pokémon games and Pokémon from every generation. Each game has a Daily challenge, the same for everyone, and an Infinite mode to play as much as you like.',
   credits:'Music from SoundCloud · data and images from PokeAPI ·',fan:'unofficial fan project',daily:'Daily',inf:'Infinite',done:'done',arch:'Past days archive',todayT:n=>'Today’s challenges done: '+n+' of 8',prevG:'Previous games',nextG:'More games',close:'Close',medT:'Badges',proT:'Your profile',lv:'Lv.',misT:'today’s missions',
   recap:'Summary',recT:'Your summary',copy:'Copy',send:'Share',todo:'to do',mid:'started',lost:'not guessed',recN:n=>n+' of 8 done',sStreak:'Longest current streak',sWon:'Total wins',days:n=>n+(n===1?' day':' days'),recNone:'Play at least one of today’s challenges to get a result you can send to your friends.',recSafe:'The message doesn’t give away the answers.',copied:'Result copied! Paste it anywhere.',copyFail:'Could not copy: take a screenshot!',tries:n=>n+(n===1?' guess':' guesses'),nextIn:'New challenges in',
-  g:[["♪","Heardle","Listen to the start of a Pokémon game track and guess the song. The more guesses, the more seconds you hear."],["?","Classic","Guess the mystery Pokémon: each guess shows which types, color, evolution stage, generation, height and weight match."],["“","Pokédex","Read the Pokédex entry, with the name hidden, and find out which Pokémon it is."],["◐","Silhouette","A heavily zoomed black silhouette: every guess reveals a bit more."],["♬","Cry","Listen to the cry and work out which Pokémon makes it. Mistakes unlock generation, type and silhouette."],["!","Profile","Start from the base stats: every mistake reveals moves, abilities, type and more clues."],["▤","Palette","5 palettes in a row: guess the Pokémon from their colors alone. One, by surprise, is shiny!"],["↕","Higher or lower","Two Pokémon face to face: who is faster, heavier, taller? It keeps getting harder."]]}
+  g:[["♪","Heardle","Listen to the start of a Pokémon game track and guess the song. The more guesses, the more seconds you hear."],["?","Classic","Guess the mystery Pokémon: each guess shows which types, color, evolution stage, generation, height and weight match."],["“","Pokédex","Read the Pokédex entry, with the name hidden, and find out which Pokémon it is."],["◐","Silhouette","A heavily zoomed black silhouette: every guess reveals a bit more."],["♬","Cry","Listen to the cry and work out which Pokémon makes it. Mistakes unlock generation, type and silhouette."],["!","Profile","Start from the base stats: every mistake reveals moves, abilities, type and more clues."],["▤","Palette","5 palettes in a row: guess the Pokémon from their colors alone. The last one is always shiny!"],["↕","Higher or lower","Two Pokémon face to face: who is faster, heavier, taller? It keeps getting harder."]]}
 };
 const LINKS=PX.KINDS.map(k=>k==='heardle'?['heardle.html#daily','heardle.html#infinite','heardle.html#archive']:['daily','','archive'].map(m=>(k==='palette'||k==='duel'?'sfide':'pokemon')+'.html#'+k+(m?'-'+m:'')));
 const ORD=[1,2,3,4,5,6,7,0]; // ordine sullo schermo: Classico, Pokédex, Sagoma, Verso, Identikit, Palette, Più o meno, Heardle
@@ -461,8 +463,15 @@ function shareText(){
 PRO.sweep();PX.setupLang(D,render);render();go(page,true);
 addEventListener('pageshow',e=>{if(e.persisted){PRO.sweep();render()}}); // tornando indietro col browser aggiorna i risultati
 const pics=()=>{const [a,b]=(typeof FEST!=='undefined'&&FEST.pics())||[384,637]; // Pokémon della festa, altrimenti Rayquaza e Volcarona
-$('pic1').src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/'+a+'.png';
-$('pic2').src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/'+b+'.png'};
+const run=++picRun,box=document.querySelector('.pics');
+Promise.all([[$('pic1'),a],[$('pic2'),b]].map(([m,n])=>new Promise(ok=>{m.parentNode.classList.remove('ok');m.crossOrigin='anonymous';m.onload=()=>ok([m,n,figure(m)]);m.onerror=()=>ok(null);m.src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/'+n+'.png'}))).then(l=>{
+  if(run!==picRun)return;l=l.filter(Boolean);picFit=()=>{
+    // grandezza dall'altezza vera, ammorbidita: i piccoli restano visibili e i giganti ci stanno
+    const z=l.map(([m,n,f])=>{const hi=typeof FEST!=='undefined'?FEST.high(n):1.5,s=Math.max(98,Math.min(212,150*hi**.36)),k=Math.min(s/Math.sqrt(f.w*f.h),232/f.h,270/f.w);return k}),W=box.clientWidth-30,tot=l.reduce((q,[,,f],i)=>q+f.w*z[i],0),c=Math.min(1,W/tot);
+    l.forEach(([m,,f],i)=>{const k=z[i]*c,p=m.parentNode;p.style.cssText=`width:${f.w*k}px;height:${f.h*k}px;--fx:${(f.a-8/k)*k}px;--fw:${(f.b-f.a+16/k)*k}px`;m.style.cssText=`width:${f.W*k}px;left:${-f.x*k}px;top:${-f.y*k}px`;p.classList.add('ok')})};picFit()})};
+let picRun=0,picFit=()=>{};addEventListener('resize',()=>picFit());
+// riquadro della figura senza i bordi trasparenti, e larghezza di quello che tocca terra
+function figure(m){const W=m.naturalWidth,H=m.naturalHeight;try{const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(m,0,0);const p=g.getImageData(0,0,W,H).data;let x0=W,x1=0,y0=H,y1=0;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(p[(y*W+x)*4+3]>90){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}let a=W,b=0;for(let y=Math.max(y0,y1-(y1-y0)*.09|0);y<=y1;y++)for(let x=x0;x<=x1;x++)if(p[(y*W+x)*4+3]>90){if(x<a)a=x;if(x>b)b=x}return{W,x:x0,y:y0,w:x1-x0+1,h:y1-y0+1,a:a-x0,b:b-x0}}catch{return{W,x:0,y:0,w:W,h:H*.95,a:W*.3,b:W*.7}}}
 pics();addEventListener('fest',pics);
 }
 </script>
