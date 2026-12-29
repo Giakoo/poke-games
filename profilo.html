@@ -53,6 +53,7 @@ body{--house:light-dark(#34506b,#1b2b3b);--house2:light-dark(#22384e,#101c28)}
 .ml b{line-height:1.25}.ml em{font-style:normal;font-weight:800;white-space:nowrap}
 .ml .pr{display:flex;align-items:center;gap:10px;grid-column:2/-1;font-size:14px;font-weight:700;color:var(--mute)}.ml .pr .bar{flex:1}
 .ml .ok{box-shadow:inset 0 0 0 2px var(--ok)}.ml .ok em{color:var(--ok)}
+.sb{white-space:nowrap;margin-left:6px}.sb img.spr{width:26px;height:26px;margin:-6px 0 -6px 1px}
 .gl{grid-template-columns:repeat(2,minmax(0,1fr))}
 .tr{display:flex;gap:4px}.tr .disc{filter:grayscale(1);opacity:.25}.tr .disc.on{filter:none;opacity:1}.disc.big{width:32px;height:32px;display:inline-grid;place-items:center;font:700 17px Nunito,sans-serif;color:#18181c}
 /* medaglie */
@@ -110,7 +111,7 @@ body{--house:light-dark(#34506b,#1b2b3b);--house2:light-dark(#22384e,#101c28)}
 
 <script src="common.js?v=19"></script>
 <script src="loghi.js?v=2"></script>
-<script src="progress.js?v=6"></script>
+<script src="progress.js?v=7"></script>
 <script src="online.js?v=2"></script>
 <script src="feedback.js?v=2"></script>
 <script src="safari.js?v=1"></script>
@@ -122,7 +123,7 @@ const D={
   tab:{profilo:'Profilo',missioni:'Missioni',safari:'Safari',medaglie:'Medaglie',negozio:'Negozio',classifica:'Classifica'},
   lv:'Livello ',next:n=>'Ancora '+n+' punti al prossimo',name:'Il tuo nome',save:'Salva nome',saved:'Nome salvato!',nameErr:'Usa da 3 a 16 lettere senza accenti, numeri, spazi, punti o trattini. Niente parolacce.',nameNote:'Meglio un soprannome: non usare il tuo nome vero.',
   st:['Sfide giornaliere fatte','Vittorie','Serie migliore','Medaglie'],custom:'Personalizza nel negozio →',
-  misT:'Missioni di oggi',misN:'Cambiano a mezzanotte e sono uguali per tutti.',all3:n=>'Completandole tutte e 3: +'+n+' ₽ in più',done:'Fatta',goalT:'Obiettivi',goalN:'Ognuno ha tre tappe: bronzo, argento e oro.',max:'Completato!',
+  misT:'Missioni di oggi',misN:'Cambiano a mezzanotte e sono uguali per tutti.',all3:n=>'Completandole tutte e 3: +'+n+' ₽ e 2 Safari Ball in più. Con le Safari Ball prendi i Pokémon nella scheda Safari.',done:'Fatta',goalT:'Obiettivi',goalN:'Ognuno ha tre tappe: bronzo, argento e oro.',max:'Completato!',
   earnT:'Come si guadagnano i punti ₽',earn:c=>'Ogni sfida giornaliera ne dà fino a 40, di più se indovini in fretta, e c’è un premio di 50 se le fai tutte e 8. Contano anche l’archivio e l’Infinito, che dà al massimo '+c+' ₽ al giorno. I punti fanno salire di livello, e spenderli non fa scendere.',
   medT:'Medaglie',medN:(a,b)=>a+' su '+b,medOn:d=>'Ottenuta il '+d,
   cat:{av:'Avatar',ti:'Titoli',fr:'Cornici',bg:'Sfondi',fx:'Vittoria',ball:'Ball',rot:'Rotom'},
@@ -136,7 +137,7 @@ const D={
   tab:{profilo:'Profile',missioni:'Missions',safari:'Safari',medaglie:'Badges',negozio:'Shop',classifica:'Ranking'},
   lv:'Level ',next:n=>n+' points to the next one',name:'Your name',save:'Save name',saved:'Name saved!',nameErr:'Use 3 to 16 unaccented letters, numbers, spaces, dots or dashes. No bad words.',nameNote:'Pick a nickname: don’t use your real name.',
   st:['Daily challenges played','Wins','Best streak','Badges'],custom:'Customize in the shop →',
-  misT:'Today’s missions',misN:'They change at midnight and are the same for everyone.',all3:n=>'Complete all 3 for an extra +'+n+' ₽',done:'Done',goalT:'Goals',goalN:'Each one has three steps: bronze, silver and gold.',max:'Completed!',
+  misT:'Today’s missions',misN:'They change at midnight and are the same for everyone.',all3:n=>'Complete all 3 for an extra +'+n+' ₽ and 2 Safari Balls. Use Safari Balls to catch Pokémon in the Safari tab.',done:'Done',goalT:'Goals',goalN:'Each one has three steps: bronze, silver and gold.',max:'Completed!',
   earnT:'How to earn ₽ points',earn:c=>'Each daily challenge gives up to 40, more if you guess quickly, and there is a bonus of 50 for finishing all 8. The archive and Infinite mode count too; Infinite gives at most '+c+' ₽ a day. Points raise your level, and spending them never lowers it.',
   medT:'Badges',medN:(a,b)=>a+' of '+b,medOn:d=>'Earned on '+d,
   cat:{av:'Avatars',ti:'Titles',fr:'Frames',bg:'Cards',fx:'Victory',ball:'Balls',rot:'Rotom'},
@@ -149,6 +150,7 @@ const D={
 };
 const L=()=>D[PX.lang],nm=i=>i.n[PX.lang==='it'?0:1];
 const bar=(v,m)=>'<span class="bar"><i style="width:'+Math.min(100,v/m*100)+'%"></i></span>';
+const SB=n=>` <span class="sb" title="Safari Ball"><span aria-hidden="true">+${n}</span><img class="spr" src="${PRO.IMG.replace('pokemon/','items/')}safari-ball.png" alt="+${n} Safari Ball"></span>`; // ball per il Safari accanto ai punti
 const KEYS=['profilo','missioni','safari','medaglie','negozio','classifica'],CATS=['av','ti','fr','bg','fx','ball','rot'];
 // Rotom in piccolo, come appare sulle schede della home
 const ROT=i=>{const c="url(#rg"+i.id+")",id=i.id,st={r0:['#e8544a','#e8544a','#3a8ff0','#3a8ff0','#9ccb3b','#9ccb3b','#f57fc0','#f57fc0'],shade:['#7a63a8','#3a2c58'],gold:['#fff1a8','#ffd75a','#d99a00'],rainbow:['#ff5a5a','#ffb03b','#e8e23b','#3bd56f','#3aa8ff','#a05aff']}[id],off=id==='r0'?[0,25,25,50,50,75,75,100]:st.map((_,k)=>k/(st.length-1)*100);return `<svg class="rt ${id}" viewBox="0 0 170 116" style="--ir:${{r0:'#12998a',shade:'#7b4fd0',gold:'#c98a00',rainbow:'#e0245e'}[id]}"><defs><linearGradient id="rg${id}" gradientUnits="userSpaceOnUse" x1="14" y1="${id==='r0'?60:10}" x2="156" y2="${id==='r0'?60:112}">${st.map((k,n)=>`<stop offset="${off[n]}%" stop-color="${k}"/>`).join('')}</linearGradient></defs><g stroke-linejoin="round"><path d="M36 58L18 52L21 64L3 60L16 95L17 77L36 74zM134 58L152 52L149 64L167 60L154 95L153 77L134 74z" fill="#fff" stroke="${c}" stroke-width="4"/><path d="M66 25Q78 20 85 4Q92 20 104 25zM74 101Q81 104 85 112Q89 104 96 101z" fill="#f5855a" stroke="${c}" stroke-width="8"/></g><rect x="35" y="21" width="100" height="82" rx="11" fill="#1d1d22" stroke="${c}" stroke-width="9"/><path d="M68 27Q79 20 85 8Q91 20 102 27z" fill="#f5855a"/><rect x="41" y="27" width="88" height="70" rx="7" fill="#1d1d22" stroke="#f5855a" stroke-width="6"/><path d="M44 30H126V56H44z" fill="#35353f"/><path d="M52 76H100M52 85H86" stroke="#4a4a56" stroke-width="4" stroke-linecap="round"/><g transform="translate(68 47) rotate(-17) scale(.115)"><ellipse rx="84" ry="160" fill="#fbf8f5" stroke="#1d1a1c" stroke-width="16"/><ellipse rx="45" ry="104" style="fill:var(--ir)" stroke="#1d1a1c" stroke-width="13"/><path d="M-37 -32Q-33 -95 0 -96Q28 -90 34 -50Q0 -20 -37 -32z" style="fill:color-mix(in srgb,var(--ir) 52%,#fff)"/></g><g transform="translate(102 47) rotate(17) scale(.115)"><ellipse rx="84" ry="160" fill="#fbf8f5" stroke="#1d1a1c" stroke-width="16"/><ellipse rx="45" ry="104" style="fill:var(--ir)" stroke="#1d1a1c" stroke-width="13"/><path d="M-37 -32Q-33 -95 0 -96Q28 -90 34 -50Q0 -20 -37 -32z" style="fill:color-mix(in srgb,var(--ir) 52%,#fff)"/></g><path d="M79 64Q85 70 91 64" fill="none" stroke="#fbf8f5" stroke-width="2.5" stroke-linecap="round"/></svg>`};
@@ -166,8 +168,8 @@ const VIEW={
  },
  missioni(){
   const t=L();
-  V.innerHTML=`<h2 class="sec">${esc(t.misT)}</h2><p class="note">${esc(t.misN)} ${esc(t.all3(PRO.ALL3))}</p><ul class="ml">${PRO.missions().map(m=>`<li class="${m.done?'ok':''}"><span class="ic" aria-hidden="true">${PRO.pic(m.ic)}</span><b>${esc(m.name)}</b><em>${m.done?'✔ '+esc(t.done):'+'+m.r+' ₽'}</em><span class="pr">${bar(m.v,m.max)}${m.v}/${m.max}</span></li>`).join('')}</ul>
-   <h2 class="sec">${esc(t.goalT)}</h2><p class="note">${esc(t.goalN)}</p><ul class="ml gl">${PRO.goals().map(g=>`<li class="${g.tier===3?'ok':''}"><span class="ic" aria-hidden="true">${PRO.pic(g.ic)}</span><b>${esc(g.name)}</b><span class="tr" aria-label="${g.tier}/3">${[0,1,2].map(i=>`<i class="disc d${i} ${i<g.tier?'on':''}"></i>`).join('')}</span><span class="pr">${bar(g.v,g.max)}${g.tier===3?esc(t.max):g.v+'/'+g.max+' · +'+g.r+' ₽'}</span></li>`).join('')}</ul>
+  V.innerHTML=`<h2 class="sec">${esc(t.misT)}</h2><p class="note">${esc(t.misN)} ${esc(t.all3(PRO.ALL3))}</p><ul class="ml">${PRO.missions().map(m=>`<li class="${m.done?'ok':''}"><span class="ic" aria-hidden="true">${PRO.pic(m.ic)}</span><b>${esc(m.name)}</b><em>${m.done?'✔ '+esc(t.done):'+'+m.r+' ₽'+SB(m.b)}</em><span class="pr">${bar(m.v,m.max)}${m.v}/${m.max}</span></li>`).join('')}</ul>
+   <h2 class="sec">${esc(t.goalT)}</h2><p class="note">${esc(t.goalN)}</p><ul class="ml gl">${PRO.goals().map(g=>`<li class="${g.tier===3?'ok':''}"><span class="ic" aria-hidden="true">${PRO.pic(g.ic)}</span><b>${esc(g.name)}</b><span class="tr" aria-label="${g.tier}/3">${[0,1,2].map(i=>`<i class="disc d${i} ${i<g.tier?'on':''}"></i>`).join('')}</span><span class="pr">${bar(g.v,g.max)}${g.tier===3?esc(t.max):g.v+'/'+g.max+' · +'+g.r+' ₽'+SB(g.b)}</span></li>`).join('')}</ul>
    <h2 class="sec">${esc(t.earnT)}</h2><p class="note" style="margin:0">${esc(t.earn(PRO.CAP))}</p>`;
  },
  safari(){SAFARI.draw(V)},

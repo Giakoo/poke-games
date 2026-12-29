@@ -38,6 +38,24 @@ const PRO = (() => {
   const prev = () => { const d = new Date(); d.setDate(d.getDate() - 1); return PX.dayKey(d) };
   function days() { load(); const c = S.cnt, today = c.sd === PX.dayKey(); return { n: today || c.sd === prev() ? c.sn || 0 : 0, today } }
 
+  // la prima volta: le ball per quello che si era già fatto prima che ci fosse il Safari (sfide e missioni di oggi, obiettivi, livelli)
+  const GOALB = [2, 4, 8];
+  function arrears() {
+    load(); safari(); if (Z.r) return 0;
+    const at = d => PX.KINDS.map(k => PX.dayGet(k, d)).filter(x => x?.over && !x.late), now = at(PX.dayKey()), c = S.cnt;
+    let b = 3 * (level(S.xp) - 1) + Object.values(S.got).reduce((t, n) => t + GOALB.slice(0, n).reduce((x, y) => x + y, 0), 0), m = 0;
+    if (!c.sd) { // mai giocato da quando c'è il Safari: si ricostruiscono anche i giorni di fila
+      let n = 0; const d = new Date(); if (!now.length) d.setDate(d.getDate() - 1);
+      const last = PX.dayKey(d); while (n < 400 && at(PX.dayKey(d)).length) { n++; d.setDate(d.getDate() - 1) }
+      if (n) { c.sd = last; c.sn = c.sx = n }
+      if (now.length) { const i = (n - 1) % 7; b += GIFT[i] + now.reduce((t, x) => t + (x.won ? 2 : 1), 0) + (now.length === 8 ? 3 : 0); m = i === 6 ? 1 : 0 }
+      b += S.day.mis.length + (S.day.mis.length === 3 ? 2 : 0);
+    }
+    Z.r = 1; Z.b += b; Z.m += m; safSave(); save();
+    if (b) { const go = () => document.getElementById('phxN') ? setTimeout(go, 1500) : show([[m ? 'i:master-ball' : 'i:safari-ball', T[PX.lang].old, 0, '+' + b + ' Ball' + (m ? ' +1 Master' : '')]]); setTimeout(go, 1800) }
+    return b;
+  }
+
   /* ---------- missioni del giorno: una facile, una su un gioco, una difficile; uguali per tutti ---------- */
   const EASY = [
     { ic: 'i:journal', max: 3, r: 15, v: () => todayN(), n: ['Completa 3 sfide giornaliere', 'Finish 3 daily challenges'] },
@@ -60,7 +78,7 @@ const PRO = (() => {
   }
   function missions() {
     load();
-    return todays().map((m, i) => { const done = S.day.mis.includes(i); return { ic: m.ic, name: m.n[li()], max: m.max, v: done ? m.max : Math.min(m.max, m.v(S.day.ev) || 0), r: m.r, done } });
+    return todays().map((m, i) => { const done = S.day.mis.includes(i); return { ic: m.ic, name: m.n[li()], max: m.max, v: done ? m.max : Math.min(m.max, m.v(S.day.ev) || 0), r: m.r, b: 1, done } });
   }
 
   /* ---------- obiettivi a tappe: bronzo, argento, oro ---------- */
@@ -82,13 +100,13 @@ const PRO = (() => {
   ];
   function goals() {
     load();
-    return GOALS.map(g => { const at = S.got[g.id] || 0, max = g.t[Math.min(at, 2)]; return { ic: g.ic, name: g.n[li()], tier: at, max, v: Math.min(max, g.v() || 0), r: TIER[at] || 0 } });
+    return GOALS.map(g => { const at = S.got[g.id] || 0, max = g.t[Math.min(at, 2)]; return { ic: g.ic, name: g.n[li()], tier: at, max, v: Math.min(max, g.v() || 0), r: TIER[at] || 0, b: GOALB[at] || 0 } });
   }
 
   /* ---------- fine partita ---------- */
   const T = {
-    it: { win: 'Vittoria', played: 'Partita finita', full: 'Tutte e 8 le sfide di oggi!', saf: 'Per il Safari', days: n => n + ' giorni di fila!', mis: 'Missione: ', all3: 'Tutte e 3 le missioni!', goal: ['Bronzo', 'Argento', 'Oro'], lv: 'Livello ', bad: 'Medaglia: ', cap: 'Infinito: punti di oggi finiti', open: 'Apri il profilo', close: 'Chiudi' },
-    en: { win: 'Win', played: 'Game over', full: 'All 8 of today’s challenges!', saf: 'For the Safari', days: n => n + ' days in a row!', mis: 'Mission: ', all3: 'All 3 missions!', goal: ['Bronze', 'Silver', 'Gold'], lv: 'Level ', bad: 'Badge: ', cap: 'Infinite: no more points today', open: 'Open profile', close: 'Close' }
+    it: { win: 'Vittoria', played: 'Partita finita', full: 'Tutte e 8 le sfide di oggi!', saf: 'Per il Safari', old: 'Per il Safari: ball per quello che hai già fatto', days: n => n + ' giorni di fila!', mis: 'Missione: ', all3: 'Tutte e 3 le missioni!', goal: ['Bronzo', 'Argento', 'Oro'], lv: 'Livello ', bad: 'Medaglia: ', cap: 'Infinito: punti di oggi finiti', open: 'Apri il profilo', close: 'Chiudi' },
+    en: { win: 'Win', played: 'Game over', full: 'All 8 of today’s challenges!', saf: 'For the Safari', old: 'For the Safari: balls for what you’ve already done', days: n => n + ' days in a row!', mis: 'Mission: ', all3: 'All 3 missions!', goal: ['Bronze', 'Silver', 'Gold'], lv: 'Level ', bad: 'Badge: ', cap: 'Infinite: no more points today', open: 'Open profile', close: 'Close' }
   };
   const CAP = 100; // punti massimi al giorno dalla modalità Infinito
   // o = { k: gioco, m: 'd' giornaliero | 'i' infinito | 'a' archivio, score, shiny }
@@ -134,7 +152,7 @@ const PRO = (() => {
     });
     for (let again = true; again;) { // un premio può far salire di livello e sbloccarne un altro
       again = false;
-      for (const g of GOALS) { const at = S.got[g.id] || 0; if (at < 3 && (g.v() || 0) >= g.t[at]) { S.got[g.id] = at + 1; give(TIER[at]); balls([2, 4, 8][at]); rows.push(['t:' + at, g.n[li()] + ' · ' + t.goal[at], TIER[at]]); again = true } }
+      for (const g of GOALS) { const at = S.got[g.id] || 0; if (at < 3 && (g.v() || 0) >= g.t[at]) { S.got[g.id] = at + 1; give(TIER[at]); balls(GOALB[at]); rows.push(['t:' + at, g.n[li()] + ' · ' + t.goal[at], TIER[at]]); again = true } }
     }
     save();
     for (const b of PX.badges(true).fresh) rows.push(['b:' + b.id, t.bad + b[PX.lang][0], 0]);
@@ -259,6 +277,6 @@ img.spr{width:30px;height:30px;object-fit:contain;image-rendering:pixelated;vert
       return Object.keys(all).filter(d => d.startsWith(pre)).reduce((t, d) => t + points(k, all[d]), 0);
     });
   }
-  load(); save(); safari(); safSave();
+  load(); save(); safari(); safSave(); arrears();
   return { fit, safari, safSave, balls, days, GIFT, IMG, shot, give: n => { load(); give(n); save() }, pic, load, end, sweep, missions, goals, level, need, eq, use, buy, owned: i => (load(), owned(i)), item, avatar, name, setName, clean, NAME, score, wins, bestDaily, ITEMS, ALL3, CAP };
 })();
