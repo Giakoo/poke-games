@@ -121,6 +121,7 @@ const PX = (() => {
   const pkmnWon = () => PK.filter(k => k !== 'duel').reduce((t, k) => t + wonOf('p-' + k + '-d') + wonOf('p-' + k + '-i'), 0);
   const level = xp => Math.floor((1 + Math.sqrt(1 + (xp || 0) / 12.5)) / 2); // il livello l richiede 50*l*(l-1) punti
   const pr = k => store.get('prog', {}).cnt?.[k] || 0; // contatori di progress.js
+  const saf = f => { const s = store.get('saf', null); return s ? f(s) || 0 : 0 }; // raccolta del Safari
   const BADGES = [
     { id: 'first', ic: '🌱', c: '#3fa129', max: 1, v: () => wonOf('h-daily') + wonOf('h-inf') + pkmnWon(), it: ['Primo passo', 'Vinci la tua prima partita'], en: ['First step', 'Win your first game'] },
     { id: 'one', ic: '🎯', c: '#e62829', max: 1, v: () => store.get('one-shot', 0), it: ['Al primo colpo', 'Indovina al primo tentativo'], en: ['One shot', 'Guess right on the first try'] },
@@ -141,7 +142,12 @@ const PX = (() => {
     { id: 'owl', ic: '🦉', c: '#5b4636', max: 1, v: () => pr('owl'), it: ['Nottambulo', 'Finisci una partita tra mezzanotte e le 5'], en: ['Night owl', 'Finish a game between midnight and 5 am'] },
     { id: 'mis3', ic: '🎖️', c: '#3f6fb5', max: 1, v: () => pr('mis3'), it: ['Missione compiuta', 'Completa le 3 missioni dello stesso giorno'], en: ['Mission accomplished', 'Complete all 3 missions on the same day'] },
     { id: 'shop', ic: '🛍️', c: '#d1487f', max: 5, v: () => pr('shop'), it: ['Cliente fisso', 'Compra 5 cose nel negozio'], en: ['Regular customer', 'Buy 5 things in the shop'] },
-    { id: 'lv10', ic: '⭐', c: '#7a52c7', max: 10, v: () => level(store.get('prog', {}).xp), it: ['Veterano', 'Arriva al livello 10'], en: ['Veteran', 'Reach level 10'] }
+    { id: 'lv10', ic: '⭐', c: '#7a52c7', max: 10, v: () => level(store.get('prog', {}).xp), it: ['Veterano', 'Arriva al livello 10'], en: ['Veteran', 'Reach level 10'] },
+    { id: 'saf10', ic: '🌿', c: '#4f9a5e', max: 10, v: () => saf(s => Object.keys(s.got).length), it: ['Esploratore', 'Prendi 10 Pokémon diversi nel Safari'], en: ['Explorer', 'Catch 10 different Pokémon in the Safari'] },
+    { id: 'saf100', ic: '🗺️', c: '#8a6a14', max: 100, v: () => saf(s => Object.keys(s.got).length), it: ['Collezionista', 'Prendi 100 Pokémon diversi nel Safari'], en: ['Collector', 'Catch 100 different Pokémon in the Safari'] },
+    { id: 'safshi', ic: '🌟', c: '#c79a00', max: 1, v: () => saf(s => Object.keys(s.sh).length), it: ['Che luccichio!', 'Trova uno shiny nel Safari'], en: ['What a sparkle!', 'Find a shiny in the Safari'] },
+    { id: 'safleg', ic: '⚡', c: '#5a63a8', max: 1, v: () => saf(s => s.lg), it: ['Faccia a faccia', 'Prendi un leggendario nel Safari'], en: ['Face to face', 'Catch a Legendary in the Safari'] },
+    { id: 'safreg', ic: '🧭', c: '#2f7a45', max: 1, v: () => saf(s => s.rg), it: ['Guida esperta', 'Completa il Pokédex di una regione nel Safari'], en: ['Expert guide', 'Complete a region’s Pokédex in the Safari'] }
   ];
   function badges(quiet) {
     const got = store.get('badges', {}), fresh = [];

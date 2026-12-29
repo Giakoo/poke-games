@@ -194,14 +194,15 @@ html[data-fest] .sc .solo{display:none} /* al suo posto c'è il Pokémon del tem
 #recBtn,#proBtn{min-height:40px;font-size:15px}
 #proBtn,#recBtn:not(.pri){background:var(--panel);color:var(--ink);white-space:nowrap;padding:0 12px}
 #proBtn{display:flex;align-items:center;gap:10px;border-radius:10px;text-decoration:none;font-weight:800;padding-left:6px}
-#proBtn:hover{box-shadow:0 0 0 2px var(--acc)}
+#safBtn{display:flex;align-items:center;gap:4px;min-height:40px;padding:0 12px 0 6px;border-radius:10px;background:var(--panel);color:var(--ink);text-decoration:none;font-weight:800;font-size:15px;white-space:nowrap}
+#proBtn:hover,#safBtn:hover{box-shadow:0 0 0 2px var(--acc)}
 .medals{background:var(--panel);color:var(--ink);border:0;border-radius:18px;padding:20px;width:min(1000px,calc(100vw - 20px));max-height:calc(100dvh - 24px);overflow:auto;box-shadow:0 20px 60px #000a}
 .medals::backdrop{background:#000a}
 #recX{min-width:44px;padding:0 12px}
 .medals h2{font-size:28px;margin:0 0 14px;display:flex;justify-content:space-between;gap:10px;align-items:center}
 .medals h2 span{flex:1}
 .medals h2 small{font:700 15px Nunito,sans-serif;color:var(--mute)}
-@media(max-width:700px){.medals{padding:14px}.today .tb{flex:1 1 100%}.today .tb>*{flex:1 1 auto;justify-content:center}.today #proBtn{gap:7px;padding-right:8px}}
+@media(max-width:700px){.medals{padding:14px}.today .tb{flex:1 1 100%;flex-wrap:wrap}.today .tb>*{flex:1 1 40%;justify-content:center}.today .tb #proBtn{flex-basis:100%}.today #proBtn{gap:7px;padding-right:8px}}
 .recap{width:min(560px,calc(100vw - 20px))}
 .recap h2{margin-bottom:4px}
 .recap .rn{margin:0 0 12px;color:var(--mute);font-weight:700}
@@ -254,8 +255,8 @@ html[data-fest] .sc .solo{display:none} /* al suo posto c'è il Pokémon del tem
 </main>
 <footer><span data-t="credits">Musiche da SoundCloud · dati e immagini da PokeAPI ·</span> <span data-t="fan">fan project non ufficiale</span></footer>
 
-<script src="common.js?v=18"></script>
-<script src="progress.js?v=5"></script>
+<script src="common.js?v=19"></script>
+<script src="progress.js?v=6"></script>
 <script src="online.js?v=2"></script>
 <script src="feedback.js?v=2"></script>
 <script>
@@ -426,7 +427,7 @@ function render(){
   $('prev').ariaLabel=t.prevG;$('nextG').ariaLabel=t.nextG;
   $('tabs').innerHTML=Array.from({length:PAGES},(_,p)=>`<button data-p="${p}" title="${esc(t.g[ORD[p*2]][1]+' · '+t.g[ORD[p*2+1]][1])}" aria-label="${esc(t.g[ORD[p*2]][1]+', '+t.g[ORD[p*2+1]][1])}"></button>`).join('');mark();
   const pro=PRO.load(),eq=PRO.eq(),mis=PRO.missions().filter(m=>m.done).length;
-  $('today').innerHTML=`<span>${esc(t.todayT(done))}</span><span class="dots">${PX.KINDS.map((k,i)=>i).map(i=>`<i class="${i<done?'on':''}"></i>`).join('')}</span><span>${esc(t.nextIn)} <span class="clock" id="clock"></span></span><span class="tb"><a id="proBtn" href="profilo.html" aria-label="${esc(t.proT+': '+t.lv+' '+PRO.level(pro.xp)+', '+pro.coins+' ₽, '+mis+'/3 '+t.misT)}">${PRO.avatar(eq.av,eq.fr,30)}<b>${esc(t.lv)} ${PRO.level(pro.xp)}</b><span>${pro.coins} ₽</span><span>${PRO.pic('i:vs-seeker')} ${mis}/3</span></a><button id="recBtn" class="${done?'pri':''}">📋 ${esc(t.recap)}</button></span>`;
+  $('today').innerHTML=`<span>${esc(t.todayT(done))}</span><span class="dots">${PX.KINDS.map((k,i)=>i).map(i=>`<i class="${i<done?'on':''}"></i>`).join('')}</span><span>${esc(t.nextIn)} <span class="clock" id="clock"></span></span><span class="tb"><a id="proBtn" href="profilo.html" aria-label="${esc(t.proT+': '+t.lv+' '+PRO.level(pro.xp)+', '+pro.coins+' ₽, '+mis+'/3 '+t.misT)}">${PRO.avatar(eq.av,eq.fr,30)}<b>${esc(t.lv)} ${PRO.level(pro.xp)}</b><span>${pro.coins} ₽</span><span>${PRO.pic('i:vs-seeker')} ${mis}/3</span></a>${PRO.safari().b+PRO.safari().m?`<a id="safBtn" href="profilo.html#safari" aria-label="Safari: ${PRO.safari().b} Safari Ball">${PRO.pic('i:safari-ball')} ${PRO.safari().b}</a>`:''}<button id="recBtn" class="${done?'pri':''}">📋 ${esc(t.recap)}</button></span>`;
   $('recBtn').onclick=()=>{recap();$('recap').showModal()};if($('recap').open)recap();
   if(typeof FEST!=='undefined')FEST.cards(); // Pokémon a tema sulle schede
   clearInterval(clockT);const tick=()=>{$('clock').textContent=PX.untilMidnight()};tick();clockT=setInterval(tick,1000);

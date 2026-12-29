@@ -4,7 +4,7 @@ const PRO = (() => {
   const NAMES = { heardle: ['Heardle', 'Heardle'], classic: ['Classico', 'Classic'], dex: ['Pokédex', 'Pokédex'], shadow: ['Sagoma', 'Silhouette'], cry: ['Verso', 'Cry'], ident: ['Identikit', 'Profile'], palette: ['Palette', 'Palette'], duel: ['Più o meno', 'Higher or lower'] };
   // icone originali dei giochi: 'i:nome' = strumento, 'b:id' = medaglia di palestra
   const SPR = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/';
-  const GYM = { first: 1, one: 3, all: 4, week: 20, month: 6, ear: 9, prof: 46, time: 35, paint: 24, duel: 17, legend: 16, perfect: 50, sniper: 37, ten: 14, shiny: 40, fest: 23, owl: 12, mis3: 8, shop: 18, lv10: 7 };
+  const GYM = { first: 1, one: 3, all: 4, week: 20, month: 6, ear: 9, prof: 46, time: 35, paint: 24, duel: 17, legend: 16, perfect: 50, sniper: 37, ten: 14, shiny: 40, fest: 23, owl: 12, mis3: 8, shop: 18, lv10: 7, saf10: 2, saf100: 5, safshi: 10, safleg: 11, safreg: 13 };
   const pic = ic => ic[0] === 't' && ic[1] === ':' ? `<i class="disc d${ic[2]}"></i>` : ic[1] !== ':' ? esc(ic) : `<img class="spr" src="${SPR}${ic[0] === 'b' ? 'badges/' + GYM[ic.slice(2)] : 'items/' + ic.slice(2)}.png" alt="">`;
   const stat = (k, m) => store.get(k === 'heardle' ? (m === 'd' ? 'h-daily' : 'h-inf') : 'p-' + k + '-' + m, {});
   const sum = f => PX.KINDS.reduce((t, k) => t + (f(k) || 0), 0);
@@ -25,6 +25,18 @@ const PRO = (() => {
   const save = () => store.set('prog', S);
   const give = n => { S.xp += n; S.coins += n };
   const level = PX.level, need = l => 50 * l * (l - 1); // punti totali per arrivare al livello l
+
+  /* ---------- Safari: ball da lanciare, vinte giocando (la pagina è in safari.js) ---------- */
+  // b = Safari Ball, m = Master Ball, f = bacche, got = quante volte è uscito ogni Pokémon, sh = shiny
+  let Z, won3 = { b: 0, m: 0 };
+  function safari() { Z = store.get('saf', null) || { b: 10, m: 0, f: 0, n: 0, p: 0, l: 0, got: {}, sh: {}, ms: {}, lg: 0, rg: 0, g: 1 }; return Z }
+  const safSave = () => store.set('saf', Z);
+  const balls = (b, m = 0) => { safari(); Z.b += b; Z.m += m; won3.b += b; won3.m += m; safSave() };
+  const has = id => { const s = id[0] === 's', z = store.get('saf', null); return !!(z && (s ? z.sh[id.slice(1)] : z.got[id])) };
+  // giorni di fila con almeno una sfida giornaliera: al settimo una Master Ball, poi si ricomincia
+  const GIFT = [1, 1, 2, 2, 3, 3, 5];
+  const prev = () => { const d = new Date(); d.setDate(d.getDate() - 1); return PX.dayKey(d) };
+  function days() { load(); const c = S.cnt, today = c.sd === PX.dayKey(); return { n: today || c.sd === prev() ? c.sn || 0 : 0, today } }
 
   /* ---------- missioni del giorno: una facile, una su un gioco, una difficile; uguali per tutti ---------- */
   const EASY = [
@@ -64,7 +76,9 @@ const PRO = (() => {
     { id: 'fast', ic: 'i:quick-claw', t: [5, 25, 100], v: () => S.cnt.fast, n: ['Vittorie in 3 tentativi o meno', 'Wins in 3 guesses or fewer'] },
     { id: 'duel', ic: 'i:choice-band', t: [8, 15, 25], v: () => stat('duel', 'i').best, n: ['Record in Più o meno', 'Higher or lower record'] },
     { id: 'mis', ic: 'i:vs-seeker', t: [5, 30, 150], v: () => S.cnt.mis, n: ['Missioni completate', 'Missions completed'] },
-    { id: 'lv', ic: 'i:rare-candy', t: [5, 10, 25], v: () => level(S.xp), n: ['Livello raggiunto', 'Level reached'] }
+    { id: 'lv', ic: 'i:rare-candy', t: [5, 10, 25], v: () => level(S.xp), n: ['Livello raggiunto', 'Level reached'] },
+    { id: 'saf', ic: 'i:safari-ball', t: [25, 150, 600], v: () => Object.keys(safari().got).length, n: ['Pokémon diversi presi nel Safari', 'Different Pokémon caught in the Safari'] },
+    { id: 'sd', ic: 'i:soothe-bell', t: [7, 30, 100], v: () => S.cnt.sx, n: ['Giorni di fila con una sfida', 'Days in a row with a challenge'] }
   ];
   function goals() {
     load();
@@ -73,8 +87,8 @@ const PRO = (() => {
 
   /* ---------- fine partita ---------- */
   const T = {
-    it: { win: 'Vittoria', played: 'Partita finita', full: 'Tutte e 8 le sfide di oggi!', mis: 'Missione: ', all3: 'Tutte e 3 le missioni!', goal: ['Bronzo', 'Argento', 'Oro'], lv: 'Livello ', bad: 'Medaglia: ', cap: 'Infinito: punti di oggi finiti', open: 'Apri il profilo', close: 'Chiudi' },
-    en: { win: 'Win', played: 'Game over', full: 'All 8 of today’s challenges!', mis: 'Mission: ', all3: 'All 3 missions!', goal: ['Bronze', 'Silver', 'Gold'], lv: 'Level ', bad: 'Badge: ', cap: 'Infinite: no more points today', open: 'Open profile', close: 'Close' }
+    it: { win: 'Vittoria', played: 'Partita finita', full: 'Tutte e 8 le sfide di oggi!', saf: 'Per il Safari', days: n => n + ' giorni di fila!', mis: 'Missione: ', all3: 'Tutte e 3 le missioni!', goal: ['Bronzo', 'Argento', 'Oro'], lv: 'Livello ', bad: 'Medaglia: ', cap: 'Infinito: punti di oggi finiti', open: 'Apri il profilo', close: 'Chiudi' },
+    en: { win: 'Win', played: 'Game over', full: 'All 8 of today’s challenges!', saf: 'For the Safari', days: n => n + ' days in a row!', mis: 'Mission: ', all3: 'All 3 missions!', goal: ['Bronze', 'Silver', 'Gold'], lv: 'Level ', bad: 'Badge: ', cap: 'Infinite: no more points today', open: 'Open profile', close: 'Close' }
   };
   const CAP = 100; // punti massimi al giorno dalla modalità Infinito
   // o = { k: gioco, m: 'd' giornaliero | 'i' infinito | 'a' archivio, score, shiny }
@@ -91,6 +105,12 @@ const PRO = (() => {
     if (o.shiny) inc(c, 'shiny', o.shiny);
     if (new Date().getHours() < 5) c.owl = 1;
     if (o.m === 'd' && typeof FEST !== 'undefined' && FEST.id && FEST.id !== 'normale') { c.fests = c.fests || []; if (!c.fests.includes(FEST.id)) c.fests.push(FEST.id) }
+    // ball per il Safari: 1 per ogni giornaliera, 2 se la vinci; 1 ogni 2 vittorie in Infinito, fino a 5 al giorno
+    if (o.m === 'd') {
+      balls(won ? 2 : 1);
+      if (c.sd !== PX.dayKey()) { c.sn = c.sd === prev() ? (c.sn || 0) + 1 : 1; c.sd = PX.dayKey(); c.sx = Math.max(c.sx || 0, c.sn); const i = (c.sn - 1) % 7; balls(GIFT[i], i === 6 ? 1 : 0); if (c.sn > 1) rows.push(['i:soothe-bell', t.days(c.sn), 0]) }
+    } else if (won && o.m === 'a') balls(1);
+    else if (won && e.wi % 2 === 0 && e.wi <= 10) balls(1);
     // punti della partita
     let p = o.m === 'a' ? (won ? 8 : 2) : o.m === 'd' ? (o.k === 'palette' ? 5 + o.score * 6 : o.k === 'duel' ? 5 + o.score * 3 : won ? 20 + Math.max(0, 25 - 5 * tries) : 5)
       : o.k === 'duel' ? Math.min(20, o.score) : o.k === 'palette' ? o.score * 2 : won ? (tries <= 3 ? 8 : 5) : 0;
@@ -98,7 +118,7 @@ const PRO = (() => {
     if (p) { give(p); rows.push([won ? 'i:poke-ball' : 'i:repel', (won ? t.win : t.played) + ' · ' + NAMES[o.k][li()], p]) }
     if (o.m === 'd') {
       inc(c, 'd');
-      if (todayN() === 8 && S.day.full !== 1) { S.day.full = 1; inc(c, 'full'); give(50); rows.push(['i:star-piece', t.full, 50]); if (PX.KINDS.every(k => PX.dayGet(k, PX.dayKey())?.won)) c.perfect = 1 }
+      if (todayN() === 8 && S.day.full !== 1) { S.day.full = 1; inc(c, 'full'); give(50); balls(3); rows.push(['i:star-piece', t.full, 50]); if (PX.KINDS.every(k => PX.dayGet(k, PX.dayKey())?.won)) c.perfect = 1 }
     }
     save(); sweep(rows, lv0);
     if (typeof ONLINE !== 'undefined') { ONLINE.count(['g_' + o.k + '_' + o.m]); if (o.m === 'd') ONLINE.push() }
@@ -109,16 +129,17 @@ const PRO = (() => {
     lv0 = lv0 ?? level(S.xp); const t = T[PX.lang];
     todays().forEach((m, i) => {
       if (S.day.mis.includes(i) || (m.v(S.day.ev) || 0) < m.max) return;
-      S.day.mis.push(i); S.cnt.mis = (S.cnt.mis || 0) + 1; give(m.r); rows.push([m.ic, t.mis + m.n[li()], m.r]);
-      if (S.day.mis.length === 3) { S.cnt.mis3 = 1; give(ALL3); rows.push(['i:gold-bottle-cap', t.all3, ALL3]) }
+      S.day.mis.push(i); S.cnt.mis = (S.cnt.mis || 0) + 1; give(m.r); balls(1); rows.push([m.ic, t.mis + m.n[li()], m.r]);
+      if (S.day.mis.length === 3) { S.cnt.mis3 = 1; give(ALL3); balls(2); rows.push(['i:gold-bottle-cap', t.all3, ALL3]) }
     });
     for (let again = true; again;) { // un premio può far salire di livello e sbloccarne un altro
       again = false;
-      for (const g of GOALS) { const at = S.got[g.id] || 0; if (at < 3 && (g.v() || 0) >= g.t[at]) { S.got[g.id] = at + 1; give(TIER[at]); rows.push(['t:' + at, g.n[li()] + ' · ' + t.goal[at], TIER[at]]); again = true } }
+      for (const g of GOALS) { const at = S.got[g.id] || 0; if (at < 3 && (g.v() || 0) >= g.t[at]) { S.got[g.id] = at + 1; give(TIER[at]); balls([2, 4, 8][at]); rows.push(['t:' + at, g.n[li()] + ' · ' + t.goal[at], TIER[at]]); again = true } }
     }
     save();
     for (const b of PX.badges(true).fresh) rows.push(['b:' + b.id, t.bad + b[PX.lang][0], 0]);
-    if (level(S.xp) > lv0) rows.push(['i:rare-candy', t.lv + level(S.xp) + '!', 0]);
+    if (level(S.xp) > lv0) { rows.push(['i:rare-candy', t.lv + level(S.xp) + '!', 0]); balls(3 * (level(S.xp) - lv0)) }
+    if (won3.b || won3.m) { rows.splice(1, 0, [won3.m ? 'i:master-ball' : 'i:safari-ball', t.saf, 0, '+' + won3.b + ' Ball' + (won3.m ? ' +1 Master' : '')]); won3 = { b: 0, m: 0 } }
     if (rows.length) show(rows);
     return rows.length;
   }
@@ -150,7 +171,7 @@ img.spr{width:30px;height:30px;object-fit:contain;image-rendering:pixelated;vert
     document.getElementById('phxN')?.remove(); clearTimeout(nT);
     const t = T[PX.lang], d = document.createElement('div'), more = rows.length - 6; d.id = 'phxN'; d.setAttribute('role', 'status');
     const here = /profilo\.html$/.test(location.pathname);
-    d.innerHTML = `<ul>${rows.slice(0, 6).map(([ic, tx, p]) => `<li><span aria-hidden="true">${pic(ic)}</span>${esc(tx)}<em>${p ? '+' + p + ' ₽' : ''}</em></li>`).join('')}${more > 0 ? `<li><span></span>+${more}<em></em></li>` : ''}</ul><div class="nb">${here ? '' : `<a href="profilo.html">${esc(t.open)}</a>`}<button>${esc(t.close)}</button></div>`;
+    d.innerHTML = `<ul>${rows.slice(0, 6).map(([ic, tx, p, x]) => `<li><span aria-hidden="true">${pic(ic)}</span>${x && !here ? `<a href="profilo.html#safari" style="color:inherit">${esc(tx)}</a>` : esc(tx)}<em>${x ? esc(x) : p ? '+' + p + ' ₽' : ''}</em></li>`).join('')}${more > 0 ? `<li><span></span>+${more}<em></em></li>` : ''}</ul><div class="nb">${here ? '' : `<a href="profilo.html">${esc(t.open)}</a>`}<button>${esc(t.close)}</button></div>`;
     d.querySelector('button').onclick = () => d.remove();
     d.onpointerenter = () => clearTimeout(nT); d.onpointerleave = () => { nT = setTimeout(() => d.remove(), 3000) };
     document.body.appendChild(d); nT = setTimeout(() => d.remove(), 7000);
@@ -189,9 +210,10 @@ img.spr{width:30px;height:30px;object-fit:contain;image-rendering:pixelated;vert
   // quanto ingrandire e spostare ogni Pokémon per averlo al centro del cerchio: sprite piccolo, disegno grande
   const POS = Object.fromEntries('1:2.49 4 4,0.99 -3 0|4:2.12 4 -6,1.01 6 -2|7:2.23 4 -4,0.98 1 -3|25:1.90 4 1,0.99 1 3|133:2.03 5 4,1.04 9 0|39:2.27 -6 4,1.04 2 -1|54:1.99 -2 1,1.10 0 -2|132:2.51 0 -4,1.01 -1 -5|129:1.65 6 2,1.10 6 -2|143:1.29 -4 -5,1.06 0 -7|94:1.52 2 1,1.04 3 2|448:1.42 0 -4,1.03 2 -2|131:1.18 -1 -5,0.94 1 -9|778:1.95 8 -5,1.22 6 -5|700:1.55 0 1,1.05 9 0|6:1.12 -1 0,1.06 0 0|9:1.28 1 1,0.94 5 -2|3:1.13 2 -3,1.17 0 1|149:1.15 4 0,1.10 6 -2|658:1.16 4 -4,1.00 1 0|637:1.21 2 1,1.06 2 0|479:1.45 -1 -11,0.96 6 -5|384:0.87 4 0,0.91 5 -1|150:1.25 -8 -1,1.04 -1 -1|249:0.86 -3 4,1.01 -3 -3|250:0.94 -2 1,0.98 9 -1|487:1.00 -1 3,0.94 0 0|130:1.02 0 1,1.06 -1 -2|151:1.73 -3 4,0.97 -3 0'.split('|').map(r => { const [n, v] = r.split(':'); return [n, v.split(',').map(q => { const [s, x, y] = q.split(' '); return `transform:translate(${x}%,${y}%) scale(${s})${s < 1.6 ? ';image-rendering:auto' : ''}` })] }));
   const DEF = { av: '1', ti: 't0', fr: 'f0', bg: 'b0', fx: 'x0', ball: 'auto', rot: 'r0' };
-  const item = (c, id) => ITEMS.find(i => i.c === c && i.id === id) || ITEMS.find(i => i.c === c);
+  // gli avatar fuori dal negozio sono i Pokémon presi nel Safari
+  const item = (c, id) => ITEMS.find(i => i.c === c && i.id === id) || (c === 'av' && /^s?[1-9]\d{0,3}$/.test(id) ? { id, c, p: 1, n: ['', ''], saf: 1 } : ITEMS.find(i => i.c === c));
   const key = i => i.c + '/' + i.id;
-  const owned = i => !i.p || S.own.includes(key(i));
+  const owned = i => !i.p || S.own.includes(key(i)) || (i.c === 'av' && has(i.id));
   function eq() { const e = { ...DEF, ...store.get('eq', {}) }; load(); for (const c in DEF) { const i = item(c, e[c]); e[c] = owned(i) ? i.id : DEF[c] } return e }
   function use(c, id) { const i = item(c, id); load(); if (!owned(i)) return false; store.set('eq', { ...eq(), [c]: i.id }); return true }
   function buy(c, id) {
@@ -199,9 +221,21 @@ img.spr{width:30px;height:30px;object-fit:contain;image-rendering:pixelated;vert
     if (owned(i) || S.coins < i.p) return false;
     S.coins -= i.p; S.own.push(key(i)); S.cnt.shop = S.own.length; save(); use(c, id); return true;
   }
+  // centra nel cerchio i Pokémon che non hanno una posizione in POS, misurando la figura
+  const FIT = {};
+  function fit(m) {
+    if (!FIT[m.src]) try {
+      const N = 64, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(m, 0, 0, N, N);
+      const d = g.getImageData(0, 0, N, N).data, P = []; let a = N, b = 0, u = N, v = 0;
+      for (let i = 0; i < N * N; i++) if (d[i * 4 + 3] > 60) { const x = i % N, y = i / N | 0; P.push([x, y]); a = Math.min(a, x); b = Math.max(b, x); u = Math.min(u, y); v = Math.max(v, y) }
+      const x = (a + b + 1) / 2, y = (u + v + 1) / 2, r = Math.max(...P.map(p => Math.hypot(p[0] + .5 - x, p[1] + .5 - y))), s = Math.min(2.5, N / 2 * 1.06 / r);
+      FIT[m.src] = `translate(${((.5 - x / N) * s * 100).toFixed(1)}%,${((.5 - y / N) * s * 100).toFixed(1)}%) scale(${s.toFixed(2)})`;
+    } catch { FIT[m.src] = 'none' }
+    m.style.transform = FIT[m.src]; m.style.opacity = 1;
+  }
   const avatar = (av, fr, px, big) => {
     const a = item('av', av).id, f = item('fr', fr), sh = a[0] === 's', n = sh ? a.slice(1) : a;
-    return `<span class="av${big ? ' big' : ''}" style="width:${px}px;height:${px}px;--fr:${f.x};--bw:${Math.max(3, px / 13 | 0)}px"><span><img src="${IMG}${big ? 'other/official-artwork/' : ''}${sh ? 'shiny/' : ''}${n}.png" alt="" loading="lazy" style="${POS[n]?.[+!!big] || ''}"></span>${f.m && px >= 40 ? `<i class="bdg" style="background:${f.m} #f1f4f8${+f.id.slice(1) > 11 ? ';image-rendering:auto' : ''}"></i>` : ''}</span>`;
+    return `<span class="av${big ? ' big' : ''}" style="width:${px}px;height:${px}px;--fr:${f.x};--bw:${Math.max(3, px / 13 | 0)}px"><span><img src="${IMG}${big ? 'other/official-artwork/' : ''}${sh ? 'shiny/' : ''}${n}.png" alt="" ${POS[n] ? `loading="lazy" style="${POS[n][+!!big]}"` : 'crossorigin="anonymous" onload="PRO.fit(this)" style="opacity:0"'}></span>${f.m && px >= 40 ? `<i class="bdg" style="background:${f.m} #f1f4f8${+f.id.slice(1) > 11 ? ';image-rendering:auto' : ''}"></i>` : ''}</span>`;
   };
 
   /* ---------- nome e punteggio per la classifica ---------- */
@@ -225,6 +259,6 @@ img.spr{width:30px;height:30px;object-fit:contain;image-rendering:pixelated;vert
       return Object.keys(all).filter(d => d.startsWith(pre)).reduce((t, d) => t + points(k, all[d]), 0);
     });
   }
-  load(); save();
-  return { pic, load, end, sweep, missions, goals, level, need, eq, use, buy, owned: i => (load(), owned(i)), item, avatar, name, setName, clean, NAME, score, wins, bestDaily, ITEMS, ALL3, CAP };
+  load(); save(); safari(); safSave();
+  return { fit, safari, safSave, balls, days, GIFT, IMG, shot, give: n => { load(); give(n); save() }, pic, load, end, sweep, missions, goals, level, need, eq, use, buy, owned: i => (load(), owned(i)), item, avatar, name, setName, clean, NAME, score, wins, bestDaily, ITEMS, ALL3, CAP };
 })();
