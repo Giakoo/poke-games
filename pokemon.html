@@ -24,7 +24,7 @@
 <meta name="apple-mobile-web-app-title" content="Poké Games">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600;700&family=Nunito:wght@400;600;800&display=swap">
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=16">
 <script src="themes.js?v=19"></script>
 <script src="anim.js?v=10"></script>
 <style>
@@ -207,7 +207,7 @@
 <div id="msg" hidden></div>
 
 <script src="common.js?v=19"></script>
-<script src="progress.js?v=7"></script>
+<script src="progress.js?v=8"></script>
 <script src="online.js?v=2"></script>
 <script src="feedback.js?v=2"></script>
 <script>
@@ -294,7 +294,7 @@ const statKey=()=>'p-'+kind+(daily?'-d':'-i');
 
 PX.setupLang(D,()=>{if(P.length){render();renderGens();drawCal()}});
 $('prompt').textContent=L().loading;
-Promise.all(['data/pokemon.json?v=4','data/extra.json?v=2','data/forms.json?v=5'].map(u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()})).concat(fetch('data/sagome.json?v=1').then(r=>r.ok?r.json():{}).catch(()=>({})))).then(([d,x,fo,sg])=>{
+Promise.all(['data/pokemon.json?v=5','data/extra.json?v=2','data/forms.json?v=6'].map(u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()})).concat(fetch('data/sagome.json?v=1').then(r=>r.ok?r.json():{}).catch(()=>({})))).then(([d,x,fo,sg])=>{
   P=d;X=x;SG=sg;A=d.concat(fo);A.forEach(p=>{BY[p.id]=p;p.n=norm(p.en+' '+p.it)});
   renderGens();route();
 }).catch(()=>{$('prompt').textContent=L().loadErr});

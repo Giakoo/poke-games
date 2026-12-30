@@ -22,7 +22,8 @@ const PRO = (() => {
     if (S.day?.date !== PX.dayKey()) S.day = { date: PX.dayKey(), ev: {}, mis: [] };
     return S;
   }
-  const save = () => store.set('prog', S);
+  const save = () => { store.set('prog', S); clearTimeout(meT); meT = setTimeout(me, 0) };
+  let meT;
   const give = n => { S.xp += n; S.coins += n };
   const level = PX.level, need = l => 50 * l * (l - 1); // punti totali per arrivare al livello l
 
@@ -277,6 +278,16 @@ img.spr{width:30px;height:30px;object-fit:contain;image-rendering:pixelated;vert
       return Object.keys(all).filter(d => d.startsWith(pre)).reduce((t, d) => t + points(k, all[d]), 0);
     });
   }
+  /* ---------- pulsante del profilo in alto a destra, in tutte le pagine tranne il Profilo ---------- */
+  function me() {
+    const h = document.querySelector('header'); if (!h || /profilo\.html$/.test(location.pathname)) return;
+    let a = document.getElementById('me');
+    if (!a) { a = document.createElement('a'); a.id = 'me'; a.href = 'profilo.html'; const s = h.querySelector('.sfx') || h.querySelector('.lang'); s ? s.after(a) : h.appendChild(a) }
+    const e = eq(), it = PX.lang === 'it', p = it ? 'Profilo' : 'Profile', l = (it ? 'Liv. ' : 'Lv. ') + level(S.xp), n = store.get('name', '');
+    a.setAttribute('aria-label', `${it ? 'Il tuo profilo' : 'Your profile'}: ${n ? n + ', ' : ''}${l}, ${S.coins} ₽`);
+    a.innerHTML = `${avatar(e.av, e.fr, 40)}<span class="mt"><b><span class="mn">${esc(n || p)}</span><span class="mp">${p}</span></b><small>${l} · ${S.coins} ₽</small></span>`;
+  }
+  document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', me) : me(); PX.onLang(me);
   load(); save(); safari(); safSave(); arrears();
   return { fit, safari, safSave, balls, days, GIFT, IMG, shot, give: n => { load(); give(n); save() }, pic, load, end, sweep, missions, goals, level, need, eq, use, buy, owned: i => (load(), owned(i)), item, avatar, name, setName, clean, NAME, score, wins, bestDaily, ITEMS, ALL3, CAP };
 })();

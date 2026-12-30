@@ -104,10 +104,18 @@ input[type=checkbox],input[type=radio]{width:18px;height:18px;accent-color:var(-
 .done a{color:#9cc8ff}
 .done a.pri{color:#18181c}
 .clock{font-family:Cifre,"Pixelify Sans",sans-serif;font-size:22px;color:#fff}
+/* profilo in alto a destra */
+#me{display:flex;align-items:center;gap:10px;align-self:center;min-height:52px;padding:4px 16px 4px 6px;border-radius:14px;background:var(--acc);color:var(--accInk);text-decoration:none;line-height:1.2;transition:transform .15s}
+#me:hover{transform:translateY(-2px)}
+#me b{display:block;font-size:16px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#me small{display:block;font-size:13px;font-weight:700;white-space:nowrap}
+#me .mp{display:none}
+@media(min-width:701px) and (max-width:1080px){header h1{flex:1 1 0;min-width:0;font-size:clamp(26px,3.4vw,46px)}#me b{max-width:110px}}
+@media(prefers-reduced-motion:reduce){#me{transition:none}#me:hover{transform:none}}
 /* ---------- telefono in verticale ---------- */
 @media(min-width:701px) and (max-width:900px){#gnav{gap:4px}#gnav a{padding:0 9px;font-size:14px;flex:1 1 auto;justify-content:center}}
 @media(max-width:700px){
-  header{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:10px 10px 0}
+  header{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:8px;padding:10px 10px 0}
   header h1{font-size:21px}
   header h1 a{gap:8px}
   .ball{border-width:3px}
@@ -115,6 +123,9 @@ input[type=checkbox],input[type=radio]{width:18px;height:18px;accent-color:var(-
   .lang button{min-height:34px;padding:0 9px}
   #sfxBtn{min-height:40px;width:42px;font-size:18px}
   .sfxpop{position:fixed;top:58px;right:10px;left:auto}
+  #me{flex-direction:column;gap:2px;min-height:0;padding:4px 6px 3px;border-radius:12px}
+  #me .av{width:32px!important;height:32px!important}
+  #me b{font-size:11px}#me small,#me .mn{display:none}#me .mp{display:inline}
   header nav{grid-column:1/-1;gap:4px}
   nav button,nav a{flex:1 1 auto;justify-content:center;padding:0 5px;font-size:13px;min-height:42px}
   #gnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}

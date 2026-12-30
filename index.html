@@ -24,7 +24,7 @@
 <meta name="apple-mobile-web-app-title" content="Poké Games">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600;700&family=Nunito:wght@400;600;800&display=swap">
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=16">
 <script src="themes.js?v=19"></script>
 <script src="anim.js?v=10"></script>
 <style>
@@ -193,7 +193,7 @@ html[data-fest] .sc .solo{display:none} /* al suo posto c'è il Pokémon del tem
 .today .tb{display:flex;gap:8px}
 #recBtn,#proBtn{min-height:40px;font-size:15px}
 #proBtn,#recBtn:not(.pri){background:var(--panel);color:var(--ink);white-space:nowrap;padding:0 12px}
-#proBtn{display:flex;align-items:center;gap:10px;border-radius:10px;text-decoration:none;font-weight:800;padding-left:6px}
+#proBtn{display:flex;align-items:center;gap:6px;border-radius:10px;text-decoration:none;font-weight:800;padding-left:6px}
 #safBtn{display:flex;align-items:center;gap:4px;min-height:40px;padding:0 12px 0 6px;border-radius:10px;background:var(--panel);color:var(--ink);text-decoration:none;font-weight:800;font-size:15px;white-space:nowrap}
 #proBtn:hover,#safBtn:hover{box-shadow:0 0 0 2px var(--acc)}
 .medals{background:var(--panel);color:var(--ink);border:0;border-radius:18px;padding:20px;width:min(1000px,calc(100vw - 20px));max-height:calc(100dvh - 24px);overflow:auto;box-shadow:0 20px 60px #000a}
@@ -202,7 +202,7 @@ html[data-fest] .sc .solo{display:none} /* al suo posto c'è il Pokémon del tem
 .medals h2{font-size:28px;margin:0 0 14px;display:flex;justify-content:space-between;gap:10px;align-items:center}
 .medals h2 span{flex:1}
 .medals h2 small{font:700 15px Nunito,sans-serif;color:var(--mute)}
-@media(max-width:700px){.medals{padding:14px}.today .tb{flex:1 1 100%;flex-wrap:wrap}.today .tb>*{flex:1 1 40%;justify-content:center}.today .tb #proBtn{flex-basis:100%}.today #proBtn{gap:7px;padding-right:8px}}
+@media(max-width:700px){.medals{padding:14px}.today .tb{flex:1 1 100%;flex-wrap:wrap}.today .tb>*{flex:1 1 40%;justify-content:center}}
 .recap{width:min(560px,calc(100vw - 20px))}
 .recap h2{margin-bottom:4px}
 .recap .rn{margin:0 0 12px;color:var(--mute);font-weight:700}
@@ -256,7 +256,7 @@ html[data-fest] .sc .solo{display:none} /* al suo posto c'è il Pokémon del tem
 <footer><span data-t="credits">Musiche da SoundCloud · dati e immagini da PokeAPI ·</span> <span data-t="fan">fan project non ufficiale</span></footer>
 
 <script src="common.js?v=19"></script>
-<script src="progress.js?v=7"></script>
+<script src="progress.js?v=8"></script>
 <script src="online.js?v=2"></script>
 <script src="feedback.js?v=2"></script>
 <script>
@@ -264,11 +264,11 @@ html[data-fest] .sc .solo{display:none} /* al suo posto c'è il Pokémon del tem
 const {store,$,esc}=PX;
 const D={
  it:{title:'Poké Giochi',heroT:'Una sfida nuova ogni giorno',heroP:'Indovina le musiche dei giochi Pokémon e i Pokémon di tutte le generazioni. Ogni gioco ha una sfida Giornaliera, uguale per tutti, e una modalità Infinita per giocare quanto vuoi.',
-  credits:'Musiche da SoundCloud · dati e immagini da PokeAPI ·',fan:'fan project non ufficiale',daily:'Giornaliero',inf:'Infinito',done:'fatto',arch:'Archivio dei giorni passati',todayT:n=>'Sfide di oggi completate: '+n+' su 8',prevG:'Giochi precedenti',nextG:'Altri giochi',close:'Chiudi',medT:'Medaglie',proT:'Il tuo profilo',lv:'Liv.',misT:'missioni di oggi',
+  credits:'Musiche da SoundCloud · dati e immagini da PokeAPI ·',fan:'fan project non ufficiale',daily:'Giornaliero',inf:'Infinito',done:'fatto',arch:'Archivio dei giorni passati',todayT:n=>'Sfide di oggi completate: '+n+' su 8',prevG:'Giochi precedenti',nextG:'Altri giochi',close:'Chiudi',medT:'Medaglie',proT:'Il tuo profilo',lv:'Liv.',misT:'missioni di oggi',misB:'Missioni',
   recap:'Riepilogo',recT:'Il tuo riepilogo',copy:'Copia',send:'Condividi',todo:'da fare',mid:'iniziata',lost:'non indovinato',recN:n=>n+' su 8 completate',sStreak:'Serie più lunga in corso',sWon:'Vittorie in tutto',days:n=>n+(n===1?' giorno':' giorni'),recNone:'Gioca almeno una sfida di oggi e qui troverai il risultato da mandare agli amici.',recSafe:'Il messaggio non rivela le risposte.',copied:'Risultato copiato! Incollalo dove vuoi.',copyFail:'Non riesco a copiare: fai uno screenshot!',tries:n=>n+(n===1?' tentativo':' tentativi'),nextIn:'Nuove sfide tra',
   g:[["♪","Heardle","Ascolta l’inizio di una musica dei giochi Pokémon e indovina il brano. Più tentativi usi, più secondi senti."],["?","Classico","Indovina il Pokémon misterioso: ogni tentativo ti dice tipi, colore, fase evolutiva, generazione, altezza e peso in comune."],["“","Pokédex","Leggi la descrizione del Pokédex, con il nome nascosto, e scopri di quale Pokémon si tratta."],["◐","Sagoma","Una sagoma nera molto ingrandita: a ogni tentativo si vede un po’ di più."],["♬","Verso","Ascolta il verso e scopri quale Pokémon lo fa. Se sbagli arrivano generazione, tipo e sagoma."],["!","Identikit","Parti dalle statistiche base: a ogni errore si svelano mosse, abilità, tipo e altri indizi."],["▤","Palette","5 palette di fila: indovina i Pokémon solo dai loro colori. L’ultima è sempre shiny!"],["↕","Più o meno","Due Pokémon a confronto: chi è più veloce, più pesante, più alto? Sempre più difficile."]]},
  en:{title:'Poké Games',heroT:'A new challenge every day',heroP:'Guess the music of the Pokémon games and Pokémon from every generation. Each game has a Daily challenge, the same for everyone, and an Infinite mode to play as much as you like.',
-  credits:'Music from SoundCloud · data and images from PokeAPI ·',fan:'unofficial fan project',daily:'Daily',inf:'Infinite',done:'done',arch:'Past days archive',todayT:n=>'Today’s challenges done: '+n+' of 8',prevG:'Previous games',nextG:'More games',close:'Close',medT:'Badges',proT:'Your profile',lv:'Lv.',misT:'today’s missions',
+  credits:'Music from SoundCloud · data and images from PokeAPI ·',fan:'unofficial fan project',daily:'Daily',inf:'Infinite',done:'done',arch:'Past days archive',todayT:n=>'Today’s challenges done: '+n+' of 8',prevG:'Previous games',nextG:'More games',close:'Close',medT:'Badges',proT:'Your profile',lv:'Lv.',misT:'today’s missions',misB:'Missions',
   recap:'Summary',recT:'Your summary',copy:'Copy',send:'Share',todo:'to do',mid:'started',lost:'not guessed',recN:n=>n+' of 8 done',sStreak:'Longest current streak',sWon:'Total wins',days:n=>n+(n===1?' day':' days'),recNone:'Play at least one of today’s challenges to get a result you can send to your friends.',recSafe:'The message doesn’t give away the answers.',copied:'Result copied! Paste it anywhere.',copyFail:'Could not copy: take a screenshot!',tries:n=>n+(n===1?' guess':' guesses'),nextIn:'New challenges in',
   g:[["♪","Heardle","Listen to the start of a Pokémon game track and guess the song. The more guesses, the more seconds you hear."],["?","Classic","Guess the mystery Pokémon: each guess shows which types, color, evolution stage, generation, height and weight match."],["“","Pokédex","Read the Pokédex entry, with the name hidden, and find out which Pokémon it is."],["◐","Silhouette","A heavily zoomed black silhouette: every guess reveals a bit more."],["♬","Cry","Listen to the cry and work out which Pokémon makes it. Mistakes unlock generation, type and silhouette."],["!","Profile","Start from the base stats: every mistake reveals moves, abilities, type and more clues."],["▤","Palette","5 palettes in a row: guess the Pokémon from their colors alone. The last one is always shiny!"],["↕","Higher or lower","Two Pokémon face to face: who is faster, heavier, taller? It keeps getting harder."]]}
 };
@@ -426,8 +426,8 @@ function render(){
   }).join('');
   $('prev').ariaLabel=t.prevG;$('nextG').ariaLabel=t.nextG;
   $('tabs').innerHTML=Array.from({length:PAGES},(_,p)=>`<button data-p="${p}" title="${esc(t.g[ORD[p*2]][1]+' · '+t.g[ORD[p*2+1]][1])}" aria-label="${esc(t.g[ORD[p*2]][1]+', '+t.g[ORD[p*2+1]][1])}"></button>`).join('');mark();
-  const pro=PRO.load(),eq=PRO.eq(),mis=PRO.missions().filter(m=>m.done).length;
-  $('today').innerHTML=`<span>${esc(t.todayT(done))}</span><span class="dots">${PX.KINDS.map((k,i)=>i).map(i=>`<i class="${i<done?'on':''}"></i>`).join('')}</span><span>${esc(t.nextIn)} <span class="clock" id="clock"></span></span><span class="tb"><a id="proBtn" href="profilo.html" aria-label="${esc(t.proT+': '+t.lv+' '+PRO.level(pro.xp)+', '+pro.coins+' ₽, '+mis+'/3 '+t.misT)}">${PRO.avatar(eq.av,eq.fr,30)}<b>${esc(t.lv)} ${PRO.level(pro.xp)}</b><span>${pro.coins} ₽</span><span>${PRO.pic('i:vs-seeker')} ${mis}/3</span></a>${PRO.safari().b+PRO.safari().m?`<a id="safBtn" href="profilo.html#safari" aria-label="Safari: ${PRO.safari().b} Safari Ball">${PRO.pic('i:safari-ball')} ${PRO.safari().b}</a>`:''}<button id="recBtn" class="${done?'pri':''}">📋 ${esc(t.recap)}</button></span>`;
+  const mis=PRO.missions().filter(m=>m.done).length;
+  $('today').innerHTML=`<span>${esc(t.todayT(done))}</span><span class="dots">${PX.KINDS.map((k,i)=>i).map(i=>`<i class="${i<done?'on':''}"></i>`).join('')}</span><span>${esc(t.nextIn)} <span class="clock" id="clock"></span></span><span class="tb"><a id="proBtn" href="profilo.html#missioni" aria-label="${esc(mis+'/3 '+t.misT)}">${PRO.pic('i:vs-seeker')} <span>${esc(t.misB)} ${mis}/3</span></a>${PRO.safari().b+PRO.safari().m?`<a id="safBtn" href="profilo.html#safari" aria-label="Safari: ${PRO.safari().b} Safari Ball">${PRO.pic('i:safari-ball')} ${PRO.safari().b}</a>`:''}<button id="recBtn" class="${done?'pri':''}">📋 ${esc(t.recap)}</button></span>`;
   $('recBtn').onclick=()=>{recap();$('recap').showModal()};if($('recap').open)recap();
   if(typeof FEST!=='undefined')FEST.cards(); // Pokémon a tema sulle schede
   clearInterval(clockT);const tick=()=>{$('clock').textContent=PX.untilMidnight()};tick();clockT=setInterval(tick,1000);
