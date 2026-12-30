@@ -51,6 +51,13 @@ const ONLINE = (() => {
     try { const a = await auth(false); await Promise.all(store.get('on-boards', []).map(b => ask(path(b, a.uid, a.tok), { method: 'DELETE' }))) } catch (e) { console.warn('classifica:', e.message); return false }
     store.set('on-join', false); store.set('on-boards', []); return true;
   }
+  // codice regalo monouso: chi arriva primo lo segna con il proprio codice casuale, e le regole del database rifiutano tutti gli altri
+  async function claim(k) {
+    const a = await auth(true), u = DB + '/cod/' + k + '.json?auth=' + encodeURIComponent(a.tok);
+    const r = await fetch(u, { method: 'PUT', body: JSON.stringify(a.uid) }); if (r.ok) return true;
+    const who = await ask(u); if (who && who !== a.uid) return false; // già usato da un altro
+    throw new Error('HTTP ' + r.status);
+  }
   async function top(b) {
     const d = await ask(DB + '/lb/' + board(b) + '.json?orderBy=%22s%22&limitToLast=100'), me = store.get('on-auth', null)?.uid;
     return Object.entries(d || {}).filter(([, x]) => x && typeof x.n === 'string' && x.s > 0).map(([u, x]) => ({ n: x.n.slice(0, 16), s: +x.s || 0, a: String(x.a), t: String(x.t), f: String(x.f), me: u === me })).sort((x, y) => y.s - x.s);
@@ -73,5 +80,5 @@ const ONLINE = (() => {
   }
   const stats = () => ask(DB + '/st.json');
   if (!/visite\.html$/.test(location.pathname)) visit();
-  return { on, joined, join, leave, push, top, count, stats, mine: b => PRO.score(pre(b)) };
+  return { claim, on, joined, join, leave, push, top, count, stats, mine: b => PRO.score(pre(b)) };
 })();

@@ -244,12 +244,13 @@ img.spr{width:30px;height:30px;object-fit:contain;image-rendering:pixelated;vert
   async function redeem(code) {
     const k = String(code).toUpperCase().replace(/[^A-Z0-9]/g, ''); if (k.length < 8) return { err: 'bad' };
     const list = await (await fetch('data/codici.json?v=1')).json(), en = s => new TextEncoder().encode(s);
-    const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: en('phx-codici'), iterations: 150000 }, await crypto.subtle.importKey('raw', en(k), 'PBKDF2', false, ['deriveBits']), 128);
-    const h = [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, '0')).join(''), hit = list.find(x => x[0] === h);
+    const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: en('phx-codici'), iterations: 150000 }, await crypto.subtle.importKey('raw', en(k), 'PBKDF2', false, ['deriveBits']), 256);
+    const all = [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, '0')).join(''), h = all.slice(0, 32), hit = list.find(x => x[0] === h);
     if (!hit) return { err: 'bad' };
     load(); S.cod = S.cod || []; if (S.cod.includes(h)) return { err: 'used' };
     if (hit[1] === 'tutto' && S.all) return { err: 'have' };
-    S.cod.push(h); if (hit[1] === 'tutto') S.all = 1; else S.coins += hit[1]; // i punti regalati non fanno salire di livello
+    if (!await ONLINE.claim(all.slice(32))) return { err: 'gone' }; // la seconda metà dell'impronta non è scritta nel sito
+    load(); S.cod = S.cod || []; S.cod.push(h); if (hit[1] === 'tutto') S.all = 1; else S.coins += hit[1]; // i punti regalati non fanno salire di livello
     save(); return { v: hit[1] };
   }
   // tutti gli avatar che si possono usare: quelli gratis, quelli comprati quando erano in vendita e quelli presi nel Safari
