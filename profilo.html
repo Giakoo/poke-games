@@ -117,7 +117,7 @@ body{--house:light-dark(#34506b,#1b2b3b);--house2:light-dark(#22384e,#101c28)}
 
 <script src="common.js?v=20"></script>
 <script src="loghi.js?v=2"></script>
-<script src="progress.js?v=9"></script>
+<script src="progress.js?v=10"></script>
 <script src="online.js?v=2"></script>
 <script src="feedback.js?v=2"></script>
 <script src="safari.js?v=4"></script>
@@ -132,7 +132,7 @@ const D={
   misT:'Missioni di oggi',misN:'Cambiano a mezzanotte e sono uguali per tutti.',all3:n=>'Completandole tutte e 3: +'+n+' ₽ e 2 Safari Ball in più. Con le Safari Ball prendi i Pokémon nella scheda Safari.',done:'Fatta',goalT:'Obiettivi',goalN:'Ognuno ha tre tappe: bronzo, argento e oro.',max:'Completato!',
   earnT:'Come si guadagnano i punti ₽',earn:c=>'Ogni sfida giornaliera ne dà fino a 40, di più se indovini in fretta, e c’è un premio di 50 se le fai tutte e 8. Contano anche l’archivio e l’Infinito, che dà al massimo '+c+' ₽ al giorno. I punti fanno salire di livello, e spenderli non fa scendere.',
   medT:'Medaglie',medN:(a,b)=>a+' su '+b,medOn:d=>'Ottenuta il '+d,
-  avT:'Il tuo avatar',avN:'Tocca un Pokémon per usarlo. Gli altri si prendono nel Safari.',avG:'Vai al Safari →',avA:n=>'Mostra tutti ('+n+')',avS:'Avatar cambiato!',
+  codT:'Hai un codice?',codP:'Scrivi il codice',codB:'Riscatta',codE:{bad:'Codice non valido. Controlla di averlo scritto bene.',used:'Hai già usato questo codice.',have:'Hai già tutto il negozio sbloccato: tieni il codice per un amico!',net:'Non riesco a controllare il codice. Verifica la connessione e riprova.'},codAll:'Tutto il negozio è sbloccato!',codC:n=>'Hai ricevuto '+n+' ₽!',avT:'Il tuo avatar',avN:'Tocca un Pokémon per usarlo. Gli altri si prendono nel Safari.',avG:'Vai al Safari →',avA:n=>'Mostra tutti ('+n+')',avS:'Avatar cambiato!',
   cat:{ti:'Titoli',fr:'Cornici',bg:'Sfondi',fx:'Vittoria',ball:'Ball',rot:'Rotom'},
   catN:{ti:'La scritta sotto il tuo nome.',fr:'Il bordo intorno al tuo avatar.',bg:'Lo sfondo della tua tessera.',fx:'Quello che vola sullo schermo quando vinci. Premi ▶ per provarlo.',ball:'La ball che si apre quando entri nel sito. Premi ▶ per provarla.',rot:'Il colore di Rotom sulle schede della home.'},
   use:'Usa',using:'In uso',sure:'Confermi?',no:n=>'Ti mancano '+n+' ₽',bought:n=>'Preso: '+n+'!',tryIt:'Prova',
@@ -147,7 +147,7 @@ const D={
   misT:'Today’s missions',misN:'They change at midnight and are the same for everyone.',all3:n=>'Complete all 3 for an extra +'+n+' ₽ and 2 Safari Balls. Use Safari Balls to catch Pokémon in the Safari tab.',done:'Done',goalT:'Goals',goalN:'Each one has three steps: bronze, silver and gold.',max:'Completed!',
   earnT:'How to earn ₽ points',earn:c=>'Each daily challenge gives up to 40, more if you guess quickly, and there is a bonus of 50 for finishing all 8. The archive and Infinite mode count too; Infinite gives at most '+c+' ₽ a day. Points raise your level, and spending them never lowers it.',
   medT:'Badges',medN:(a,b)=>a+' of '+b,medOn:d=>'Earned on '+d,
-  avT:'Your avatar',avN:'Tap a Pokémon to use it. Catch more in the Safari.',avG:'Go to the Safari →',avA:n=>'Show all ('+n+')',avS:'Avatar changed!',
+  codT:'Got a code?',codP:'Enter your code',codB:'Redeem',codE:{bad:'Invalid code. Check that you typed it correctly.',used:'You already used this code.',have:'You already have the whole shop unlocked: save the code for a friend!',net:'Could not check the code. Check your connection and try again.'},codAll:'The whole shop is unlocked!',codC:n=>'You got '+n+' ₽!',avT:'Your avatar',avN:'Tap a Pokémon to use it. Catch more in the Safari.',avG:'Go to the Safari →',avA:n=>'Show all ('+n+')',avS:'Avatar changed!',
   cat:{ti:'Titles',fr:'Frames',bg:'Cards',fx:'Victory',ball:'Balls',rot:'Rotom'},
   catN:{ti:'The line under your name.',fr:'The border around your avatar.',bg:'The background of your card.',fx:'What flies across the screen when you win. Press ▶ to try it.',ball:'The ball that opens when you enter the site. Press ▶ to try it.',rot:'Rotom’s color on the home page cards.'},
   use:'Use',using:'In use',sure:'Confirm?',no:n=>'You need '+n+' more ₽',bought:n=>'Got it: '+n+'!',tryIt:'Try',
@@ -199,7 +199,14 @@ const VIEW={
   const t=L(),e=PRO.eq(),S=PRO.load();
   const pv=i=>({ti:()=>'',fr:()=>PRO.avatar(e.av,i.id,84),bg:()=>`<span class="sw" style="background:${i.x}">${LGO(i)}</span>`,fx:()=>`<span class="trio">${ANIM.fxPic(i.id)}</span>`,ball:()=>`<span class="trio">${ANIM.mini(i.id)}</span>`,rot:()=>ROT(i)})[i.c]();
   V.innerHTML=`<div class="modebar">${CATS.map(c=>`<button data-cat="${c}" aria-current="${c===cat}">${esc(t.cat[c])}</button>`).join('')}</div><p class="note">${esc(t.catN[cat])}</p>
-   <ul class="shop${cat==='ti'?' txt':cat==='rot'||cat==='bg'?' wide':''}">${PRO.ITEMS.filter(i=>i.c===cat).map(i=>{const own=PRO.owned(i),on=e[cat]===i.id,ask=sure===i.id;return `<li class="${on?'use':''}">${cat==='ti'?'':`<div class="pv">${pv(i)}</div>`}<b>${esc(nm(i))}</b><div class="bt">${(cat==='fx'||cat==='ball')?`<button class="try" data-try="${i.id}" aria-label="${esc(t.tryIt+': '+nm(i))}">▶</button>`:''}<button data-id="${i.id}" ${on?'disabled':''} class="${!own&&S.coins>=i.p?'pri':''}" aria-label="${esc(nm(i)+': '+(on?t.using:own?t.use:i.p+' ₽'))}">${on?'✔ '+esc(t.using):own?esc(t.use):ask?esc(t.sure):i.p+' ₽'}</button></div></li>`}).join('')}</ul>`;
+   <ul class="shop${cat==='ti'?' txt':cat==='rot'||cat==='bg'?' wide':''}">${PRO.ITEMS.filter(i=>i.c===cat).map(i=>{const own=PRO.owned(i),on=e[cat]===i.id,ask=sure===i.id;return `<li class="${on?'use':''}">${cat==='ti'?'':`<div class="pv">${pv(i)}</div>`}<b>${esc(nm(i))}</b><div class="bt">${(cat==='fx'||cat==='ball')?`<button class="try" data-try="${i.id}" aria-label="${esc(t.tryIt+': '+nm(i))}">▶</button>`:''}<button data-id="${i.id}" ${on?'disabled':''} class="${!own&&S.coins>=i.p?'pri':''}" aria-label="${esc(nm(i)+': '+(on?t.using:own?t.use:i.p+' ₽'))}">${on?'✔ '+esc(t.using):own?esc(t.use):ask?esc(t.sure):i.p+' ₽'}</button></div></li>`}).join('')}</ul>
+   <h2 class="sec">${esc(t.codT)}</h2><form class="nm" id="cf" style="margin:0"><input id="cc" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="${esc(t.codP)}" placeholder="POKE-XXXX-XXXX"><button class="pri">${esc(t.codB)}</button></form>`;
+  $('cf').onsubmit=async ev=>{
+   ev.preventDefault();const b=$('cf').querySelector('button'),v=$('cc').value;if(!v.trim()||b.disabled)return;b.disabled=true;let r;
+   try{r=await PRO.redeem(v)}catch{r={err:'net'}}
+   if(r.err){b.disabled=false;return toast(t.codE[r.err])}
+   PX.sfx('win');toast(r.v==='tutto'?t.codAll:t.codC(r.v),5000);if(tab==='negozio')draw();else head();
+  };
  },
  async classifica(){
   const t=L(),my=++seq,e=PRO.eq(),pts=ONLINE.mine(bd),named=PRO.NAME.test(store.get('name',''));

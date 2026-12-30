@@ -232,13 +232,25 @@ img.spr{width:30px;height:30px;object-fit:contain;image-rendering:pixelated;vert
   // gli avatar fuori dal negozio sono i Pokémon presi nel Safari
   const item = (c, id) => ITEMS.find(i => i.c === c && i.id === id) || (c === 'av' && /^s?[1-9]\d{0,3}$/.test(id) ? { id, c, p: 1, n: ['', ''], saf: 1 } : ITEMS.find(i => i.c === c));
   const key = i => i.c + '/' + i.id;
-  const owned = i => !i.p || S.own.includes(key(i)) || (i.c === 'av' && has(i.id));
+  const owned = i => !i.p || (S.all && i.c !== 'av') || S.own.includes(key(i)) || (i.c === 'av' && has(i.id));
   function eq() { const e = { ...DEF, ...store.get('eq', {}) }; load(); for (const c in DEF) { const i = item(c, e[c]); e[c] = owned(i) ? i.id : DEF[c] } return e }
   function use(c, id) { const i = item(c, id); load(); if (!owned(i)) return false; store.set('eq', { ...eq(), [c]: i.id }); return true }
   function buy(c, id) {
     const i = item(c, id); load();
     if (c === 'av' || owned(i) || S.coins < i.p) return false; // gli avatar non si comprano più: si prendono nel Safari
     S.coins -= i.p; S.own.push(key(i)); S.cnt.shop = S.own.length; save(); use(c, id); return true;
+  }
+  // codici regalo: in data/codici.json ci sono solo le impronte, i codici veri non sono nel sito
+  async function redeem(code) {
+    const k = String(code).toUpperCase().replace(/[^A-Z0-9]/g, ''); if (k.length < 8) return { err: 'bad' };
+    const list = await (await fetch('data/codici.json?v=1')).json(), en = s => new TextEncoder().encode(s);
+    const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: en('phx-codici'), iterations: 150000 }, await crypto.subtle.importKey('raw', en(k), 'PBKDF2', false, ['deriveBits']), 128);
+    const h = [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, '0')).join(''), hit = list.find(x => x[0] === h);
+    if (!hit) return { err: 'bad' };
+    load(); S.cod = S.cod || []; if (S.cod.includes(h)) return { err: 'used' };
+    if (hit[1] === 'tutto' && S.all) return { err: 'have' };
+    S.cod.push(h); if (hit[1] === 'tutto') S.all = 1; else S.coins += hit[1]; // i punti regalati non fanno salire di livello
+    save(); return { v: hit[1] };
   }
   // tutti gli avatar che si possono usare: quelli gratis, quelli comprati quando erano in vendita e quelli presi nel Safari
   const avatars = () => { load(); safari(); return [...new Set([...ITEMS.filter(i => i.c === 'av' && owned(i)).map(i => i.id), ...Object.keys(Z.got), ...Object.keys(Z.sh).map(i => 's' + i)])] };
@@ -291,5 +303,5 @@ img.spr{width:30px;height:30px;object-fit:contain;image-rendering:pixelated;vert
   }
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', me) : me(); PX.onLang(me);
   load(); save(); safari(); safSave(); arrears();
-  return { avatars, fit, safari, safSave, balls, days, GIFT, IMG, shot, give: n => { load(); give(n); save() }, pic, load, end, sweep, missions, goals, level, need, eq, use, buy, owned: i => (load(), owned(i)), item, avatar, name, setName, clean, NAME, score, wins, bestDaily, ITEMS, ALL3, CAP };
+  return { redeem, avatars, fit, safari, safSave, balls, days, GIFT, IMG, shot, give: n => { load(); give(n); save() }, pic, load, end, sweep, missions, goals, level, need, eq, use, buy, owned: i => (load(), owned(i)), item, avatar, name, setName, clean, NAME, score, wins, bestDaily, ITEMS, ALL3, CAP };
 })();
