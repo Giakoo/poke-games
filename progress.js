@@ -226,8 +226,6 @@ img.spr{width:30px;height:30px;object-fit:contain;image-rendering:pixelated;vert
   put('fx', [['x0', 0, 'Coriandoli', 'Confetti'], ['leaf', 150, 'Foglie', 'Leaves'], ['bubble', 150, 'Petali', 'Petals'], ['heart', 150, 'Cuori', 'Hearts'], ['star', 200, 'Pezzi di stella', 'Star Pieces'], ['flame', 250, 'Fuocofatuo', 'Will-O-Wisp'], ['ball', 300, 'Poké Ball', 'Poké Balls'], ['coin', 300, 'Monete antiche', 'Relic Coins'], ['badge', 500, 'Medaglie', 'Gym Badges']]);
   put('ball', [['auto', 0, 'Segui il tema', 'Follow the theme'], ['poke', 100, 'Poké Ball', 'Poké Ball'], ['mega', 150, 'Mega Ball', 'Great Ball'], ['premier', 200, 'Premier Ball', 'Premier Ball'], ['ultra', 250, 'Ultra Ball', 'Ultra Ball'], ['natale', 250, 'Friend Ball', 'Friend Ball'], ['valentino', 250, 'Love Ball', 'Love Ball'], ['epifania', 300, 'Luna Ball', 'Moon Ball'], ['ferragosto', 300, 'Sub Ball', 'Dive Ball'], ['aprile', 300, 'Esca Ball', 'Lure Ball'], ['primavera', 300, 'Cura Ball', 'Heal Ball'], ['halloween', 400, 'Scuro Ball', 'Dusk Ball'], ['capodanno', 400, 'Chic Ball', 'Luxury Ball'], ['lunare', 500, 'Pregio Ball', 'Cherish Ball'], ['pokemonday', 1000, 'Master Ball', 'Master Ball']]);
   put('rot', [['r0', 0, 'Un colore per gioco', 'One color per game', ['#e8544a', '#3a8ff0', '#9ccb3b']], ['shade', 300, 'Ombra', 'Shadow', ['#5a4a7a', '#2a2140', '#a08ad0']], ['gold', 400, 'Dorato', 'Golden', ['#ffd75a', '#d99a00', '#fff1a8']], ['rainbow', 800, 'Arcobaleno', 'Rainbow', ['#ff5a5a', '#5aff9a', '#8a7aff']]]);
-  // quanto ingrandire e spostare ogni Pokémon per averlo al centro del cerchio: sprite piccolo, disegno grande
-  const POS = Object.fromEntries('1:2.49 4 4,0.99 -3 0|4:2.12 4 -6,1.01 6 -2|7:2.23 4 -4,0.98 1 -3|25:1.90 4 1,0.99 1 3|133:2.03 5 4,1.04 9 0|39:2.27 -6 4,1.04 2 -1|54:1.99 -2 1,1.10 0 -2|132:2.51 0 -4,1.01 -1 -5|129:1.65 6 2,1.10 6 -2|143:1.29 -4 -5,1.06 0 -7|94:1.52 2 1,1.04 3 2|448:1.42 0 -4,1.03 2 -2|131:1.18 -1 -5,0.94 1 -9|778:1.95 8 -5,1.22 6 -5|700:1.55 0 1,1.05 9 0|6:1.12 -1 0,1.06 0 0|9:1.28 1 1,0.94 5 -2|3:1.13 2 -3,1.17 0 1|149:1.15 4 0,1.10 6 -2|658:1.16 4 -4,1.00 1 0|637:1.21 2 1,1.06 2 0|479:1.45 -1 -11,0.96 6 -5|384:0.87 4 0,0.91 5 -1|150:1.25 -8 -1,1.04 -1 -1|249:0.86 -3 4,1.01 -3 -3|250:0.94 -2 1,0.98 9 -1|487:1.00 -1 3,0.94 0 0|130:1.02 0 1,1.06 -1 -2|151:1.73 -3 4,0.97 -3 0'.split('|').map(r => { const [n, v] = r.split(':'); return [n, v.split(',').map(q => { const [s, x, y] = q.split(' '); return `transform:translate(${x}%,${y}%) scale(${s})${s < 1.6 ? ';image-rendering:auto' : ''}` })] }));
   const DEF = { av: '1', ti: 't0', fr: 'f0', bg: 'b0', fx: 'x0', ball: 'auto', rot: 'r0' };
   // gli avatar fuori dal negozio sono i Pokémon presi nel Safari
   const item = (c, id) => ITEMS.find(i => i.c === c && i.id === id) || (c === 'av' && /^s?[1-9]\d{0,3}$/.test(id) ? { id, c, p: 1, n: ['', ''], saf: 1 } : ITEMS.find(i => i.c === c));
@@ -255,21 +253,26 @@ img.spr{width:30px;height:30px;object-fit:contain;image-rendering:pixelated;vert
   }
   // tutti gli avatar che si possono usare: quelli gratis, quelli comprati quando erano in vendita e quelli presi nel Safari
   const avatars = () => { load(); safari(); return [...new Set([...ITEMS.filter(i => i.c === 'av' && owned(i)).map(i => i.id), ...Object.keys(Z.got), ...Object.keys(Z.sh).map(i => 's' + i)])] };
-  // centra nel cerchio i Pokémon che non hanno una posizione in POS, misurando la figura
+  // mette ogni Pokémon intero dentro il cerchio: trova il cerchio più piccolo che contiene la figura e lo adatta a quello dell’avatar
   const FIT = {};
   function fit(m) {
     if (!FIT[m.src]) try {
-      const N = 64, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(m, 0, 0, N, N);
-      const d = g.getImageData(0, 0, N, N).data, P = []; let a = N, b = 0, u = N, v = 0;
-      for (let i = 0; i < N * N; i++) if (d[i * 4 + 3] > 60) { const x = i % N, y = i / N | 0; P.push([x, y]); a = Math.min(a, x); b = Math.max(b, x); u = Math.min(u, y); v = Math.max(v, y) }
-      const x = (a + b + 1) / 2, y = (u + v + 1) / 2, r = Math.max(...P.map(p => Math.hypot(p[0] + .5 - x, p[1] + .5 - y))), s = Math.min(2.5, N / 2 * 1.06 / r);
+      const N = 96, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(m, 0, 0, N, N);
+      const d = g.getImageData(0, 0, N, N).data, op = (x, y) => x >= 0 && y >= 0 && x < N && y < N && d[(y * N + x) * 4 + 3] > 60, P = [];
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (op(x, y) && !(op(x - 1, y) && op(x + 1, y) && op(x, y - 1) && op(x, y + 1))) P.push([x + .5, y + .5]);
+      let x = N / 2, y = N / 2, r = 0;
+      for (let k = 1; k <= 400; k++) { let f = P[0], m = -1; for (const p of P) { const h = (p[0] - x) ** 2 + (p[1] - y) ** 2; if (h > m) { m = h; f = p } } r = Math.sqrt(m); x += (f[0] - x) / (k + 1); y += (f[1] - y) / (k + 1) }
+      // a metà strada verso il centro della figura, così quelli larghi e bassi non restano in alto
+      const X = P.map(p => p[0]), Y = P.map(p => p[1]); x = (x + (Math.min(...X) + Math.max(...X)) / 2) / 2; y = (y + (Math.min(...Y) + Math.max(...Y)) / 2) / 2;
+      r = Math.max(...P.map(p => Math.hypot(p[0] - x, p[1] - y))) + .7;
+      const s = Math.min(2.5, N / 2 * .97 / r);
       FIT[m.src] = `translate(${((.5 - x / N) * s * 100).toFixed(1)}%,${((.5 - y / N) * s * 100).toFixed(1)}%) scale(${s.toFixed(2)})`;
     } catch { FIT[m.src] = 'none' }
-    m.style.transform = FIT[m.src]; m.style.opacity = 1;
+    m.style.transform = FIT[m.src]; m.style.opacity = 1; if (!/scale\((1\.[6-9]|2)/.test(FIT[m.src])) m.style.imageRendering = 'auto'; // ingrandito poco: più pulito senza pixel netti
   }
   const avatar = (av, fr, px, big) => {
     const a = item('av', av).id, f = item('fr', fr), sh = a[0] === 's', n = sh ? a.slice(1) : a;
-    return `<span class="av${big ? ' big' : ''}" style="width:${px}px;height:${px}px;--fr:${f.x};--bw:${Math.max(3, px / 13 | 0)}px"><span><img src="${IMG}${big ? 'other/official-artwork/' : ''}${sh ? 'shiny/' : ''}${n}.png" alt="" ${POS[n] ? `loading="lazy" style="${POS[n][+!!big]}"` : 'crossorigin="anonymous" onload="PRO.fit(this)" style="opacity:0"'}></span>${f.m && px >= 40 ? `<i class="bdg" style="background:${f.m} #f1f4f8${+f.id.slice(1) > 11 ? ';image-rendering:auto' : ''}"></i>` : ''}</span>`;
+    return `<span class="av${big ? ' big' : ''}" style="width:${px}px;height:${px}px;--fr:${f.x};--bw:${Math.max(3, px / 13 | 0)}px"><span><img src="${IMG}${big ? 'other/official-artwork/' : ''}${sh ? 'shiny/' : ''}${n}.png" alt="" loading="lazy" crossorigin="anonymous" onload="PRO.fit(this)" style="opacity:0"></span>${f.m && px >= 40 && (+f.id.slice(1) < 12 || typeof LOGHI !== 'undefined') ? `<i class="bdg" style="background:${f.m} #f1f4f8${+f.id.slice(1) > 11 ? ';image-rendering:auto' : ''}"></i>` : ''}</span>`;
   };
 
   /* ---------- nome e punteggio per la classifica ---------- */
