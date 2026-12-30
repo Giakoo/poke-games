@@ -24,7 +24,7 @@
 <meta name="apple-mobile-web-app-title" content="Poké Games">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600;700&family=Nunito:wght@400;600;800&display=swap">
-<link rel="stylesheet" href="style.css?v=16">
+<link rel="stylesheet" href="style.css?v=17">
 <script src="themes.js?v=19"></script>
 <script src="anim.js?v=10"></script>
 <style>
@@ -78,6 +78,12 @@ body{--house:light-dark(#34506b,#1b2b3b);--house2:light-dark(#22384e,#101c28)}
 .shop .bt{display:flex;gap:6px;width:100%}.shop .bt button{flex:1;padding:0 8px;min-height:42px;background:var(--panel);border:2px solid var(--line)}
 .shop .bt button.pri{background:var(--acc);border-color:var(--acc)}.shop .bt button:disabled{opacity:1;color:var(--mute)}.shop .use .bt button:disabled{color:var(--ok);border-color:var(--ok)}
 .shop .bt .try{flex:0 0 44px}
+/* scelta dell'avatar */
+.avs{display:flex;flex-wrap:wrap;gap:10px;max-height:300px;overflow:auto;padding:4px}
+.avs button{padding:4px;border-radius:50%;background:none;min-height:0;line-height:0}
+.avs button[aria-pressed=true]{box-shadow:0 0 0 4px var(--ok)}
+.avs .more{border-radius:10px;padding:0 16px;min-height:46px;align-self:center;background:var(--panel2);line-height:1.2}
+.lk{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border-radius:10px;background:var(--panel2);color:var(--ink);text-decoration:none;font-weight:800}
 /* classifica */
 .lb{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .lb li{display:grid;grid-template-columns:44px 44px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--panel2);border-radius:12px;padding:7px 14px 7px 8px}
@@ -100,7 +106,7 @@ body{--house:light-dark(#34506b,#1b2b3b);--house2:light-dark(#22384e,#101c28)}
 </head>
 <body data-g="profile">
 <header>
-  <h1><a href="index.html"><span class="ball" aria-hidden="true"></span><span id="ttl"></span></a></h1>
+  <h1><a href="index.html"><svg class="bk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg><span class="ball" aria-hidden="true"></span><span class="home">Torna alla home</span></a></h1>
   <div class="lang" role="group" aria-label="Lingua / Language"><button data-l="it">IT</button><button data-l="en">EN</button></div>
   <div class="wallet" id="wallet"></div>
   <nav role="tablist" id="tabs"></nav>
@@ -109,12 +115,12 @@ body{--house:light-dark(#34506b,#1b2b3b);--house2:light-dark(#22384e,#101c28)}
 <footer><span id="cred"></span> <a href="https://pokeapi.co">PokeAPI</a> · <span id="fan"></span></footer>
 <div id="msg" hidden></div>
 
-<script src="common.js?v=19"></script>
+<script src="common.js?v=20"></script>
 <script src="loghi.js?v=2"></script>
-<script src="progress.js?v=8"></script>
+<script src="progress.js?v=9"></script>
 <script src="online.js?v=2"></script>
 <script src="feedback.js?v=2"></script>
-<script src="safari.js?v=1"></script>
+<script src="safari.js?v=4"></script>
 <script>
 {
 const {store,$,esc,toast}=PX,V=$('view');
@@ -126,8 +132,9 @@ const D={
   misT:'Missioni di oggi',misN:'Cambiano a mezzanotte e sono uguali per tutti.',all3:n=>'Completandole tutte e 3: +'+n+' ₽ e 2 Safari Ball in più. Con le Safari Ball prendi i Pokémon nella scheda Safari.',done:'Fatta',goalT:'Obiettivi',goalN:'Ognuno ha tre tappe: bronzo, argento e oro.',max:'Completato!',
   earnT:'Come si guadagnano i punti ₽',earn:c=>'Ogni sfida giornaliera ne dà fino a 40, di più se indovini in fretta, e c’è un premio di 50 se le fai tutte e 8. Contano anche l’archivio e l’Infinito, che dà al massimo '+c+' ₽ al giorno. I punti fanno salire di livello, e spenderli non fa scendere.',
   medT:'Medaglie',medN:(a,b)=>a+' su '+b,medOn:d=>'Ottenuta il '+d,
-  cat:{av:'Avatar',ti:'Titoli',fr:'Cornici',bg:'Sfondi',fx:'Vittoria',ball:'Ball',rot:'Rotom'},
-  catN:{av:'Il Pokémon che ti rappresenta nel profilo e in classifica. Puoi usare anche quelli presi nel Safari.',ti:'La scritta sotto il tuo nome.',fr:'Il bordo intorno al tuo avatar.',bg:'Lo sfondo della tua tessera.',fx:'Quello che vola sullo schermo quando vinci. Premi ▶ per provarlo.',ball:'La ball che si apre quando entri nel sito. Premi ▶ per provarla.',rot:'Il colore di Rotom sulle schede della home.'},
+  avT:'Il tuo avatar',avN:'Tocca un Pokémon per usarlo. Gli altri si prendono nel Safari.',avG:'Vai al Safari →',avA:n=>'Mostra tutti ('+n+')',avS:'Avatar cambiato!',
+  cat:{ti:'Titoli',fr:'Cornici',bg:'Sfondi',fx:'Vittoria',ball:'Ball',rot:'Rotom'},
+  catN:{ti:'La scritta sotto il tuo nome.',fr:'Il bordo intorno al tuo avatar.',bg:'Lo sfondo della tua tessera.',fx:'Quello che vola sullo schermo quando vinci. Premi ▶ per provarlo.',ball:'La ball che si apre quando entri nel sito. Premi ▶ per provarla.',rot:'Il colore di Rotom sulle schede della home.'},
   use:'Usa',using:'In uso',sure:'Confermi?',no:n=>'Ti mancano '+n+' ₽',bought:n=>'Preso: '+n+'!',tryIt:'Prova',
   bd:{day:'Oggi',month:'Questo mese',all:'Di sempre'},off:'La classifica online non è ancora attiva. Torna presto!',
   offMine:'Il tuo punteggio intanto viene contato:',join:'Partecipa alla classifica',joinN:'Tutti vedranno il tuo soprannome, l’avatar, il titolo e i punteggi. Non servono email o password. Puoi toglierti quando vuoi.',noName:'Prima scegli il tuo nome nella scheda Profilo.',leave:'Togli il mio nome dalla classifica',left:'Fatto: non sei più in classifica.',joined:'Sei in classifica!',fail:'Non riesco a collegarmi. Controlla la connessione e riprova.',
@@ -140,8 +147,9 @@ const D={
   misT:'Today’s missions',misN:'They change at midnight and are the same for everyone.',all3:n=>'Complete all 3 for an extra +'+n+' ₽ and 2 Safari Balls. Use Safari Balls to catch Pokémon in the Safari tab.',done:'Done',goalT:'Goals',goalN:'Each one has three steps: bronze, silver and gold.',max:'Completed!',
   earnT:'How to earn ₽ points',earn:c=>'Each daily challenge gives up to 40, more if you guess quickly, and there is a bonus of 50 for finishing all 8. The archive and Infinite mode count too; Infinite gives at most '+c+' ₽ a day. Points raise your level, and spending them never lowers it.',
   medT:'Badges',medN:(a,b)=>a+' of '+b,medOn:d=>'Earned on '+d,
-  cat:{av:'Avatars',ti:'Titles',fr:'Frames',bg:'Cards',fx:'Victory',ball:'Balls',rot:'Rotom'},
-  catN:{av:'The Pokémon that represents you in your profile and in the ranking. You can also use the ones you catch in the Safari.',ti:'The line under your name.',fr:'The border around your avatar.',bg:'The background of your card.',fx:'What flies across the screen when you win. Press ▶ to try it.',ball:'The ball that opens when you enter the site. Press ▶ to try it.',rot:'Rotom’s color on the home page cards.'},
+  avT:'Your avatar',avN:'Tap a Pokémon to use it. Catch more in the Safari.',avG:'Go to the Safari →',avA:n=>'Show all ('+n+')',avS:'Avatar changed!',
+  cat:{ti:'Titles',fr:'Frames',bg:'Cards',fx:'Victory',ball:'Balls',rot:'Rotom'},
+  catN:{ti:'The line under your name.',fr:'The border around your avatar.',bg:'The background of your card.',fx:'What flies across the screen when you win. Press ▶ to try it.',ball:'The ball that opens when you enter the site. Press ▶ to try it.',rot:'Rotom’s color on the home page cards.'},
   use:'Use',using:'In use',sure:'Confirm?',no:n=>'You need '+n+' more ₽',bought:n=>'Got it: '+n+'!',tryIt:'Try',
   bd:{day:'Today',month:'This month',all:'All time'},off:'The online ranking isn’t active yet. Come back soon!',
   offMine:'Your score is already being counted:',join:'Join the ranking',joinN:'Everyone will see your nickname, avatar, title and scores. No email or password needed. You can leave at any time.',noName:'First choose your name in the Profile tab.',leave:'Remove me from the ranking',left:'Done: you’re no longer in the ranking.',joined:'You’re in the ranking!',fail:'Could not connect. Check your connection and try again.',
@@ -151,19 +159,29 @@ const D={
 const L=()=>D[PX.lang],nm=i=>i.n[PX.lang==='it'?0:1];
 const bar=(v,m)=>'<span class="bar"><i style="width:'+Math.min(100,v/m*100)+'%"></i></span>';
 const SB=n=>` <span class="sb" title="Safari Ball"><span aria-hidden="true">+${n}</span><img class="spr" src="${PRO.IMG.replace('pokemon/','items/')}safari-ball.png" alt="+${n} Safari Ball"></span>`; // ball per il Safari accanto ai punti
-const KEYS=['profilo','missioni','safari','medaglie','negozio','classifica'],CATS=['av','ti','fr','bg','fx','ball','rot'];
+const KEYS=['profilo','missioni','safari','medaglie','negozio','classifica'],CATS=['ti','fr','bg','fx','ball','rot'];
 // Rotom in piccolo, come appare sulle schede della home
 const ROT=i=>{const c="url(#rg"+i.id+")",id=i.id,st={r0:['#e8544a','#e8544a','#3a8ff0','#3a8ff0','#9ccb3b','#9ccb3b','#f57fc0','#f57fc0'],shade:['#7a63a8','#3a2c58'],gold:['#fff1a8','#ffd75a','#d99a00'],rainbow:['#ff5a5a','#ffb03b','#e8e23b','#3bd56f','#3aa8ff','#a05aff']}[id],off=id==='r0'?[0,25,25,50,50,75,75,100]:st.map((_,k)=>k/(st.length-1)*100);return `<svg class="rt ${id}" viewBox="0 0 170 116" style="--ir:${{r0:'#12998a',shade:'#7b4fd0',gold:'#c98a00',rainbow:'#e0245e'}[id]}"><defs><linearGradient id="rg${id}" gradientUnits="userSpaceOnUse" x1="14" y1="${id==='r0'?60:10}" x2="156" y2="${id==='r0'?60:112}">${st.map((k,n)=>`<stop offset="${off[n]}%" stop-color="${k}"/>`).join('')}</linearGradient></defs><g stroke-linejoin="round"><path d="M36 58L18 52L21 64L3 60L16 95L17 77L36 74zM134 58L152 52L149 64L167 60L154 95L153 77L134 74z" fill="#fff" stroke="${c}" stroke-width="4"/><path d="M66 25Q78 20 85 4Q92 20 104 25zM74 101Q81 104 85 112Q89 104 96 101z" fill="#f5855a" stroke="${c}" stroke-width="8"/></g><rect x="35" y="21" width="100" height="82" rx="11" fill="#1d1d22" stroke="${c}" stroke-width="9"/><path d="M68 27Q79 20 85 8Q91 20 102 27z" fill="#f5855a"/><rect x="41" y="27" width="88" height="70" rx="7" fill="#1d1d22" stroke="#f5855a" stroke-width="6"/><path d="M44 30H126V56H44z" fill="#35353f"/><path d="M52 76H100M52 85H86" stroke="#4a4a56" stroke-width="4" stroke-linecap="round"/><g transform="translate(68 47) rotate(-17) scale(.115)"><ellipse rx="84" ry="160" fill="#fbf8f5" stroke="#1d1a1c" stroke-width="16"/><ellipse rx="45" ry="104" style="fill:var(--ir)" stroke="#1d1a1c" stroke-width="13"/><path d="M-37 -32Q-33 -95 0 -96Q28 -90 34 -50Q0 -20 -37 -32z" style="fill:color-mix(in srgb,var(--ir) 52%,#fff)"/></g><g transform="translate(102 47) rotate(17) scale(.115)"><ellipse rx="84" ry="160" fill="#fbf8f5" stroke="#1d1a1c" stroke-width="16"/><ellipse rx="45" ry="104" style="fill:var(--ir)" stroke="#1d1a1c" stroke-width="13"/><path d="M-37 -32Q-33 -95 0 -96Q28 -90 34 -50Q0 -20 -37 -32z" style="fill:color-mix(in srgb,var(--ir) 52%,#fff)"/></g><path d="M79 64Q85 70 91 64" fill="none" stroke="#fbf8f5" stroke-width="2.5" stroke-linecap="round"/></svg>`};
 const LGO=i=>i.m?`<i class="lg" style="background-image:${i.m}"></i>`:'';
-let tab='profilo',cat='av',bd='day',sure='',seq=0;
+let tab='profilo',cat='ti',avAll=false,bd='day',sure='',seq=0;
 
+// avatar da scegliere nella scheda Profilo; i nomi arrivano dopo, con l'elenco del Safari
+async function avs(){
+  const all=PRO.avatars(),now=PRO.eq().av,t=L(),N=48,cut=!avAll&&all.length>N;let ids=cut?all.slice(0,N):all;if(!ids.includes(now))ids=[now,...ids.slice(0,-1)];
+  const name=(i,m)=>{const s=i[0]==='s',n=s?i.slice(1):i,x=PRO.item('av',i),p=m?.get(+n);return x.saf?(s&&PX.lang!=='it'?'Shiny ':'')+(p||'N. '+n)+(s&&PX.lang==='it'?' shiny':''):nm(x)};
+  $('avs').innerHTML=ids.map(i=>`<button data-av="${i}" aria-pressed="${i===now}" title="${esc(name(i))}" aria-label="${esc(name(i))}">${PRO.avatar(i,'f0',58)}</button>`).join('')+(cut?`<button data-avall="1" class="more">${esc(t.avA(all.length))}</button>`:'');
+  if(!ids.some(i=>PRO.item('av',i).saf))return;
+  try{const m=await SAFARI.names();document.querySelectorAll('#avs [data-av]').forEach(b=>{b.title=name(b.dataset.av,m);b.setAttribute('aria-label',b.title)})}catch{}
+}
 const VIEW={
  profilo(){
   const S=PRO.load(),e=PRO.eq(),l=PRO.level(S.xp),a=PRO.need(l),b=PRO.need(l+1),t=L(),B=PX.badges(true);
   V.innerHTML=`<div class="tess" style="--bg:${PRO.item('bg',e.bg).x}">${LGO(PRO.item('bg',e.bg))}${PRO.avatar(e.av,e.fr,150,true)}<div><h2>${esc(PRO.name())}</h2><p class="ti">${esc(nm(PRO.item('ti',e.ti)))}</p><div class="lvl"><span>${esc(t.lv+l)}</span>${bar(S.xp-a,b-a)}</div><p style="margin:4px 0 0;font-size:14px;text-shadow:0 1px 2px #000a">${esc(t.next(b-S.xp))}</p></div></div>
    <form class="nm" id="nf"><input id="nn" maxlength="16" autocomplete="off" aria-label="${esc(t.name)}" placeholder="${esc(t.name)}" value="${esc(store.get('name',''))}"><button class="pri">${esc(t.save)}</button></form><p class="note">${esc(t.nameNote)}</p>
    <div class="stats four">${[S.cnt.d||0,PRO.wins(),PRO.bestDaily(),B.filter(x=>x.on).length+'/'+B.length].map((v,i)=>`<div><b>${v}</b><span>${esc(t.st[i])}</span></div>`).join('')}</div>
-   <p style="margin:18px 0 0"><a href="#negozio" class="pri" style="display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border-radius:10px;text-decoration:none;font-weight:800">${esc(t.custom)}</a></p>`;
+   <h2 class="sec">${esc(t.avT)}</h2><p class="note">${esc(t.avN)}</p><div class="avs" id="avs"></div>
+   <p style="margin:18px 0 0;display:flex;flex-wrap:wrap;gap:10px"><a href="#safari" class="lk">${esc(t.avG)}</a><a href="#negozio" class="pri" style="display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border-radius:10px;text-decoration:none;font-weight:800">${esc(t.custom)}</a></p>`;
+  avs();
   $('nf').onsubmit=ev=>{ev.preventDefault();if(PRO.setName($('nn').value)){toast(t.saved);ONLINE.push();draw()}else toast(t.nameErr)};
  },
  missioni(){
@@ -179,7 +197,7 @@ const VIEW={
  },
  negozio(){
   const t=L(),e=PRO.eq(),S=PRO.load();
-  const pv=i=>({av:()=>PRO.avatar(i.id,e.fr,84),ti:()=>'',fr:()=>PRO.avatar(e.av,i.id,84),bg:()=>`<span class="sw" style="background:${i.x}">${LGO(i)}</span>`,fx:()=>`<span class="trio">${ANIM.fxPic(i.id)}</span>`,ball:()=>`<span class="trio">${ANIM.mini(i.id)}</span>`,rot:()=>ROT(i)})[i.c]();
+  const pv=i=>({ti:()=>'',fr:()=>PRO.avatar(e.av,i.id,84),bg:()=>`<span class="sw" style="background:${i.x}">${LGO(i)}</span>`,fx:()=>`<span class="trio">${ANIM.fxPic(i.id)}</span>`,ball:()=>`<span class="trio">${ANIM.mini(i.id)}</span>`,rot:()=>ROT(i)})[i.c]();
   V.innerHTML=`<div class="modebar">${CATS.map(c=>`<button data-cat="${c}" aria-current="${c===cat}">${esc(t.cat[c])}</button>`).join('')}</div><p class="note">${esc(t.catN[cat])}</p>
    <ul class="shop${cat==='ti'?' txt':cat==='rot'||cat==='bg'?' wide':''}">${PRO.ITEMS.filter(i=>i.c===cat).map(i=>{const own=PRO.owned(i),on=e[cat]===i.id,ask=sure===i.id;return `<li class="${on?'use':''}">${cat==='ti'?'':`<div class="pv">${pv(i)}</div>`}<b>${esc(nm(i))}</b><div class="bt">${(cat==='fx'||cat==='ball')?`<button class="try" data-try="${i.id}" aria-label="${esc(t.tryIt+': '+nm(i))}">▶</button>`:''}<button data-id="${i.id}" ${on?'disabled':''} class="${!own&&S.coins>=i.p?'pri':''}" aria-label="${esc(nm(i)+': '+(on?t.using:own?t.use:i.p+' ₽'))}">${on?'✔ '+esc(t.using):own?esc(t.use):ask?esc(t.sure):i.p+' ₽'}</button></div></li>`}).join('')}</ul>`;
  },
@@ -199,7 +217,9 @@ const VIEW={
 };
 V.addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b)return;const t=L(),d=b.dataset;
-  if(d.cat){cat=d.cat;sure='';draw()}
+  if(d.av){if(PRO.use('av',d.av)){const e=PRO.eq();V.querySelector('.tess .av').outerHTML=PRO.avatar(e.av,e.fr,150,true);V.querySelectorAll('[data-av]').forEach(x=>x.setAttribute('aria-pressed',x===b));toast(t.avS);ONLINE.push()}}
+  else if(d.avall){avAll=true;avs();V.querySelector('[data-av]')?.focus({preventScroll:true})}
+  else if(d.cat){cat=d.cat;sure='';draw()}
   else if(d.bd){bd=d.bd;draw()}
   else if(d.try){cat==='ball'?ANIM.ball(d.try):ANIM.party(90,false,d.try)}
   else if(d.id&&tab==='negozio'){
@@ -212,7 +232,7 @@ V.addEventListener('click',ev=>{
   }
 });
 function head(){
-  const t=L();document.title=t.ttl+(PX.lang==='it'?' · Poké Giochi':' · Poké Games');$('ttl').textContent=t.ttl;$('cred').textContent=t.cred;$('fan').textContent=t.fan;$('wallet').textContent=t.wallet(PRO.load().coins);
+  const t=L();document.title=t.ttl+(PX.lang==='it'?' · Poké Giochi':' · Poké Games');$('cred').textContent=t.cred;$('fan').textContent=t.fan;$('wallet').textContent=t.wallet(PRO.load().coins);
   $('tabs').innerHTML=KEYS.map(k=>`<a href="#${k}" role="tab" aria-selected="${k===tab}">${esc(t.tab[k])}</a>`).join('');
 }
 function draw(){head();VIEW[tab]()}

@@ -36,6 +36,7 @@ const PX = (() => {
     if (D[lang].title) document.title = D[lang].title;
     document.querySelectorAll('[data-t]').forEach(e => { const v = D[lang][e.dataset.t]; if (v != null) e.textContent = v });
     document.querySelectorAll('[data-tp]').forEach(e => { const v = D[lang][e.dataset.tp]; if (v != null) e.placeholder = v });
+    document.querySelectorAll('.home').forEach(e => e.textContent = lang === 'it' ? 'Torna alla home' : 'Back to home');
     document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === lang));
   }
   function setupLang(D, onChange) {

@@ -104,6 +104,7 @@ input[type=checkbox],input[type=radio]{width:18px;height:18px;accent-color:var(-
 .done a{color:#9cc8ff}
 .done a.pri{color:#18181c}
 .clock{font-family:Cifre,"Pixelify Sans",sans-serif;font-size:22px;color:#fff}
+.bk{width:.8em;height:.8em;flex:none;margin-right:-6px;transition:transform .15s}header h1 a:hover .bk{transform:translateX(-4px)}
 /* profilo in alto a destra */
 #me{display:flex;align-items:center;gap:10px;align-self:center;min-height:52px;padding:4px 16px 4px 6px;border-radius:14px;background:var(--acc);color:var(--accInk);text-decoration:none;line-height:1.2;transition:transform .15s}
 #me:hover{transform:translateY(-2px)}
@@ -158,3 +159,4 @@ footer a{color:#fff}
 #feed textarea{resize:vertical;min-height:110px}
 #feed .fs{min-height:20px;margin:8px 0;font-weight:800}#feed .fs.bad{color:var(--bad)}
 #feed .fb{display:flex;gap:10px;flex-wrap:wrap;align-items:center}#feed .cl{margin-left:auto}#feed .lk{background:none;text-decoration:underline;color:var(--ink);padding:8px 4px}
+@media(max-width:360px){.bk+.ball{display:none}header h1:has(.home){font-size:17px}}

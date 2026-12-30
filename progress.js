@@ -237,9 +237,11 @@ img.spr{width:30px;height:30px;object-fit:contain;image-rendering:pixelated;vert
   function use(c, id) { const i = item(c, id); load(); if (!owned(i)) return false; store.set('eq', { ...eq(), [c]: i.id }); return true }
   function buy(c, id) {
     const i = item(c, id); load();
-    if (owned(i) || S.coins < i.p) return false;
+    if (c === 'av' || owned(i) || S.coins < i.p) return false; // gli avatar non si comprano più: si prendono nel Safari
     S.coins -= i.p; S.own.push(key(i)); S.cnt.shop = S.own.length; save(); use(c, id); return true;
   }
+  // tutti gli avatar che si possono usare: quelli gratis, quelli comprati quando erano in vendita e quelli presi nel Safari
+  const avatars = () => { load(); safari(); return [...new Set([...ITEMS.filter(i => i.c === 'av' && owned(i)).map(i => i.id), ...Object.keys(Z.got), ...Object.keys(Z.sh).map(i => 's' + i)])] };
   // centra nel cerchio i Pokémon che non hanno una posizione in POS, misurando la figura
   const FIT = {};
   function fit(m) {
@@ -289,5 +291,5 @@ img.spr{width:30px;height:30px;object-fit:contain;image-rendering:pixelated;vert
   }
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', me) : me(); PX.onLang(me);
   load(); save(); safari(); safSave(); arrears();
-  return { fit, safari, safSave, balls, days, GIFT, IMG, shot, give: n => { load(); give(n); save() }, pic, load, end, sweep, missions, goals, level, need, eq, use, buy, owned: i => (load(), owned(i)), item, avatar, name, setName, clean, NAME, score, wins, bestDaily, ITEMS, ALL3, CAP };
+  return { avatars, fit, safari, safSave, balls, days, GIFT, IMG, shot, give: n => { load(); give(n); save() }, pic, load, end, sweep, missions, goals, level, need, eq, use, buy, owned: i => (load(), owned(i)), item, avatar, name, setName, clean, NAME, score, wins, bestDaily, ITEMS, ALL3, CAP };
 })();

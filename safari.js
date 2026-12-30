@@ -5,17 +5,18 @@ const SAFARI = (() => {
   const LAND = ['meadow', 'forest', 'route', 'mountain', 'city', 'river', 'beach', 'icecave', 'desert'];
   // rarità: comune, raro, epico, leggendario. P = probabilità, BAC = bacche per un doppione, COST = bacche per attirarlo
   const P = [62, 27, 9, 2], BAC = [1, 3, 10, 30], COST = [10, 25, 80, 200], SHINY = 50, RARE = 10, LEG = 60;
-  const reg = g => { const n = REG[g - 1]; return li() ? n : REGI[n] || n };
+  // g = 0 vuol dire tutte le regioni insieme
+  const reg = g => { if (!g) return li() ? 'All' : 'Tutte'; const n = REG[g - 1]; return li() ? n : REGI[n] || n };
   const T = {
     it: {
       intro: 'Lancia le ball che vinci giocando e completa il Pokédex di ogni regione. Quello che prendi puoi usarlo come avatar.',
       one: 'Lancia 1', ten: 'Lancia 10', mas: 'Usa la Master Ball', no: 'Ti servono altre Safari Ball: gioca una sfida!', bal: 'Safari Ball', ber: 'Bacche', maz: 'Master Ball',
       rar: ['Comune', 'Raro', 'Epico', 'Leggendario'], pool: 'Regione', half: n => 'A metà: 10 Safari Ball', full: 'Completo: 1 Master Ball e 500 ₽', got: (a, b) => a + ' su ' + b, tot: (a, b) => 'In tutto ' + a + ' su ' + b,
       str: 'Giorni di fila', strN: 'Finisci almeno una sfida giornaliera al giorno. Al settimo giorno c’è una Master Ball, poi si ricomincia.', day: 'Giorno ',
-      f: ['Tutti', 'Presi', 'Mancanti'], neu: 'Nuovo!', dup: n => 'Doppione: +' + n + (n === 1 ? ' bacca' : ' bacche'), shi: 'Shiny!', again: 'Lancia ancora', close: 'Chiudi', skip: 'Tocca per saltare',
+      f: ['Tutti', 'Presi', 'Mancanti', 'Shiny'], noS: 'Qui non hai ancora nessuno shiny.', neu: 'Nuovo!', dup: n => 'Doppione: +' + n + (n === 1 ? ' bacca' : ' bacche'), shi: 'Shiny!', sc: 'uno su ' + SHINY, more: 'Mostra altri', per: 'I premi valgono per ogni regione', again: 'Lancia ancora', close: 'Chiudi', skip: 'Tocca per saltare',
       use: 'Usa come avatar', useS: 'Usa lo shiny', used: 'Avatar cambiato!', lure: n => 'Attira con ' + n + ' bacche', need: n => 'Ti mancano ' + n + ' bacche', times: n => n === 1 ? 'Preso 1 volta' : 'Preso ' + n + ' volte', miss: 'Non l’hai ancora preso',
       howT: 'Come si ottengono le ball', how: ['Sfida giornaliera: 1, oppure 2 se la vinci', 'Giorni di fila: da 1 a 5 al giorno', 'Missione completata: 1, e altre 2 se le fai tutte', 'Tutte e 8 le sfide del giorno: 3', 'Infinito: 1 ogni 2 vittorie, fino a 5 al giorno', 'Archivio: 1 per ogni sfida vinta', 'Livelli e obiettivi: da 2 a 8'],
-      oddT: 'Probabilità', odd: (a, b) => 'Almeno un raro ogni ' + RARE + ' lanci e un leggendario entro ' + LEG + '. Ora il leggendario è sicuro entro ' + a + (a === 1 ? ' lancio' : ' lanci') + '. Uno su ' + SHINY + ' è shiny. La Master Ball prende un epico o un leggendario che ti manca. Qui non si spendono soldi veri.',
+      oddT: 'Probabilità', odd: (a, b) => 'Almeno un raro ogni ' + RARE + ' lanci e un leggendario entro ' + LEG + '. Ora il leggendario è sicuro entro ' + a + (a === 1 ? ' lancio' : ' lanci') + '. Ogni lancio ha una probabilità su ' + SHINY + ' di essere shiny, anche con la Master Ball; con le bacche invece no. La Master Ball prende un epico o un leggendario che ti manca. Qui non si spendono soldi veri.',
       halfOk: r => 'Metà Pokédex di ' + r + ': +10 Safari Ball!', fullOk: r => 'Pokédex di ' + r + ' completo! +1 Master Ball e 500 ₽', load: 'Caricamento…', fail: 'Non riesco a caricare il Safari. Controlla la connessione e riprova.', none: 'Nessun Pokémon qui.'
     },
     en: {
@@ -23,17 +24,17 @@ const SAFARI = (() => {
       one: 'Throw 1', ten: 'Throw 10', mas: 'Use the Master Ball', no: 'You need more Safari Balls: play a challenge!', bal: 'Safari Balls', ber: 'Berries', maz: 'Master Balls',
       rar: ['Common', 'Rare', 'Epic', 'Legendary'], pool: 'Region', half: n => 'Halfway: 10 Safari Balls', full: 'Complete: 1 Master Ball and 500 ₽', got: (a, b) => a + ' of ' + b, tot: (a, b) => a + ' of ' + b + ' overall',
       str: 'Days in a row', strN: 'Finish at least one daily challenge a day. Day seven gives a Master Ball, then it starts again.', day: 'Day ',
-      f: ['All', 'Caught', 'Missing'], neu: 'New!', dup: n => 'Duplicate: +' + n + (n === 1 ? ' berry' : ' berries'), shi: 'Shiny!', again: 'Throw again', close: 'Close', skip: 'Tap to skip',
+      f: ['All', 'Caught', 'Missing', 'Shiny'], noS: 'No shiny here yet.', neu: 'New!', dup: n => 'Duplicate: +' + n + (n === 1 ? ' berry' : ' berries'), shi: 'Shiny!', sc: 'one in ' + SHINY, more: 'Show more', per: 'Prizes count for each region', again: 'Throw again', close: 'Close', skip: 'Tap to skip',
       use: 'Use as avatar', useS: 'Use the shiny', used: 'Avatar changed!', lure: n => 'Lure with ' + n + ' berries', need: n => 'You need ' + n + ' more berries', times: n => n === 1 ? 'Caught once' : 'Caught ' + n + ' times', miss: 'You haven’t caught it yet',
       howT: 'How to get balls', how: ['Daily challenge: 1, or 2 if you win', 'Days in a row: 1 to 5 a day', 'Mission completed: 1, plus 2 for doing them all', 'All 8 daily challenges: 3', 'Infinite: 1 every 2 wins, up to 5 a day', 'Archive: 1 for each challenge won', 'Levels and goals: 2 to 8'],
-      oddT: 'Odds', odd: (a, b) => 'At least one Rare every ' + RARE + ' throws and a Legendary within ' + LEG + '. Your next Legendary is guaranteed within ' + a + (a === 1 ? ' throw' : ' throws') + '. One in ' + SHINY + ' is shiny. A Master Ball catches an Epic or Legendary you’re missing. No real money is ever used here.',
+      oddT: 'Odds', odd: (a, b) => 'At least one Rare every ' + RARE + ' throws and a Legendary within ' + LEG + '. Your next Legendary is guaranteed within ' + a + (a === 1 ? ' throw' : ' throws') + '. Every throw has a one in ' + SHINY + ' chance of being shiny, Master Balls included; berries never give a shiny. A Master Ball catches an Epic or Legendary you’re missing. No real money is ever used here.',
       halfOk: r => 'Half of the ' + r + ' Pokédex: +10 Safari Balls!', fullOk: r => r + ' Pokédex complete! +1 Master Ball and 500 ₽', load: 'Loading…', fail: 'Could not load the Safari. Check your connection and try again.', none: 'No Pokémon here.'
     }
   };
   const t = () => T[PX.lang], C = ['#7f8794', '#2f8bff', '#a855f7', '#f0a500'];
-  let DB = null, filt = 0, box = null, dlg = null, timer = 0;
+  let DB = null, filt = 0, lim = 90, box = null, dlg = null, timer = 0;
   const load = async () => DB = DB || (await (await fetch('data/safari.json?v=1')).json()).map(([id, it, en, g, r]) => ({ id, n: [it, en || it], g, r }));
-  const nm = m => m.n[li()], of = a => a[Math.random() * a.length | 0], inReg = g => DB.filter(m => m.g === g);
+  const nm = m => m.n[li()], of = a => a[Math.random() * a.length | 0], inReg = g => g ? DB.filter(m => m.g === g) : DB;
   const st = document.createElement('style');
   st.textContent = `
 .sfT{border-radius:16px;padding:18px;color:#fff;background:var(--bg);image-rendering:pixelated;box-shadow:inset 0 0 0 4px #18181c,inset 0 0 0 7px #fff}
@@ -51,7 +52,7 @@ const SAFARI = (() => {
 .sfG img{width:84px;height:84px;object-fit:contain;image-rendering:pixelated}.sfG .no img{filter:brightness(0) invert(.5);opacity:.55}.sfG .no{color:var(--mute);border-color:var(--line)}
 .sfG span{overflow-wrap:anywhere}.sfG .spr{position:absolute;right:4px;top:4px;width:24px;height:24px}
 .sfI{margin:0;padding-left:20px}.sfI li{margin:2px 0}
-.sfO{display:flex;flex-wrap:wrap;gap:8px 20px;list-style:none;margin:0 0 10px;padding:0;font-weight:800}.sfO i{display:inline-block;width:14px;height:14px;border-radius:4px;background:var(--r);margin-right:6px;vertical-align:-2px}
+.sfO{display:flex;flex-wrap:wrap;gap:8px 20px;list-style:none;margin:0 0 10px;padding:0;font-weight:800}.sfO i{display:inline-block;width:14px;height:14px;border-radius:4px;background:var(--r);margin-right:6px;vertical-align:-2px}.sfO .spr{width:24px;height:24px;margin:-6px 2px -6px -4px;vertical-align:middle}
 #safD{width:min(680px,calc(100vw - 20px));max-height:calc(100dvh - 20px);padding:0;border:4px solid #18181c;border-radius:18px;background:var(--panel);color:var(--ink);overflow:auto}
 #safD::backdrop{background:#000b}
 #safD .stg{height:min(380px,54dvh);background:var(--bg);image-rendering:pixelated;display:grid;place-items:center;position:relative;overflow:hidden}
@@ -106,13 +107,13 @@ const SAFARI = (() => {
     if (opt.want) { if (Z.f < COST[opt.want.r]) return; Z.f -= COST[opt.want.r] }
     else if (opt.master) { if (!Z.m) return; Z.m-- }
     else { if (Z.b < n) return toast(t().no); Z.b -= n }
-    const g = opt.want ? opt.want.g : Z.g, out = Array.from({ length: n }, () => pull(Z, opt)); PRO.safSave(); // salvato subito: chiudere la pagina non fa perdere niente
-    const msg = steps(g); show(out, opt, msg);
+    const out = Array.from({ length: n }, () => pull(Z, opt)); PRO.safSave(); // salvato subito: chiudere la pagina non fa perdere niente
+    const msg = [...new Set(out.map(o => o.m.g))].flatMap(steps); show(out, opt, msg);
   }
 
   /* ---------- finestra ---------- */
   const src = (x, art) => (art ? ART : SPR) + (x.shiny ? 'shiny/' : '') + x.m.id + '.png';
-  const bg = g => PRO.shot(LAND[g - 1]).replace('var(--ov,linear-gradient(#0000,#0000)),', '');
+  const bg = g => PRO.shot(LAND[g - 1] || 'thunderplains').replace('var(--ov,linear-gradient(#0000,#0000)),', '');
   const star = '<img class="spr" src="' + SPR.replace('pokemon/', 'items/') + 'star-piece.png" alt="Shiny">';
   function open() {
     if (!dlg) {
@@ -166,17 +167,17 @@ const SAFARI = (() => {
   /* ---------- pagina ---------- */
   function paint() {
     const L = t(), Z = PRO.safari(), all = inReg(Z.g), n = all.filter(m => Z.got[m.id]).length, tot = Object.keys(Z.got).length, dd = PRO.days(), pos = dd.n ? (dd.n - 1) % 7 + 1 : 0, start = dd.today || pos < 7 ? pos : 0; // giorni già presi in questa settimana
-    const list = all.filter(m => !filt || (filt === 1) === !!Z.got[m.id]), y = scrollY;
+    const full = all.filter(m => !filt || (filt === 3 ? Z.sh[m.id] : (filt === 1) === !!Z.got[m.id])), list = Z.g ? full : full.slice(0, lim), y = scrollY;
     box.innerHTML = `<div class="sfT" style="--bg:linear-gradient(90deg,#0d0f16c0,#0d0f1640),${bg(Z.g)}"><p>${esc(L.intro)}</p>
-      <ul class="sfW"><li>${PRO.pic('i:safari-ball')}<b>${Z.b}</b>&nbsp;${esc(Z.b === 1 ? 'Safari Ball' : L.bal)}</li>${Z.m ? `<li>${PRO.pic('i:master-ball')}<b>${Z.m}</b>&nbsp;${esc(Z.m === 1 ? 'Master Ball' : L.maz)}</li>` : ''}<li>${PRO.pic('i:razz-berry')}<b>${Z.f}</b>&nbsp;${esc(L.ber)}</li></ul>
+      <ul class="sfW"><li>${PRO.pic('i:safari-ball')}<b>${Z.b}</b>&nbsp;${esc(Z.b === 1 ? 'Safari Ball' : L.bal)}</li>${Z.m ? `<li>${PRO.pic('i:master-ball')}<b>${Z.m}</b>&nbsp;${esc(Z.m === 1 ? 'Master Ball' : L.maz)}</li>` : ''}<li>${PRO.pic('i:razz-berry')}<b>${Z.f}</b>&nbsp;${esc(L.ber)}</li><li>${star}<b>${100 / SHINY}%</b>&nbsp;Shiny (${esc(L.sc)})</li></ul>
       <div class="sfB"><button class="pri" data-go="1">${esc(L.one)}</button><button data-go="10" ${Z.b < 10 ? 'disabled' : ''}>${esc(L.ten)}</button>${Z.m ? `<button data-go="m">${esc(L.mas)}</button>` : ''}</div></div>
-     <div class="modebar" style="margin:16px 0 0" role="group" aria-label="${esc(L.pool)}">${REG.map((_, i) => `<button data-r="${i + 1}" aria-current="${Z.g === i + 1}">${esc(reg(i + 1))}</button>`).join('')}</div>
-     <div class="sfP"><div><span>${esc(reg(Z.g))}: ${esc(L.got(n, all.length))}</span><small>${esc(L.tot(tot, DB.length))}</small></div><span class="bar"><i style="width:${n / all.length * 100}%"></i></span><div><small>${(Z.ms[Z.g] || 0) > 0 ? '✔ ' : ''}${esc(L.half())}</small><small>${(Z.ms[Z.g] || 0) > 1 ? '✔ ' : ''}${esc(L.full)}</small></div></div>
-     <div class="modebar" style="margin:16px 0 10px">${L.f.map((f, i) => `<button data-f="${i}" aria-current="${filt === i}">${esc(f)}</button>`).join('')}</div>
-     ${list.length ? `<ul class="sfG">${list.map(m => { const h = Z.got[m.id]; return `<li><button class="${h ? '' : 'no'}" data-m="${m.id}" style="--r:${C[m.r]}" aria-label="${esc(h ? nm(m) : '#' + m.id + ', ' + L.miss)}"><img src="${SPR}${Z.sh[m.id] ? 'shiny/' : ''}${m.id}.png" alt="" loading="lazy" width="84" height="84"><span>${h ? esc(nm(m)) : '#' + m.id}</span>${Z.sh[m.id] ? star : ''}</button></li>` }).join('')}</ul>` : `<p class="empty">${esc(L.none)}</p>`}
+     <div class="modebar" style="margin:16px 0 0" role="group" aria-label="${esc(L.pool)}">${REG.map((_, i) => `<button data-r="${i + 1}" aria-current="${Z.g === i + 1}">${esc(reg(i + 1))}</button>`).join('')}<button data-r="0" aria-current="${!Z.g}">${esc(reg(0))}</button></div>
+     <div class="sfP"><div><span>${esc(reg(Z.g))}: ${esc(L.got(n, all.length))}</span>${Z.g ? `<small>${esc(L.tot(tot, DB.length))}</small>` : ''}</div><span class="bar"><i style="width:${n / all.length * 100}%"></i></span><div>${Z.g ? '' : `<small>${esc(L.per)}</small>`}<small>${(Z.ms[Z.g] || 0) > 0 ? '✔ ' : ''}${esc(L.half())}</small><small>${(Z.ms[Z.g] || 0) > 1 ? '✔ ' : ''}${esc(L.full)}</small></div></div>
+     <div class="modebar" style="margin:16px 0 10px">${L.f.map((f, i) => `<button data-f="${i}" aria-current="${filt === i}">${esc(f)}${i === 3 ? ' (' + all.filter(m => Z.sh[m.id]).length + ')' : ''}</button>`).join('')}</div>
+     ${list.length ? `<ul class="sfG">${list.map(m => { const h = Z.got[m.id]; return `<li><button class="${h ? '' : 'no'}" data-m="${m.id}" style="--r:${C[m.r]}" aria-label="${esc(h ? nm(m) : '#' + m.id + ', ' + L.miss)}"><img src="${SPR}${Z.sh[m.id] ? 'shiny/' : ''}${m.id}.png" alt="" loading="lazy" width="84" height="84"><span>${h ? esc(nm(m)) : '#' + m.id}</span>${Z.sh[m.id] ? star : ''}</button></li>` }).join('')}</ul>${full.length > list.length ? `<p style="text-align:center;margin:12px 0 0"><button data-more>${esc(L.more)} (${full.length - list.length})</button></p>` : ''}` : `<p class="empty">${esc(filt === 3 ? L.noS : L.none)}</p>`}
      <h2 class="sec">${esc(L.str)}<small>${dd.n}</small></h2><p class="note">${esc(L.strN)}</p><ol class="sfD">${PRO.GIFT.map((g, i) => `<li class="${i < start ? 'ok' : i === start && !dd.today ? 'now' : ''}">${PRO.pic(i === 6 ? 'i:master-ball' : 'i:safari-ball')}<br>+${g}${i === 6 ? ' +1' : ''}<small>${i < start ? '✔' : esc(L.day) + (i + 1)}</small></li>`).join('')}</ol>
      <h2 class="sec">${esc(L.howT)}</h2><ul class="sfI">${L.how.map(h => `<li>${esc(h)}</li>`).join('')}</ul>
-     <h2 class="sec">${esc(L.oddT)}</h2><ul class="sfO">${L.rar.map((r, i) => `<li style="--r:${C[i]}"><i></i>${esc(r)} ${P[i]}%</li>`).join('')}</ul><p class="note" style="margin:0">${esc(L.odd(LEG - Z.l))}</p>`;
+     <h2 class="sec">${esc(L.oddT)}</h2><ul class="sfO">${L.rar.map((r, i) => `<li style="--r:${C[i]}"><i></i>${esc(r)} ${P[i]}%</li>`).join('')}<li>${star} Shiny ${100 / SHINY}%</li></ul><p class="note" style="margin:0">${esc(L.odd(LEG - Z.l))}</p>`;
     scrollTo(0, y);
   }
   async function draw(v) {
@@ -186,10 +187,11 @@ const SAFARI = (() => {
     my.onclick = e => {
       const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
       if (d.go) d.go === 'm' ? go(1, { master: true }) : go(+d.go);
-      else if (d.r) { const Z = PRO.safari(); Z.g = +d.r; PRO.safSave(); paint() }
-      else if (d.f) { filt = +d.f; paint() }
+      else if (d.r) { const Z = PRO.safari(); Z.g = +d.r; lim = 90; PRO.safSave(); paint() }
+      else if (d.f) { filt = +d.f; lim = 90; paint() }
+      else if ('more' in d) { lim += 180; paint() }
       else if (d.m) detail(DB.find(m => m.id === +d.m));
     };
   }
-  return { draw, head: null };
+  return { draw, head: null, names: async () => { await load(); return new Map(DB.map(m => [m.id, nm(m)])) } };
 })();
